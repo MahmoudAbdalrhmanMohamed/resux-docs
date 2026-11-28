@@ -46,6 +46,8 @@ The explicit form is equivalent:
 
 Dynamic bindings become patch targets in the Resux runtime.
 
+A native element can have both a static `class` and a `:class`. They render as one `class` attribute with the static classes first: `<div class="card" :class="{ active }">` renders `class="card active"` when `active` is true and `class="card"` when it is false. The same merge applies to `rx-bind:class`. On a component tag, `class` follows the attribute fallthrough rules in Current Limits.
+
 ## Events
 
 Use `@event` for concise event handlers:
