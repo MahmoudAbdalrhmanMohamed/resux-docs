@@ -83,7 +83,7 @@ A radio is checked when `String(model) === String(value)`, and picking it sets t
 
 ## Selects and empty values
 
-On a `<select>` with `v-model`, the server HTML marks the option that matches the model as `selected` (the first match, including options made by `v-for`, options in an `optgroup`, and the option with an empty value). Setting a bound `value` back to an empty string clears a text input or selects the empty option in the browser, for example `name.value = ''` in a reset handler.
+On a `<select>` with `v-model`, the server HTML marks the option that matches the model as `selected` (the first match, including options made by `v-for`, options in an `optgroup`, and the option with an empty value). The model wins over a `selected` written on another option, and when no option matches the model the options are left as written. A select with `multiple` is not changed and is not supported with `v-model` arrays. Setting a bound `value` back to an empty string clears a text input or selects the empty option in the browser, for example `name.value = ''` in a reset handler.
 
 ## Conditional confirmation
 
