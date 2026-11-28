@@ -130,7 +130,7 @@ Adjacent `rx-if`, `rx-else-if`, and `rx-else` branches are compiled as one condi
 
 List locals are tracked so expressions and inline handlers can reference the item and index.
 
-A plain integer literal counts from 1: `v-for="n in 3"` renders 1, 2 and 3. The compiler expands it into an array, so it costs nothing at runtime. The limit is 1000 items. A number held in a variable is not supported, use an array.
+A plain integer literal counts from 1: `v-for="n in 3"` renders 1, 2 and 3, and `v-for="n in 0"` renders nothing. The compiler expands the literal into an array, so it costs nothing at runtime. The limit is 1000 items; a larger literal is a compile error. A number held in a variable or an expression (`n in count`, `n in 2 + 3`) is not supported, use an array. A literal that is not a plain whole number (`-3`, `2.5`, `1e3`, `007`, `0x10`) is a compile error.
 
 ## Text and HTML
 
