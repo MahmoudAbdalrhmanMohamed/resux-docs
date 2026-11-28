@@ -58,6 +58,33 @@ function clearForm() {
 
 This is a useful regression pattern because one handler updates several bindings with different value types.
 
+## Checkboxes and radios
+
+A checkbox whose model is an array adds its value when it is checked and removes it when it is unchecked. The value is the checkbox's `value` attribute, its `:value` expression, or `"on"` when it has neither. Values are compared with `===`, so `:value="1"` and `value="1"` are different. Resux copies the array and assigns the copy back to the model. A checkbox whose model is not an array holds a boolean.
+
+```vue
+<script setup lang="ts">
+const tags = ref(['b'])
+const agreed = ref(false)
+const color = ref('green')
+</script>
+
+<template>
+  <input type="checkbox" value="a" v-model="tags" />
+  <input type="checkbox" value="b" v-model="tags" />
+  <input type="checkbox" v-model="agreed" />
+
+  <input type="radio" name="color" value="red" v-model="color" />
+  <input type="radio" name="color" value="green" v-model="color" />
+</template>
+```
+
+A radio is checked when `String(model) === String(value)`, and picking it sets the model to its value. The radio's own `value` attribute is not changed. The server HTML already has the right boxes and radios checked, so the form is correct before any script runs. `Set` models, `true-value` and `false-value`, and the `.number` modifier are not supported. The `type` must be written as a plain `type="checkbox"` or `type="radio"`, not bound with `:type`.
+
+## Selects and empty values
+
+On a `<select>` with `v-model`, the server HTML marks the option that matches the model as `selected` (the first match, including options made by `v-for`, options in an `optgroup`, and the option with an empty value). Setting a bound `value` back to an empty string clears a text input or selects the empty option in the browser, for example `name.value = ''` in a reset handler.
+
 ## Conditional confirmation
 
 ```vue
