@@ -130,6 +130,8 @@ Adjacent `rx-if`, `rx-else-if`, and `rx-else` branches are compiled as one condi
 
 List locals are tracked so expressions and inline handlers can reference the item and index.
 
+A plain integer literal counts from 1: `v-for="n in 3"` renders 1, 2 and 3. The compiler expands it into an array, so it costs nothing at runtime. The limit is 1000 items. A number held in a variable is not supported, use an array.
+
 ## Text and HTML
 
 ```vue
