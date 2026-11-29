@@ -42,7 +42,7 @@ Attributes on a component tag that the child does not declare as props fall thro
 
 - A child with more than one root element drops the attributes and listeners, and the server logs one warning per component saying so.
 - When the compiler cannot read the declared props (a props type imported from another file, or a props object built elsewhere), only `class`, `style`, `id`, `aria-*` and `data-*` fall through.
-- When the child's root is itself another component, the attributes are not passed on to that inner component. Pass them as props or put the element in between.
+- When the child's root is itself another component, the attributes are not passed on to that inner component. Pass them as props or put the element in between. The server logs one warning per component when this happens.
 
 ## Server handler imports
 
