@@ -86,7 +86,7 @@ Avoid serializing:
 
 Some values pass the check but change when the page resumes, because state is stored as JSON:
 
-- a `Date` becomes an ISO string
+- a valid `Date` becomes an ISO string, and an invalid `Date` becomes `null`
 - `NaN` and `Infinity` become `null`
 - an object field set to `undefined` is dropped, and an array item set to `undefined` becomes `null`
 
