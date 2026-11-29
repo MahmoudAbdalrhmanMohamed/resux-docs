@@ -138,7 +138,7 @@ The script and styles are part of the rendered HTML, so the static target needs 
 
 ## Content Security Policy
 
-The script and the style are inline. They receive the request nonce when the page has one. A policy that does not allow inline scripts and styles also blocks Resux's own inline payload, so use a policy that allows inline for now:
+The script and the style are inline. They receive the request nonce when the page has one. The theme script and style are inline, so they need `'unsafe-inline'` or a nonce. The resume bootstrap itself can be allowed by hash instead (see [Strict CSP](./security-caching.md#strict-csp-without-unsafe-inline-for-scripts)). A simple policy that allows inline:
 
 ```ts
 ['resux:security', {

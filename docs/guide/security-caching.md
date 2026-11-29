@@ -86,3 +86,26 @@ npm outdated
 ```
 
 Pin and review sensitive server dependencies, and configure package modes so server-only code cannot leak into browser bundles.
+
+## Strict CSP without `'unsafe-inline'` for scripts
+
+The resume bootstrap is a fixed script. Page data lives in JSON blocks (`type="application/json"`), which a CSP does not treat as executable. So the bootstrap can be allowed by hash instead of `'unsafe-inline'`.
+
+```ts
+import { getResumeBootstrapCspHashes } from 'resuxjs/runtime/resume-csp'
+
+const hashes = getResumeBootstrapCspHashes().join(' ')
+
+// ['resux:security', { contentSecurityPolicy: ... }]
+const contentSecurityPolicy =
+  `default-src 'self'; script-src 'self' ${hashes}; style-src 'self' 'unsafe-inline'`
+```
+
+`getResumeBootstrapCspHashes()` returns two `'sha256-...'` sources: one for pages with deferred targets and one for pages without. This also works for static and prerendered output.
+
+What stays the same:
+
+- `style-src` still needs `'unsafe-inline'`. The built-in inline style and style attributes are not covered.
+- The dev reload script is not covered. Use the hashed policy for production builds.
+- Your own inline scripts need their own hash or nonce. The theme script is one of them (see [Theme](./theme.md#content-security-policy)).
+- The `nonce` option still adds a nonce to the bootstrap script if you prefer a per-request nonce.
