@@ -21,7 +21,7 @@ Resux currently has two npm channels:
 - `latest`: stable releases (currently 1.2.x)
 - `next`: prereleases of upcoming versions
 
-The current stable release is **1.2.1**.
+The current stable release is **1.2.2**.
 
 ## Create an application
 
@@ -40,7 +40,7 @@ npx create-resuxjs@next my-app
 If you want a repeatable setup, pin the exact release:
 
 ```sh
-npx create-resuxjs@1.2.1 my-app
+npx create-resuxjs@1.2.2 my-app
 ```
 
 Then start the project:
