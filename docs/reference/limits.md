@@ -40,7 +40,7 @@ Components inside `v-if` and `v-for` blocks are created in the browser when a bl
 
 Attributes on a component tag that the child does not declare as props fall through to the child's root element, like Vue. `class` and `style` are merged (the child's own first, then the parent's), and `id`, `aria-*`, `data-*` and any other attribute are set on the root. A declared prop (`defineProps`, `defineModel`) is not repeated on the root, and `defineOptions({ inheritAttrs: false })` turns the fallthrough off. A dynamic `:class` or `:style` on the tag is patched onto the root when its value changes, and the parent's scoped-style marker is on the root. Current limits:
 
-- A child with more than one root element drops the attributes.
+- A child with more than one root element drops the attributes and listeners, and the server logs one warning per component saying so.
 - When the compiler cannot read the declared props (a props type imported from another file, or a props object built elsewhere), only `class`, `style`, `id`, `aria-*` and `data-*` fall through.
 - When the child's root is itself another component, the attributes are not passed on to that inner component. Pass them as props or put the element in between.
 
@@ -81,6 +81,16 @@ Avoid serializing:
 - cyclic objects
 - request/response objects
 - secret server configuration
+
+`useState`, `useGlobalState`, `useAsyncData`, and named refs reject `Map`, `Set`, `WeakMap`, and `WeakSet` on the server, including nested inside objects and arrays and inside a `toJSON` result. The error names the key and the path, for example `useState("users") must be JSON serializable: it holds a Set at $.list[0].tags`. Use a plain object or array instead. For `useAsyncData` the error lands in `error` and `data` stays `undefined`.
+
+Some values pass the check but change when the page resumes, because state is stored as JSON:
+
+- a valid `Date` becomes an ISO string, and an invalid `Date` becomes `null`
+- `NaN` and `Infinity` become `null`
+- an object field set to `undefined` is dropped, and an array item set to `undefined` becomes `null`
+
+Store the string or number you need and build the `Date` where you use it.
 
 Keep runtime-only objects in server code, mounted browser code, package instances, or island-local state.
 
