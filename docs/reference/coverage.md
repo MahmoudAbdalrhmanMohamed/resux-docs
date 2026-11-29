@@ -10,6 +10,7 @@ This page maps each public `resuxjs` package entry point to the documentation th
 | `resuxjs/runtime/router` | [Runtime Internals](./runtime.md), [Routing](/guide/routing) | Lightweight local/external client navigation helpers |
 | `resuxjs/runtime/reactivity` | [Runtime Internals](./runtime.md), [Reactivity API](./reactivity.md) | Runtime-focused re-export of standalone Resux reactivity |
 | `resuxjs/runtime/resume` | [Runtime Internals](./runtime.md), [Resumability Deep Dive](/guide/resumability-deep-dive) | Lazy resumable-handler loading and registry contracts |
+| `resuxjs/runtime/resume-csp` | [Security and caching](/guide/security-caching) | CSP hashes for the resume bootstrap |
 | `resuxjs/runtime/streaming` | [Runtime Internals](./runtime.md), [Rendering Lifecycle](/guide/rendering-lifecycle) | Streaming eligibility and HTML stream helpers |
 | `resuxjs/reactivity` | [Reactivity API](./reactivity.md), [State and Reactivity](/guide/state) | Refs, proxies, computed, watch/effect, scheduler and types |
 | `resuxjs/compiler` | [Compiler API](./compiler.md), [Template Syntax](/guide/template-syntax) | Compiler entry points, build/result types and SFC limits |
