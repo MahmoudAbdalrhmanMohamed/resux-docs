@@ -70,6 +70,8 @@ Test island props, emitted events, routing behavior, CSS, and cleanup across cli
 
 Values stored in resumable state or async-data payloads must be JSON-compatible.
 
+Why: the server writes the page state into the HTML as JSON, and the browser reads it back to continue without running the app again. JSON has no `Map` or `Set` type, so one would become `{}` and the data would be gone after the resume. Resux throws on the server instead of letting that happen quietly. A typed encoding that round-trips them would add bytes to the payload and decoder code to the page for every app, including apps that never use a `Map`, so it is not part of the core today.
+
 Avoid serializing:
 
 - functions and closures
