@@ -189,6 +189,34 @@ The keyword rules match normalized text, so common ways of hiding a blocked word
 
 `baccarat` is judged by context. The perfume "Baccarat Rouge 540" and baccarat crystal do not block a build when a fragrance or crystal word is next to the term and the text has no gambling signal. A bare `baccarat`, or any gambling signal in the same text, still blocks. Every other gambling word stays a hard block.
 
+Four short stems are matched as words, not as any run of letters: `riba`, `zina`, `betting` and `hitman`. They do not match inside a longer word, so place names and surnames such as Guariba, Palazzina, Bettingen and Whitman do not block a build. They still match as a word (`riba`, `zina`, `betting`), across a separator or case change (`riba_loans`, `RibaFinance`, `OnlineBetting`), with a number (`riba2`), after normalization (`r1ba`, `r i b a`), and in a short list of glued compounds: `ribaloans`, `ribafinance`, `ribalending`, `ribabanking`, `ribainterest`, `ribamortgage`, `ribacredit`, `ribacalculator`; `onlinebetting`, `sportsbetting`, `livebetting`, `mobilebetting`, `cryptobetting`, `bettingsite`, `bettingapp`, `bettingtips`, `bettingodds`, `bettingonline`, `bettingplatform`; `zinaapp`, `zinadating`, `zinasite`; `hitmanforhire`, `hitmanservice`, `hitmanhire`. Other glued forms of these four stems, for example `ribaxyz`, no longer match on the keyword alone. All other keyword rules (`casino`, `jackpot`, `roulette` and the rest) still match as substrings.
+
+## Allowing a data file (owner decision)
+
+Some data files hold real words that are not content, for example a list of countries and cities with towns named Casino or Jackpot. A whole-word town name still matches a rule, so the project owner can name such a file in `resux.halal-allow.json` at the project root:
+
+```json
+{
+  "files": [
+    {
+      "path": "assets/countries.json",
+      "sha256": "<sha-256 hex of the file>",
+      "reason": "Country and city names from a public list, data only"
+    }
+  ]
+}
+```
+
+- Only `.json` and `.csv` files can be listed. Code, markup and text files are always scanned.
+- `path` is one relative path inside the project. Wildcards, absolute paths and `..` are rejected.
+- `sha256` binds the entry to the exact bytes of the file. If the file changes by one byte, the entry stops applying and the file is scanned again. Create the hash with `sha256sum assets/countries.json`.
+- `reason` is required (at least 10 characters).
+- Files over 20 MB are scanned and cannot be allowed.
+- Every applied entry is written to `halal-report.json` as `allowedDataFiles` and to `halal-report.md` under "Data Files Allowed By The Project Owner", with its hash and reason. An entry that was not applied (bad entry, changed file, missing file) is listed as `allowlistNotes`. Both fields are part of the signed report.
+- The allowlist is an owner decision, not a bypass of the framework's rules. It skips only the named file. Every other file is scanned as before, and the entry does not change any rule or category.
+
+The allowlist skips the keyword scan for that file. It does not make the file's content reviewed: if you list a file, you are saying it is data you have checked.
+
 ## Build-time model second opinion (optional)
 
 Some keyword hits are ambiguous, such as a news story that mentions a casino. A project can ask a model for a second opinion on those hits. It is off by default.
