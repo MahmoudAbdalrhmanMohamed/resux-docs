@@ -40,7 +40,7 @@ Components inside `v-if` and `v-for` blocks are created in the browser when a bl
 
 Attributes on a component tag that the child does not declare as props fall through to the child's root element, like Vue. `class` and `style` are merged (the child's own first, then the parent's), and `id`, `aria-*`, `data-*` and any other attribute are set on the root. A declared prop (`defineProps`, `defineModel`) is not repeated on the root, and `defineOptions({ inheritAttrs: false })` turns the fallthrough off. A dynamic `:class` or `:style` on the tag is patched onto the root when its value changes, and the parent's scoped-style marker is on the root. Current limits:
 
-- A child with more than one root element drops the attributes.
+- A child with more than one root element drops the attributes and listeners, and the server logs one warning per component saying so.
 - When the compiler cannot read the declared props (a props type imported from another file, or a props object built elsewhere), only `class`, `style`, `id`, `aria-*` and `data-*` fall through.
 - When the child's root is itself another component, the attributes are not passed on to that inner component. Pass them as props or put the element in between.
 
