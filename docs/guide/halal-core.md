@@ -175,13 +175,13 @@ When loading `resux.config.ts` or `resux.halal.config.ts`, Halal Core and the Re
 
 ## What the build scanner reads
 
-The build scanner reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `dist` and `build`, anything listed in `.gitignore`, and `package-lock.json`.
+The build scanner reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `package-lock.json`, and, outside the source folders, `dist`, `build` and anything listed in `.gitignore`. Inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` and `shared` the scanner ignores neither `.gitignore` nor folders named `build` or `dist`, because the build bundles those files.
 
 - File types: `.ts .js .mjs .cjs .mts .cts .jsx .tsx .vue .astro .svelte .html .htm .json .md .txt .css .scss .sass .less .svg .xml .yml .yaml .csv .toml .webmanifest`. Images, fonts and other binary files are not read.
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 20 MB has its first 10 MB and last 10 MB scanned.
 - Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
 
-Not covered: strings built at runtime, content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including a folder named `build` or `dist` inside a source folder and anything in `.gitignore`, are not scanned. Use the runtime guard for dynamic content.
+Not covered: strings built at runtime, content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. Use the runtime guard for dynamic content.
 
 ## How the keyword rules match
 
