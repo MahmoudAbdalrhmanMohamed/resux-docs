@@ -67,6 +67,12 @@ interface HalalAIConfig {
   scanRuntimeConfig?: boolean
   scanDependencies?: boolean
   categories?: Record<string, 'block' | 'warn' | 'review' | 'allow'>
+  secondOpinion?: {
+    enabled?: boolean
+    model?: string
+    timeoutMs?: number
+    minConfidence?: number
+  }
 }
 
 interface ResuxHalalPolicy {
@@ -112,7 +118,9 @@ function validatePolicyConfig(
 ): ResuxHalalPolicy
 ```
 
-Rejected top-level bypass fields currently include `enabled`, `mode`, `ignoreCoreRules`, `allowBlockedCategories`, `disableHarmDetection`, `removeDefaultRules`, and `halalGuard`. `halalAI.enabled: false` is also rejected by the current validator.
+Rejected top-level bypass fields currently include `enabled`, `mode`, `ignoreCoreRules`, `allowBlockedCategories`, `disableHarmDetection`, `removeDefaultRules`, and `halalGuard`. `halalAI.enabled: false` is also rejected by the current validator. No environment variable, including `NODE_ENV=test` and `VITEST`, skips the lifecycle guards.
+
+`halalAI.secondOpinion` is optional and off by default. It can only move a `warning` result to `review_required`. See [Halal Core](/guide/halal-core#build-time-model-second-opinion-optional).
 
 ### Configuration loaders
 
@@ -194,7 +202,7 @@ function enforceProductionServerGuard(outDir: string): void
 function enforceDeploymentGuard(outDir: string): void
 ```
 
-These functions are enforcement APIs, not pure validators. Outside the detected test environment they can print reports/errors and call `process.exit(1)` when integrity, report verification, policy status, strict mode, or review approval blocks the requested operation.
+These functions are enforcement APIs, not pure validators. They can print reports/errors and call `process.exit(1)` when integrity, report verification, policy status, strict mode, or review approval blocks the requested operation.
 
 Production-server and deployment guards require authenticated on-disk report verification. See the [Halal Core guide](/guide/halal-core#report-integrity-and-authentication).
 

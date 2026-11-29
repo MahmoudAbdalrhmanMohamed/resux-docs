@@ -9,7 +9,7 @@ It is **not** an official Islamic fatwa, a religious certification, or a substit
 The local scanner can inspect project information such as:
 
 - page, component, server, and route file names
-- supported source-text samples
+- project text files, including `public/` and `assets/` (see [What the build scanner reads](#what-the-build-scanner-reads))
 - project metadata and policy description
 - package names and dependencies
 - routes and server endpoints
@@ -18,10 +18,10 @@ The local scanner can inspect project information such as:
 
 Scanner safety behavior includes:
 
-- binary and ignored files are skipped
+- binary files and ignored folders and files are skipped
 - symbolic links are not followed
 - traversal is constrained to the application root
-- large text files are read only up to a bounded sample
+- large text files are read in full, in overlapping chunks; a file over 20 MB has its first and last 10 MB scanned
 - sensitive-looking values are redacted before optional remote classification
 
 ## Status model
@@ -45,7 +45,7 @@ A result also includes a risk level, confidence value, categories, reasons, matc
 - Production server startup requires an authenticated report.
 - Deployment guard validation requires an authenticated report.
 
-Tests bypass process-exit enforcement when the framework detects its test environment.
+No environment variable, including `NODE_ENV=test` and `VITEST`, skips these guards. A configuration field that tries to disable Halal Core is rejected with an error.
 
 ## Generated reports
 
@@ -172,6 +172,48 @@ export default defineResuxHalalPolicy({
 Policy configuration may make enforcement stricter. Core blocking behavior is not intended to be disabled through project configuration.
 
 When loading `resux.config.ts` or `resux.halal.config.ts`, Halal Core and the Resux CLI automatically load `.env.local` and `.env` from the application root (`.env.local` takes precedence over `.env`, existing process environment variables are never overwritten, `export ` prefixes and unquoted `#` inline comments are stripped, and `VITE_*` variables are left to Vite's mode-aware `.env.<mode>` resolution). Temporary transpiled config files are resolved in the project root and cleaned up immediately without creating `.resux/server` prematurely.
+
+## What the build scanner reads
+
+The build scanner reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `dist` and `build`, anything listed in `.gitignore`, and `package-lock.json`.
+
+- File types: `.ts .js .mjs .cjs .mts .cts .jsx .tsx .vue .astro .svelte .html .htm .json .md .txt .css .scss .sass .less .svg .xml .yml .yaml .csv .toml .webmanifest`. Images, fonts and other binary files are not read.
+- Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 20 MB has its first 10 MB and last 10 MB scanned.
+- Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
+
+Not covered: strings built at runtime, content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including a folder named `build` or `dist` inside a source folder and anything in `.gitignore`, are not scanned. Use the runtime guard for dynamic content.
+
+## How the keyword rules match
+
+The keyword rules match normalized text, so common ways of hiding a blocked word do not work: zero-width and invisible characters, diacritics, lookalike Cyrillic and Greek letters, HTML entities, letter spacing, leetspeak, and string-literal concatenation or `.join('')`.
+
+`baccarat` is judged by context. The perfume "Baccarat Rouge 540" and baccarat crystal do not block a build when a fragrance or crystal word is next to the term and the text has no gambling signal. A bare `baccarat`, or any gambling signal in the same text, still blocks. Every other gambling word stays a hard block.
+
+## Build-time model second opinion (optional)
+
+Some keyword hits are ambiguous, such as a news story that mentions a casino. A project can ask a model for a second opinion on those hits. It is off by default.
+
+```ts
+// resux.halal.config.ts
+import { defineResuxHalalPolicy } from 'resuxjs/halal'
+
+export default defineResuxHalalPolicy({
+  halalAI: {
+    secondOpinion: { enabled: true, model: 'your-model' }
+  }
+})
+```
+
+It uses `RESUX_AI_ENDPOINT` and `RESUX_AI_API_KEY`. The endpoint must be HTTPS (plain HTTP only for localhost). `RESUX_HALAL_SECOND_OPINION=true` turns it on from the environment.
+
+- It runs only on a result that is a `warning`, never on `allowed`, `review_required` or `blocked`.
+- It can only move a `warning` to `review_required`. It cannot allow anything, lower a status or unblock a blocked project. A confident `benign` answer leaves the warning as it was.
+- It fails closed. A missing endpoint or key, a timeout, a network or HTTP error, invalid JSON, a wrong schema or a confidence below the floor all become `review_required`. The floor is 0.8, and `secondOpinion.minConfidence` can only raise it.
+- The scanned text is untrusted data. The prompt is fixed, the model gets no tools, and the answer must be one JSON object with a verdict (`benign`, `violation` or `unsure`) and a confidence. Nothing the model writes is copied into the report.
+- Only the matched snippet and about 200 characters around it are sent, after redaction of emails, tokens and keys.
+- The report records the model id, the prompt hash and the verdict inside the signed report. Answers are cached by content hash in the output directory; failures are not cached.
+
+A model can be wrong, and the text it reads can try to steer it. That is why it can only add a human review.
 
 ## Optional AI-assisted classification
 
