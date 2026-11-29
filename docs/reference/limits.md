@@ -82,6 +82,16 @@ Avoid serializing:
 - request/response objects
 - secret server configuration
 
+`useState`, `useGlobalState`, `useAsyncData`, and named refs reject `Map`, `Set`, `WeakMap`, and `WeakSet` on the server, including nested inside objects and arrays and inside a `toJSON` result. The error names the key and the path, for example `useState("users") must be JSON serializable: it holds a Set at $.list[0].tags`. Use a plain object or array instead. For `useAsyncData` the error lands in `error` and `data` stays `undefined`.
+
+Some values pass the check but change when the page resumes, because state is stored as JSON:
+
+- a `Date` becomes an ISO string
+- `NaN` and `Infinity` become `null`
+- an object field set to `undefined` is dropped, and an array item set to `undefined` becomes `null`
+
+Store the string or number you need and build the `Date` where you use it.
+
 Keep runtime-only objects in server code, mounted browser code, package instances, or island-local state.
 
 ## Browser APIs are not available during SSR
