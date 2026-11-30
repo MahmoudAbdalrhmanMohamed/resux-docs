@@ -48,6 +48,8 @@ Attributes on a component tag that the child does not declare as props fall thro
 
 Server handlers, server middleware and server plugins can import other project files by relative path or with the `@/` and `~/` aliases (for example `import { x } from '../lib/x'`). Imported `.ts`, `.tsx`, `.js` and `.jsx` files are compiled into the build output, and `export ... from` re-exports (barrel files) are followed. npm packages work as before.
 
+They can also import a `.json` file, for example `import data from './data.json'`, when the file sits inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` or `shared`. Those are the folders Halal Core reads, so the file is scanned like the rest of your source. A `.json` anywhere else, behind a symlink, under `node_modules` or larger than the 20 MB scan cap fails the build with a message that says so. Other non-code files such as `.csv` still fail the build.
+
 ## No automatic hydration fallback
 
 Resux does not automatically switch an unsupported component to full Vue hydration.
