@@ -196,6 +196,7 @@ export default defineConfig({
   description: 'Professional, source-aligned documentation for the Resux resumable web framework.',
   base: '/resux-docs/',
   cleanUrls: true,
+  sitemap: { hostname: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/' },
   lastUpdated: true,
   metaChunk: true,
   head: [
