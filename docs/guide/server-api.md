@@ -39,6 +39,16 @@ type EventHandlerEvent = {
 }
 ```
 
+`node` is typed as `unknown` so the event contract does not depend on the Node request type. To read request headers or the raw response, narrow it first:
+
+```ts
+export default defineEventHandler((event) => {
+  const node = event.node as { req?: { headers?: Record<string, string | string[] | undefined> } }
+  const userAgent = node.req?.headers?.['user-agent']
+  return { userAgent }
+})
+```
+
 ## Helpers
 
 ```ts
