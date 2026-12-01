@@ -85,11 +85,13 @@ Two signature modes exist:
 - `sha256:` is an unkeyed checksum suitable for detecting accidental/local report edits.
 - `hmac-sha256:` is an authenticated signature created with a private secret.
 
-Production server and deployment guards require authenticated HMAC reports. Configure a secret with at least 32 characters before producing the production artifact:
+`resux deploy` always requires an authenticated HMAC report. `resux start` and `resux preview` reject a report that does not verify. The production server (`node .output/server/index.mjs`) checks the report on its first request, not at boot. If the check fails there, it prints the reason and the process exits. When no signing secret is configured and authentication is not required, the server prints a warning and keeps running. Configure a secret with at least 32 characters before producing the production artifact:
 
 ```sh
 export RESUX_HALAL_REPORT_SIGNING_SECRET="replace-with-a-long-random-private-secret"
 ```
+
+To require authenticated reports even when no secret is present at runtime, set `halalAI.requireAuthenticated: true` in the policy or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED=true` in the environment. A build with either setting fails when `RESUX_HALAL_REPORT_SIGNING_SECRET` is missing. At runtime the production server reads only the environment: `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED=true` or a configured `RESUX_HALAL_REPORT_SIGNING_SECRET` makes it reject a report that is not authenticated. The policy setting is not read there, so keep the secret in the runtime environment.
 
 Keep the same secret available wherever the production report is verified. Store it in CI/deployment secrets, never in source control or client runtime configuration.
 
@@ -232,7 +234,7 @@ export default defineResuxHalalPolicy({
 })
 ```
 
-It uses `RESUX_AI_ENDPOINT` and `RESUX_AI_API_KEY`. The endpoint must be HTTPS (plain HTTP only for localhost). `RESUX_HALAL_SECOND_OPINION=true` turns it on from the environment.
+It uses `RESUX_AI_ENDPOINT` and `RESUX_AI_API_KEY`. The endpoint must be HTTPS (plain HTTP only for localhost). `RESUX_HALAL_SECOND_OPINION=true` turns it on from the environment. `RESUX_AI_MODEL` sets the model id when the policy does not set `model`.
 
 - It runs only on a result that is a `warning`, never on `allowed`, `review_required` or `blocked`.
 - It can only move a `warning` to `review_required`. It cannot allow anything, lower a status or unblock a blocked project. A confident `benign` answer leaves the warning as it was.

@@ -21,7 +21,7 @@ Do not edit generated directories manually.
 
 ## Run the production server
 
-Production startup verifies the authenticated Halal report, so the report signing secret must be present in the runtime environment as well as the build environment:
+The production server verifies the authenticated Halal report on its first request, so the report signing secret must be present in the runtime environment as well as the build environment. A failed check ends the process after the server has already printed `Listening`, so send a real request to the health endpoint after a deploy:
 
 ```sh
 RESUX_HALAL_REPORT_SIGNING_SECRET="$RESUX_HALAL_REPORT_SIGNING_SECRET" \
