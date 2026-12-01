@@ -85,7 +85,7 @@ Two signature modes exist:
 - `sha256:` is an unkeyed checksum suitable for detecting accidental/local report edits.
 - `hmac-sha256:` is an authenticated signature created with a private secret.
 
-`resux deploy` always requires an authenticated HMAC report. `resux start` and `resux preview` reject a report that does not verify. The production server (`node .output/server/index.mjs`) checks the report on its first request, not at boot. If the check fails there, it prints the reason and the process exits. When no signing secret is configured and authentication is not required, the server prints a warning and keeps running. Configure a secret with at least 32 characters before producing the production artifact:
+`resux deploy` always requires an authenticated HMAC report. `resux start` and `resux preview` reject a report that does not verify. The production server (`node .output/server/index.mjs`) checks the report when it boots (1.4.7 and later; 1.4.6 and earlier checked on the first request). If the check fails, it prints the reason and the process exits before it listens. The check is registered by a generated `.resux-nitro/plugins/resux-halal-guard.ts` and `nitro.config.ts`; a `nitro.config.ts` with a custom `plugins` list is not changed and keeps the first-request check. When no signing secret is configured and authentication is not required, the server prints a warning and keeps running. Configure a secret with at least 32 characters before producing the production artifact:
 
 ```sh
 export RESUX_HALAL_REPORT_SIGNING_SECRET="replace-with-a-long-random-private-secret"
@@ -187,7 +187,9 @@ Not covered: strings built at runtime, content fetched from another server, text
 
 ## How the keyword rules match
 
-The keyword rules match normalized text, so common ways of hiding a blocked word do not work: zero-width and invisible characters, diacritics, lookalike Cyrillic and Greek letters, HTML entities, letter spacing, leetspeak, and string-literal concatenation or `.join('')`.
+The keyword rules match normalized text, so common ways of hiding a blocked word do not work: zero-width and invisible characters, diacritics, lookalike Cyrillic and Greek letters, HTML entities, letter spacing, leetspeak, and string-literal concatenation or `.join('')`. From 1.4.7 the scanner also decodes JS `\u` and `\x` escapes, CSS escapes and URL encoding, and joins words split by an HTML comment or an inline tag (`ca<!-- -->sino`).
+
+The scanner is deterministic text matching, so it cannot see through code that builds a word at run time (base64, `String.fromCharCode`, reversed text, `.replace()`). The optional AI second opinion is the only layer that can review those.
 
 `baccarat` is judged by context. The perfume "Baccarat Rouge 540" and baccarat crystal do not block a build when a fragrance or crystal word is next to the term and the text has no gambling signal. A bare `baccarat`, or any gambling signal in the same text, still blocks. Every other gambling word stays a hard block.
 
