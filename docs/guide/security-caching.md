@@ -41,7 +41,7 @@ routeRules: {
 
 `cache: false` produces `no-store`. String values are passed as cache-control. Object values support `maxAge` and `swr`.
 
-Route rules apply to app assets under `/assets/**`. The framework serves its own content-hashed files under `/__resux/runtime/**` and `/__resux/chunks/**` with `public, max-age=31536000, immutable`. Files whose names stay the same between builds (`/__resux/handlers/**`, `/__resux/plugins/**`, `/__resux/middleware/**`, `/__resux/vue-islands/**`, `/__resux/runtime-client.mjs` and `/__resux/client-enhancements.mjs`) are served `no-store`, so a returning visitor never runs a previous deploy's module. In 1.4.4 and earlier, `/__resux/chunks/**` was `no-store` and the fixed-name paths were `immutable`; the change described here is unreleased.
+Route rules apply to app assets under `/assets/**`. The framework serves its own content-hashed files under `/__resux/runtime/**` and `/__resux/chunks/**` with `public, max-age=31536000, immutable`. Files whose names stay the same between builds (`/__resux/handlers/**`, `/__resux/plugins/**`, `/__resux/middleware/**`, `/__resux/vue-islands/**`, `/__resux/runtime-client.mjs` and `/__resux/client-enhancements.mjs`) are served `no-store`, so a returning visitor never runs a previous deploy's module. Up to 1.4.4, `/__resux/chunks/**` was `no-store` and the fixed-name paths were `immutable`; this changed after 1.4.4.
 
 ## Default cache model
 
