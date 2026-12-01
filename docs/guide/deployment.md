@@ -252,7 +252,7 @@ Capture inspect output as a CI artifact when you need to audit routes, server ha
 ## Caching guidance
 
 - SSR pages, route payloads, authenticated responses, and APIs should default to `no-store` unless designed otherwise.
-- Content-hashed Resux files (`/__resux/runtime/**`, which includes the hashed handler, plugin, middleware and island modules, and `/__resux/chunks/**`) can use long immutable caching. The fixed-name `/__resux/runtime-client.mjs`, `/__resux/client-enhancements.mjs` and the legacy `/__resux/handlers/**` style URLs stay `no-store` (hashed entry modules are unreleased, after 1.4.5).
+- Content-hashed Resux files (`/__resux/runtime/**`, which includes the hashed handler, plugin, middleware and island modules, and `/__resux/chunks/**`) can use long immutable caching. The fixed-name `/__resux/runtime-client.mjs`, `/__resux/client-enhancements.mjs` and the legacy `/__resux/handlers/**` style URLs stay `no-store` (hashed entry modules arrived in 1.4.6; 1.4.5 served them fixed-name and `no-store`).
 - Route rules can configure cache-control for known-safe paths.
 - Generated image transformations may use persistent or immutable caching.
 - Never cache private responses at a shared CDN without a correct cache key and authorization design.
