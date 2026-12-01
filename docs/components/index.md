@@ -116,7 +116,7 @@ These components are core framework primitives built directly into Resux that ru
 
 | Component | Use it for | Resumable Behavior |
 | --- | --- | --- |
-| [Teleport](./teleport.md) | Moving DOM elements outside hierarchy (e.g. `body`, `#modals`) | Server-rendered boundary markers with deferred client attachment and reactive `:disabled` |
+| [Teleport](./teleport.md) | Moving DOM elements outside hierarchy (e.g. `body`, `#modals`) | Content in the server HTML for `#teleports`, client placement for other targets, deferred attachment and reactive `:disabled` |
 | [Transition](./transition.md) | CSS enter and leave transitions | Vue-compatible lifecycle classes (`fade-enter-active`, etc.) without Vue runtime overhead |
 
 ## UI icon primitive
