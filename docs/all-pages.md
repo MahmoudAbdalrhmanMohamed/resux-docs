@@ -48,6 +48,7 @@ The site navigation and CI are expected to keep every documentation page discove
 - [CSS and Tailwind](/guide/css-tailwind)
 - [TypeScript and Generated Types](/guide/typescript-generated-types)
 - [Testing and Quality](/guide/testing-quality)
+- [Benchmarks](/guide/benchmarks)
 - [Media Guide](/guide/media)
 - [Fonts Guide](/guide/fonts)
 - [Icons Guide](/guide/icons)

@@ -45,6 +45,7 @@ const platformGuide = [
   { text: 'CSS and Tailwind', link: '/guide/css-tailwind' },
   { text: 'TypeScript and Generated Types', link: '/guide/typescript-generated-types' },
   { text: 'Testing and Quality', link: '/guide/testing-quality' },
+  { text: 'Benchmarks', link: '/guide/benchmarks' },
   { text: 'Media Guide', link: '/guide/media' },
   { text: 'Fonts Guide', link: '/guide/fonts' },
   { text: 'Dark and Light Theme', link: '/guide/theme' },
