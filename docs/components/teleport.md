@@ -90,6 +90,8 @@ This content is in the server HTML, so it is visible without JavaScript and to c
 
 The browser runtime reads the comment and moves the content into the target before `DOMContentLoaded`. With JavaScript, the visitor sees the content once, in the target. Without JavaScript, or for a crawler that does not run it, the content is not in the document. If a modal, menu or other teleported content must be visible without JavaScript or crawlable, teleport to `#teleports`.
 
+The compiler warns once per file and target when a `<Teleport>` has a literal `to` other than `#teleports` and no `disabled` (unreleased, after 1.4.4). A bound `:to` is not checked.
+
 On the client:
 1. If the target element exists in the initial DOM, Resux's resume runtime immediately moves the nodes into the target element.
 2. If the target element has not yet rendered (e.g. declared lower in the document), Resux automatically defers attachment until the target element appears in the DOM (`deferMissingTarget: true`).
