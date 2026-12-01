@@ -41,12 +41,12 @@ routeRules: {
 
 `cache: false` produces `no-store`. String values are passed as cache-control. Object values support `maxAge` and `swr`.
 
-Route rules apply to app assets under `/assets/**`. The framework serves its own content-hashed files under `/__resux/runtime/**` and `/__resux/chunks/**` with `public, max-age=31536000, immutable`. Files whose names stay the same between builds (`/__resux/handlers/**`, `/__resux/plugins/**`, `/__resux/middleware/**`, `/__resux/vue-islands/**`, `/__resux/runtime-client.mjs` and `/__resux/client-enhancements.mjs`) are served `no-store`, so a returning visitor never runs a previous deploy's module. Up to 1.4.4, `/__resux/chunks/**` was `no-store` and the fixed-name paths were `immutable`; this changed after 1.4.4.
+Route rules apply to app assets under `/assets/**`. The framework serves its own content-hashed files under `/__resux/runtime/**` and `/__resux/chunks/**` with `public, max-age=31536000, immutable`. Handler, plugin, middleware and Vue island modules are emitted under content-hashed names in `/__resux/runtime/` (for example `/__resux/runtime/handlers/m4.CY57ABBi.mjs`), so they are immutable too, and a changed module gets a new URL. The old fixed URLs (`/__resux/handlers/**`, `/__resux/plugins/**`, `/__resux/middleware/**`, `/__resux/vue-islands/**`) remain as small `no-store` re-exports of the hashed files for HTML cached by an earlier release. `/__resux/runtime-client.mjs` and `/__resux/client-enhancements.mjs` keep their fixed names and are served `no-store`. This is unreleased, after 1.4.5: in 1.4.5 the handler, plugin, middleware and island modules were fixed-name and `no-store`, and up to 1.4.4 they were fixed-name and `immutable`.
 
 ## Default cache model
 
 - route payloads and dynamic SSR data should not be cached accidentally,
-- content-hashed runtime files and lazy chunks may use immutable caching; fixed-name entry modules use `no-store`,
+- content-hashed runtime files, entry modules and lazy chunks may use immutable caching; the fixed-name `runtime-client.mjs`, `client-enhancements.mjs` and the legacy entry URLs use `no-store`,
 - transformed media can use long-lived or configured persistent caching,
 - user-specific APIs should normally use `no-store` unless carefully varied.
 
