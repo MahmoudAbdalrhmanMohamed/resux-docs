@@ -74,6 +74,22 @@ Pin the target in CI when the same repository is built for multiple providers.
 
 Cloudflare worker presets are opt-in because Node-oriented adapters are not automatically valid inside a Worker runtime.
 
+## Static target
+
+Set the target in `resux.config.ts` to get prerendered HTML:
+
+```ts
+export default defineResuxConfig({
+  deploy: {
+    target: 'static'
+  }
+})
+```
+
+With `deploy.target: 'static'`, `resux build` rewrites the `prerender` block of `nitro.config.ts` (it prints `Updated nitro.config.ts with N prerender routes for static target.`). It turns `crawlLinks` on and lists every page route without dynamic params, plus that route's payload file under `/__resux/route/payloads/`. Nitro then writes an `index.html` for each of those pages into `.output/public`. Pages with dynamic params are not listed. Add them to `prerender.routes` yourself.
+
+Setting only `NITRO_PRESET=static` is not the same. In a scaffolded app that produces assets but no page HTML: the generated `nitro.config.ts` has `prerender: { crawlLinks: false, routes: [] }`, and the prerender block is only rewritten when the resolved deploy target is `static`. A static host then returns 404 for your pages. Set `deploy.target: 'static'`, or fill in `prerender.routes` yourself.
+
 ## Generate deployment files
 
 ```sh
