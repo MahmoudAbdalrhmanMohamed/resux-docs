@@ -252,7 +252,7 @@ Capture inspect output as a CI artifact when you need to audit routes, server ha
 ## Caching guidance
 
 - SSR pages, route payloads, authenticated responses, and APIs should default to `no-store` unless designed otherwise.
-- Fingerprinted Resux runtime and handler assets can use long immutable caching.
+- Content-hashed Resux files (`/__resux/runtime/**`, `/__resux/chunks/**`) can use long immutable caching. Fixed-name entry modules such as `/__resux/handlers/**` stay `no-store`.
 - Route rules can configure cache-control for known-safe paths.
 - Generated image transformations may use persistent or immutable caching.
 - Never cache private responses at a shared CDN without a correct cache key and authorization design.
