@@ -41,12 +41,12 @@ routeRules: {
 
 `cache: false` produces `no-store`. String values are passed as cache-control. Object values support `maxAge` and `swr`.
 
-Route rules apply to app assets under `/assets/**`. The framework serves its own runtime files under `/__resux/runtime/**` with `public, max-age=31536000, immutable`, and lazy chunks under `/__resux/chunks/**` with `no-store`.
+Route rules apply to app assets under `/assets/**`. The framework serves its own content-hashed files under `/__resux/runtime/**` and `/__resux/chunks/**` with `public, max-age=31536000, immutable`. Files whose names stay the same between builds (`/__resux/handlers/**`, `/__resux/plugins/**`, `/__resux/middleware/**`, `/__resux/vue-islands/**`, `/__resux/runtime-client.mjs` and `/__resux/client-enhancements.mjs`) are served `no-store`, so a returning visitor never runs a previous deploy's module. Up to 1.4.4, `/__resux/chunks/**` was `no-store` and the fixed-name paths were `immutable`; this changed after 1.4.4.
 
 ## Default cache model
 
 - route payloads and dynamic SSR data should not be cached accidentally,
-- build-stable runtime/handler assets may use immutable caching,
+- content-hashed runtime files and lazy chunks may use immutable caching; fixed-name entry modules use `no-store`,
 - transformed media can use long-lived or configured persistent caching,
 - user-specific APIs should normally use `no-store` unless carefully varied.
 

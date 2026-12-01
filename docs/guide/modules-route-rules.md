@@ -27,7 +27,7 @@ Adds production hardening behavior and can contribute headers or policy through 
 
 ### `resux:performance`
 
-Adds cache behavior for build-stable runtime/handler assets and conservative no-store behavior for route payloads.
+Adds long-lived cache rules for the content-hashed runtime paths and the image and video endpoints, no-store for the fixed-name `/__resux/handlers/**` and `/__resux/vue-islands/**` modules, and conservative no-store behavior for route payloads.
 
 Other optional features such as i18n, icons, fonts, and UI are available through their package/module entry points.
 
