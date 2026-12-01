@@ -59,9 +59,8 @@ async function addTask() {
     tasks.data.value = [...(tasks.data.value ?? []), created]
     title.value = ''
   } catch (error) {
-    submissionError.value = error instanceof Error
-      ? error.message
-      : 'Unable to add the task'
+    submissionError.value = (error as { message?: string }).message
+      ?? 'Unable to add the task'
   } finally {
     saving.value = false
   }
