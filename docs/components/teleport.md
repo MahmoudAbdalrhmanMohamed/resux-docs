@@ -1,8 +1,10 @@
 # Teleport
 
-Resux includes a built-in, resumable `<Teleport>` component that moves a component's server-rendered HTML and client DOM nodes to a target DOM node outside the component hierarchy (such as `document.body` or `#modals`).
+Resux includes a built-in, resumable `<Teleport>` component that places a component's content in a target DOM node outside the component hierarchy (such as `document.body` or `#modals`).
 
-Unlike standard Vue SSR which requires full hydration to attach teleports, Resux's Teleport is **resumable**: it renders server HTML with boundary markers and resumes client DOM placement, target switching, and reactive updates with zero hydration overhead.
+Unlike standard Vue SSR which requires full hydration to attach teleports, Resux's Teleport is **resumable**: the server writes the teleport content with boundary markers and the browser runtime resumes placement, target switching, and reactive updates with zero hydration overhead.
+
+> **Server HTML and crawlers.** Content teleported to `#teleports` is in the server HTML. Content teleported to `body` or any other target is **not** in the server HTML as elements. The browser runtime places it, so a visitor without JavaScript and a crawler that does not run JavaScript do not see it. See [Server-Side Rendering](#server-side-rendering-ssr-resumability).
 
 ## Basic usage
 
@@ -34,7 +36,7 @@ const showModal = ref(false)
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `to` | `string` | *(required)* | Target element query selector (e.g. `'body'`, `'#modal-root'`, `'[data-portal]'`). |
+| `to` | `string` | *(required)* | Target element query selector (e.g. `'body'`, `'#modal-root'`, `'[data-portal]'`). Only `'#teleports'` puts the content in the server HTML. |
 | `disabled` | `boolean` | `false` | When `true`, content remains at its original location in the template instead of being moved to `to`. |
 
 ## Dynamic disabling
@@ -63,13 +65,30 @@ When `disabled` changes:
 
 ## Server-Side Rendering (SSR) & Resumability
 
-During server-side rendering, Resux renders `<Teleport>` boundaries with specialized markers:
+What the server writes depends on the target.
+
+**`to="#teleports"`.** Every page has a `<div id="teleports" data-rx-teleport-fallback="true">` container at the end of `<body>`. Content teleported to `#teleports` is rendered inside it, wrapped in markers:
 
 ```html
-<!--rx-teleport-start:scope:id to="body"-->
-<div class="modal-overlay">...</div>
-<!--rx-teleport-end:scope:id-->
+<div id="teleports" data-rx-teleport-fallback="true">
+  <!--resux-teleport-start:t0-->
+  <div class="modal-overlay">...</div>
+  <!--resux-teleport-end:t0-->
+</div>
 ```
+
+This content is in the server HTML, so it is visible without JavaScript and to crawlers.
+
+**`to="body"` or any other target.** The target is left as it is in the server HTML. In place of the teleport, the server writes a `<!--resux-teleport-source:...-->` comment. The content is inside the comment as percent-encoded text, not as elements:
+
+```html
+<main>
+  <!--resux-teleport-source:%7B%22to%22%3A%22body%22%2C...-->
+  <!--resux-teleport-end-->
+</main>
+```
+
+The browser runtime reads the comment and moves the content into the target before `DOMContentLoaded`. With JavaScript, the visitor sees the content once, in the target. Without JavaScript, or for a crawler that does not run it, the content is not in the document. If a modal, menu or other teleported content must be visible without JavaScript or crawlable, teleport to `#teleports`.
 
 On the client:
 1. If the target element exists in the initial DOM, Resux's resume runtime immediately moves the nodes into the target element.
