@@ -22,6 +22,8 @@ The load client runs on the same two CPUs as the server, so the server did not h
 - **Scaffold as generated.** The files `create-resuxjs` produces, unchanged.
 - **Scaffold without plugins.** The same app after deleting everything in `plugins/`. The scaffold ships four plugins, including a `.client.ts` one. In this measurement, the generated app loaded the client runtime on every page, and the plugin-free app did not.
 
+- **Minimal template.** `create-resuxjs --template minimal`, unchanged. It has no plugins.
+
 Pages measured: `/` (the scaffold home page: a counter button, a Vue island and server-side data loading) and `/about` (a page with no interactive code).
 
 ## Results: browser
@@ -34,8 +36,9 @@ JavaScript requests made by the browser, counted from the network events, with n
 | Scaffold as generated | `/about` | 3 | 166,407 bytes | no button on the page |
 | Scaffold without plugins | `/` | 3 | 166,407 bytes | 1 (the click handler) |
 | Scaffold without plugins | `/about` | 0 | 0 bytes | no button on the page |
+| Minimal template | `/` | 0 | 0 bytes | not measured |
 
-`/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. The other rows load the Resux client runtime on page load. In the plugin-free variant that is the Vue island on `/`; in the generated app the third script is a plugin module.
+`/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. The other rows load the Resux client runtime on page load. In the plugin-free variant that is the Vue island on `/`; in the generated app the third script is a plugin module. Any plugin that runs in the browser, universal or `.client`, has the same effect on every page, as the plugin guide describes.
 
 The transfer size is the bytes on the wire for the three script responses. The handler fetched after the click is a separate request and is not included in that number here.
 
