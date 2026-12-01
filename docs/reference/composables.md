@@ -197,6 +197,8 @@ const profile = await $fetch<{ id: string; name: string }>('/api/profile')
 
 Use `useFetch` when pending/error state and resumable payload behavior are useful. Use `$fetch` for direct request/response control.
 
+The `init` argument of both has the type [`ResuxFetchInit`](./runtime.md#resuxfetchinit).
+
 ## Routing
 
 ### `useRoute()`
@@ -224,6 +226,8 @@ router.go(-2)
 ```
 
 Internal navigation can use route payloads rather than downloading and hydrating a full application bundle.
+
+The returned object has the type [`ResuxRouter`](./runtime.md#resuxrouter).
 
 ### `navigateTo(to, options?)`
 
@@ -290,7 +294,7 @@ useSeoMeta({
 })
 ```
 
-SEO fields include common description, robots, author, theme, Open Graph, Facebook, and Twitter metadata.
+SEO fields include common description, robots, author, theme, Open Graph, Facebook, and Twitter metadata. The input type is [`SeoMetaInput`](./runtime.md#seometainput).
 
 ## Runtime configuration
 
@@ -331,6 +335,8 @@ const error = createError({
   data: { productId }
 })
 ```
+
+`createError()` returns a [`ResuxError`](./runtime.md#resuxerror).
 
 ### `showError(input)`
 
