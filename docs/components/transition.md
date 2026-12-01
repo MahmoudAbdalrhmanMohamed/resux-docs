@@ -8,7 +8,7 @@ Resux's `<Transition>` uses standard Vue-compatible CSS transition classes and i
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'resux'
+import { ref } from 'resuxjs'
 
 const isVisible = ref(true)
 </script>

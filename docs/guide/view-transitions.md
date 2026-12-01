@@ -16,7 +16,7 @@ Enable View Transitions across your entire application in `resux.config.ts`:
 
 ```ts
 // resux.config.ts
-import { defineResuxConfig } from 'resux'
+import { defineResuxConfig } from 'resuxjs'
 
 export default defineResuxConfig({
   router: {
@@ -70,7 +70,7 @@ definePageMeta({
 Pass `viewTransition: true` to programmatic navigation calls:
 
 ```ts
-import { navigateTo } from 'resux'
+import { navigateTo } from 'resuxjs'
 
 // Trigger navigation with View Transition
 await navigateTo('/products/42', {
@@ -84,8 +84,8 @@ For custom UI transitions or testing browser capability, Resux exports the `useV
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'resux'
-import { useViewTransition } from 'resux'
+import { ref } from 'resuxjs'
+import { useViewTransition } from 'resuxjs'
 
 const vt = useViewTransition()
 const isListView = ref(true)
