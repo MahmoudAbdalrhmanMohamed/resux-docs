@@ -33,13 +33,15 @@ routeRules: {
       headers: ['content-type']
     }
   },
-  '/__resux/assets/**': {
+  '/assets/**': {
     cache: { maxAge: 31536000 }
   }
 }
 ```
 
 `cache: false` produces `no-store`. String values are passed as cache-control. Object values support `maxAge` and `swr`.
+
+Route rules apply to app assets under `/assets/**`. The framework serves its own runtime files under `/__resux/runtime/**` with `public, max-age=31536000, immutable`, and lazy chunks under `/__resux/chunks/**` with `no-store`.
 
 ## Default cache model
 
