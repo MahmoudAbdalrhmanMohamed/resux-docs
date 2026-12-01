@@ -10,7 +10,7 @@ Unlike standard Vue SSR which requires full hydration to attach teleports, Resux
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'resux'
+import { ref } from 'resuxjs'
 
 const showModal = ref(false)
 </script>
@@ -45,7 +45,7 @@ You can toggle the `disabled` prop reactively to keep elements in place on mobil
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'resux'
+import { ref } from 'resuxjs'
 
 const isMobile = ref(false)
 </script>
