@@ -6,8 +6,8 @@ These are measurements of a freshly generated Resux app on one machine, on one d
 
 | Item | Value |
 | --- | --- |
-| Date | 2026-12-01 |
-| Resux | `resuxjs` 1.4.8 from npm (the server throughput table below was measured on 1.4.7) |
+| Date | 2026-12-02 |
+| Resux | `resuxjs` 1.4.8 from npm |
 | App | `npx create-resuxjs@1.4.8 app`, then `resux build` and `resux start` (node-server output) |
 | Machine | Linux 6.1, 2 vCPU (virtualized Intel Xeon), about 2 GB RAM |
 | Node.js | v22.23.5 |
@@ -37,7 +37,7 @@ JavaScript requests made by the browser, counted from the network events, with n
 | Scaffold without plugins | `/about` | 0 | 0 bytes | no button on the page |
 | Minimal template | `/` | 0 | 0 bytes | 3 (runtime, runtime chunk and click handler, 169,394 bytes) |
 
-The browser table was measured on 2026-12-02 with `resuxjs` 1.4.8. An earlier version of this table, measured on 1.4.7, showed fewer requests because `resux start` in 1.4.7 answered the plugin, island and handler files with 404. Those requests are served in 1.4.8.
+Both tables were measured on 2026-12-02 with `resuxjs` 1.4.8. An earlier version of the browser table, measured on 1.4.7, showed fewer requests because `resux start` in 1.4.7 answered the plugin, island and handler files with 404. Those requests are served in 1.4.8.
 
 `/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. In the scaffold as generated, `/about` has no interactive code but still loads the client runtime (two files) and three plugin modules. On `/` the Vue island adds its own module. The minimal template loads nothing until the first click, and then loads the client runtime and the handler.
 
@@ -49,17 +49,17 @@ Three consecutive runs per row. The first run of a series was slower in every se
 
 | Variant | Page | HTML bytes | Requests per second (run 1 / 2 / 3) | p50 ms (run 1 / 2 / 3) | p95 ms (run 1 / 2 / 3) | p99 ms (run 1 / 2 / 3) | Errors |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Scaffold as generated | `/` | 12,895 | 769 / 950 / 1,047 | 18.7 / 15.8 / 14.1 | 32.8 / 26.2 / 23.2 | 45.7 / 33.4 / 37.2 | 0 |
-| Scaffold as generated | `/about` | 11,490 | 2,570 / 2,640 / 2,695 | 5.6 / 5.5 / 5.4 | 10.2 / 10.5 / 10.6 | 14.2 / 15.2 / 14.8 | 0 |
-| Scaffold without plugins | `/` | 12,519 | 765 / 981 / 1,053 | 18.6 / 14.8 / 14.1 | 36.0 / 25.0 / 23.5 | 49.8 / 34.7 / 30.6 | 0 |
-| Scaffold without plugins | `/about` | 9,426 | 2,613 / 2,592 / 2,592 | 5.4 / 5.4 / 5.4 | 11.0 / 11.5 / 11.5 | 17.6 / 17.6 / 18.8 | 0 |
+| Scaffold as generated | `/` | 12,973 | 696 / 960 / 962 | 20.7 / 15.3 / 15.4 | 37.3 / 27.2 / 26.1 | 56.8 / 34.3 / 35.6 | 0 |
+| Scaffold as generated | `/about` | 11,568 | 2,043 / 2,259 / 2,183 | 6.6 / 6.0 / 6.2 | 15.2 / 13.3 / 13.7 | 22.2 / 20.6 / 20.5 | 0 |
+| Scaffold without plugins | `/` | 12,600 | 635 / 909 / 994 | 22.4 / 16.2 / 14.7 | 41.9 / 28.6 / 25.8 | 58.8 / 37.1 / 37.4 | 0 |
+| Scaffold without plugins | `/about` | 9,504 | 2,152 / 2,533 / 2,460 | 6.2 / 5.3 / 5.5 | 14.9 / 11.6 / 12.8 | 21.1 / 17.7 / 19.2 | 0 |
 
 The home page does a server-side data load, so it does more work per request than `/about`.
 
 ## What these numbers do not show
 
 - Only one machine, one Node.js version and one app shape.
-- Requests per second varied by about 36 percent between runs on `/`. Treat any single run as approximate.
+- Requests per second varied by about 57 percent between runs on `/`. Treat any single run as approximate.
 - No TLS, no CDN, no reverse proxy, no real network latency.
 - Browser numbers cover transfer of script files only. They are not paint or interaction timings.
 
