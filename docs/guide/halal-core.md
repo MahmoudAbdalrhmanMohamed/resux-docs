@@ -183,13 +183,15 @@ The build scanner reads project text files, including `public/` and `assets/`. I
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 20 MB has its first 10 MB and last 10 MB scanned.
 - Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
 
-Not covered: strings built at runtime, content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. Use the runtime guard for dynamic content.
+Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. Use the runtime guard for dynamic content.
 
 ## How the keyword rules match
 
 The keyword rules match normalized text, so common ways of hiding a blocked word do not work: zero-width and invisible characters, diacritics, lookalike Cyrillic and Greek letters, HTML entities, letter spacing, leetspeak, and string-literal concatenation or `.join('')`. From 1.4.7 the scanner also decodes JS `\u` and `\x` escapes, CSS escapes and URL encoding, and joins words split by an HTML comment or an inline tag (`ca<!-- -->sino`).
 
-The scanner is deterministic text matching, so it cannot see through code that builds a word at run time (base64, `String.fromCharCode`, reversed text, `.replace()`). The optional AI second opinion is the only layer that can review those.
+From 1.4.8 the scanner also works out words that code builds from literals, without running the code. It reads the code as a syntax tree and computes pure string, number and array operations on literal values and on variables declared once with `const`: concatenation and template strings, `atob` and `Buffer.from` with base64 or hex, `String.fromCharCode` (including spread and `.map`), `.split().reverse().join()`, `.replace()`, `.slice()`, case changes and `decodeURIComponent`. The computed text is then checked by the same rules as plain text, so `atob("Y2FzaW5v")` fails the build like `casino`. This covers `.ts .js .mjs .cjs .mts .cts .jsx .tsx` files and the script and template parts of `.vue`, `.astro`, `.svelte`, `.html` and `.htm` files. It is bounded: very large or deeply nested expressions are skipped, not guessed.
+
+The scanner cannot see a value that exists only at run time, such as one read from an environment variable, a request or a database. The optional AI second opinion and the runtime guard are the layers that can review those.
 
 `baccarat` is judged by context. The perfume "Baccarat Rouge 540" and baccarat crystal do not block a build when a fragrance or crystal word is next to the term and the text has no gambling signal. A bare `baccarat`, or any gambling signal in the same text, still blocks. Every other gambling word stays a hard block.
 
