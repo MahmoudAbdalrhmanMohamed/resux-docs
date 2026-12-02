@@ -38,11 +38,11 @@ Module-registered plugins can set `mode: 'client' | 'server' | 'all'` explicitly
 
 ### Plugins and page weight
 
-A plugin that runs in the browser, that is a universal plugin or a `.client` one, makes every page load the Resux client runtime, even a page with no interactive code. In the `create-resuxjs` default scaffold (1.4.7) that is 3 JavaScript requests and 166,407 bytes on every page. With the plugins deleted, `/about` loads no JavaScript. See [Benchmarks](./benchmarks.md) for the measurements.
+A plugin that runs in the browser, that is a universal plugin or a `.client` one, makes every page load the Resux client runtime, even a page with no interactive code. In the `create-resuxjs` default scaffold (1.4.8), `/about` loads 5 JavaScript files and 168,224 bytes. With the plugins deleted, `/about` loads no JavaScript. See [Benchmarks](./benchmarks.md) for the measurements.
 
 - Keep setup that only needs the server in a `.server` plugin. Server-only plugins do not add browser JavaScript.
 - Keep a browser plugin only when the app needs it in the browser.
-- `create-resuxjs --template minimal` starts with no plugins. Its home page loads no JavaScript on load.
+- `create-resuxjs --template minimal` starts with no plugins. Its home page loads no JavaScript until the first interaction.
 
 ## Ordering
 
