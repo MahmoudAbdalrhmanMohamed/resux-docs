@@ -151,7 +151,7 @@ resux halal verify-review
 Create `resux.halal.config.ts` when project context or a review contact must be declared:
 
 ```ts
-import { defineResuxHalalPolicy } from 'resuxjs'
+import { defineResuxHalalPolicy } from 'resuxjs/halal'
 
 export default defineResuxHalalPolicy({
   projectName: 'Security Education Portal',
