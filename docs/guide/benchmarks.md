@@ -7,8 +7,8 @@ These are measurements of a freshly generated Resux app on one machine, on one d
 | Item | Value |
 | --- | --- |
 | Date | 2026-12-01 |
-| Resux | `resuxjs` 1.4.7 from npm |
-| App | `npx create-resuxjs@1.4.7 app`, then `resux build` and `resux start` (node-server output) |
+| Resux | `resuxjs` 1.4.8 from npm (the server throughput table below was measured on 1.4.7) |
+| App | `npx create-resuxjs@1.4.8 app`, then `resux build` and `resux start` (node-server output) |
 | Machine | Linux 6.1, 2 vCPU (virtualized Intel Xeon), about 2 GB RAM |
 | Node.js | v22.23.5 |
 | Browser | Google Chrome 157.0.8103.78 (headless, no cache) |
@@ -20,8 +20,7 @@ The load client runs on the same two CPUs as the server, so the server did not h
 ## Variants
 
 - **Scaffold as generated.** The files `create-resuxjs` produces, unchanged.
-- **Scaffold without plugins.** The same app after deleting everything in `plugins/`. The scaffold ships four plugins, including a `.client.ts` one. In this measurement, the generated app loaded the client runtime on every page, and the plugin-free app did not.
-
+- **Scaffold without plugins.** The same app after deleting everything in `plugins/`. The scaffold ships four plugins, including a `.client.ts` one. In this measurement, the generated app loaded the client runtime on every page, and on a page with no interactive code the plugin-free app did not.
 - **Minimal template.** `create-resuxjs --template minimal`, unchanged. It has no plugins.
 
 Pages measured: `/` (the scaffold home page: a counter button, a Vue island and server-side data loading) and `/about` (a page with no interactive code).
@@ -32,15 +31,17 @@ JavaScript requests made by the browser, counted from the network events, with n
 
 | Variant | Page | JS requests on load | JS transfer on load | JS requests after first click |
 | --- | --- | --- | --- | --- |
-| Scaffold as generated | `/` | 3 | 166,407 bytes | 1 (the click handler) |
-| Scaffold as generated | `/about` | 3 | 166,407 bytes | no button on the page |
-| Scaffold without plugins | `/` | 3 | 166,407 bytes | 1 (the click handler) |
+| Scaffold as generated | `/` | 6 | 381,361 bytes | 1 (the click handler, 11,964 bytes) |
+| Scaffold as generated | `/about` | 5 | 168,224 bytes | no button on the page |
+| Scaffold without plugins | `/` | 3 | 379,544 bytes | 1 (the click handler) |
 | Scaffold without plugins | `/about` | 0 | 0 bytes | no button on the page |
-| Minimal template | `/` | 0 | 0 bytes | not measured |
+| Minimal template | `/` | 0 | 0 bytes | 3 (runtime, runtime chunk and click handler, 169,394 bytes) |
 
-`/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. The other rows load the Resux client runtime on page load. In the plugin-free variant that is the Vue island on `/`; in the generated app the third script is a plugin module. Any plugin that runs in the browser, universal or `.client`, has the same effect on every page, as the plugin guide describes.
+The browser table was measured on 2026-12-02 with `resuxjs` 1.4.8. An earlier version of this table, measured on 1.4.7, showed fewer requests because `resux start` in 1.4.7 answered the plugin, island and handler files with 404. Those requests are served in 1.4.8.
 
-The transfer size is the bytes on the wire for the three script responses. The handler fetched after the click is a separate request and is not included in that number here.
+`/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. In the scaffold as generated, `/about` has no interactive code but still loads the client runtime (two files) and three plugin modules. On `/` the Vue island adds its own module. The minimal template loads nothing until the first click, and then loads the client runtime and the handler.
+
+The transfer size is the bytes on the wire for the script responses of that page load. The handler fetched after the click is a separate request and is not included in that number here.
 
 ## Results: server throughput
 
@@ -67,7 +68,7 @@ The home page does a server-side data load, so it does more work per request tha
 Start the built app, then run the script against it. Part 1 needs only Node.js 18 or newer. Part 2 runs only if `playwright` is installed (`npm install playwright`).
 
 ```bash
-npx create-resuxjs@1.4.7 app
+npx create-resuxjs@1.4.8 app
 cd app
 npm install
 export RESUX_HALAL_REPORT_SIGNING_SECRET=<a-secret-of-at-least-32-characters>
