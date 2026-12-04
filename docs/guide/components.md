@@ -64,6 +64,22 @@ The setup context provides compiler-compatible helpers including:
 
 Use only the behavior documented for Resux; these helpers do not imply complete Vue SFC compatibility.
 
+Templates call the functions `<script setup>` returns. Vue instance properties such as `$emit`, `$attrs`, `$refs` and `$parent` are not available in a Resux template, so `@click="$emit('save')"` does not compile. Declare the event and call it from a handler instead:
+
+```vue
+<script setup lang="ts">
+const emit = defineEmits<{ save: [] }>()
+
+function save() {
+  emit('save')
+}
+</script>
+
+<template>
+  <button @click="save">Save</button>
+</template>
+```
+
 ## Auto-discovery
 
 Components are discovered from:
