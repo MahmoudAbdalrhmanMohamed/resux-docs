@@ -105,6 +105,47 @@ const contentSecurityPolicy =
 
 `getResumeBootstrapCspHashes()` returns two `'sha256-...'` sources: one for pages with deferred targets and one for pages without. This also works for static and prerendered output.
 
+### Baseline policy
+
+This policy was measured in Chrome against a built Resux app with resume, a same-origin `fetch` and a form. It reported zero violations:
+
+```ts
+import { getResumeBootstrapCspHashes } from 'resuxjs/runtime/resume-csp'
+
+const hashes = getResumeBootstrapCspHashes().join(' ')
+
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' ${hashes}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ')
+```
+
+Two parts of this policy are easy to drop by mistake:
+
+- `img-src 'self' data:`. The lazy-image placeholder is a `data:` GIF, so a policy without `data:` blocks it.
+- `style-src 'self' 'unsafe-inline'`. Resume still works without `'unsafe-inline'`, but the wrapper elements that `v-if` and `v-for` render lose `display: contents`, and style attributes stop applying. Keep `'unsafe-inline'` for styles.
+
+### Allowing more
+
+Start from the baseline and add only what your app uses:
+
+| You use | Add |
+| --- | --- |
+| An API on another origin | that origin to `connect-src` |
+| Images from a CDN | that origin to `img-src` |
+| Web fonts from a CDN | that origin to `font-src` |
+| A stylesheet from a CDN | that origin to `style-src` |
+| An embedded frame (video, map) | that origin to `frame-src` |
+| Your own inline script | its `'sha256-...'` hash or a nonce to `script-src` |
+
 What stays the same:
 
 - `style-src` still needs `'unsafe-inline'`. The built-in inline style and style attributes are not covered.
