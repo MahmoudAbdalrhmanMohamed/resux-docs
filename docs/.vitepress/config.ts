@@ -211,8 +211,21 @@ export default defineConfig({
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/og-image.png' }]
+    ['meta', { name: 'twitter:image', content: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/og-image.png' }],
+    ['script', { type: 'application/ld+json' }, JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Resux Documentation',
+      url: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/',
+      description: 'Documentation for Resux, the resumable web framework.',
+      publisher: { '@type': 'Person', name: 'Mahmoud Abdelrahman', url: 'https://mahmoudabdalrhmanmohamed.github.io/Portfolio/' },
+      about: { '@type': 'SoftwareApplication', name: 'Resux', applicationCategory: 'DeveloperApplication', operatingSystem: 'Node.js', url: 'https://www.npmjs.com/package/resuxjs' }
+    })]
   ],
+  transformHead({ pageData }) {
+    const path = String(pageData.relativePath || 'index.md').replace(/(index)?\.md$/, '')
+    return [['link', { rel: 'canonical', href: `https://mahmoudabdalrhmanmohamed.github.io/resux-docs/${path}` }]]
+  },
   themeConfig: {
     logo: '/logo-mark.svg',
     siteTitle: 'Resux',
