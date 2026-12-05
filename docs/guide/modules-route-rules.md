@@ -289,7 +289,7 @@ Three things to know before you turn it on:
 - `stale-while-revalidate` is what keeps a cached page from going stale for visitors after you publish. Without it, a page can stay old for the whole `maxAge`.
 - A page that renders anything visitor-specific must not get a public rule: a name in the header, a cart count, a `Set-Cookie`, a redirect based on a cookie. Leave those on the default `no-store`.
 
-The same rule shape also applies to `useAsyncData` results: the route payload endpoint (`/__resux/route`) is `no-store` and stays that way, so client-side navigation always fetches fresh data even when the HTML came from a cache.
+Client-side navigation is unaffected: the route payload endpoint (`/__resux/route`) is `no-store` by default (the performance module's `routePayloadNoStore` option), so a page reached through the router fetches fresh data even when the HTML came from a cache.
 
 ### Redirect examples
 
