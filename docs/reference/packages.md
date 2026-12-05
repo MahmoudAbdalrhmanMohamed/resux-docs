@@ -30,7 +30,7 @@ Resux requires a modern Node.js runtime. Check the `engines` field of the instal
 | `resuxjs/runtime/router` | Lightweight same-origin client navigation helpers |
 | `resuxjs/runtime/reactivity` | Lightweight runtime entry to the standalone Resux reactivity API |
 | `resuxjs/runtime/resume` | Lazy resumable-handler registry and resume bootstrap helpers |
-| `resuxjs/runtime/resume-csp` | `getResumeBootstrapCspHashes()`: SHA-256 CSP hashes of the resume bootstrap, for a strict CSP without `'unsafe-inline'` for scripts. `getBuiltinStyleCspHash()` (1.4.12): the hash of the built-in style block, for `style-src`; `getVideoStyleCspHash()` (1.8.2): the hash of the media player's stylesheet, which only a page that renders a `ResuxVideo` carries |
+| `resuxjs/runtime/resume-csp` | `getResumeBootstrapCspHashes()`: SHA-256 CSP hashes of the resume bootstrap, for a strict CSP without `'unsafe-inline'` for scripts. `getBuiltinStyleCspHash()` (1.4.12): the hash of the built-in style block, for `style-src`; `getVideoStyleCspHash()` (1.8.2): the hash of the media player's stylesheet, which only a page that renders a `ResuxVideo` carries; `getInlineScriptCspHash(source)`: the `'sha256-...'` source of an inline head script your app adds |
 | `resuxjs/runtime/streaming` | HTML streaming decisions, iterators, and Web ReadableStream helpers |
 | `resuxjs/reactivity` | Focused Resux-native reactivity APIs |
 | `resuxjs/compiler` | Compiler and project-build APIs for tooling; Node/build-time only |
@@ -137,7 +137,7 @@ Use focused runtime subpaths when an integration needs one low-level capability 
 - `resuxjs/runtime/router` — `isLocalClientNavigation()`, `normalizeClientPath()`, and `navigateClient()`.
 - `resuxjs/runtime/reactivity` — the standalone Resux reactivity API exposed through a runtime-focused path.
 - `resuxjs/runtime/resume` — resumable-handler registry/loading and resume bootstrap utilities.
-- `resuxjs/runtime/resume-csp` — `getResumeBootstrapCspHashes()` for strict CSP setups (see [Security and caching](/guide/security-caching)).
+- `resuxjs/runtime/resume-csp` — `getResumeBootstrapCspHashes()` and `getInlineScriptCspHash()` for strict CSP setups (see [Security and caching](/guide/security-caching)).
 - `resuxjs/runtime/streaming` — response streaming decisions plus HTML async-iterator and `ReadableStream` helpers.
 
 These are advanced/runtime integration APIs. Application code should prefer higher-level framework APIs unless it specifically needs the lower-level contract.

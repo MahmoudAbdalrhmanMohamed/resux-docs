@@ -161,6 +161,29 @@ With a nonce instead of hashes, nothing changes: the second `<style>` element ca
 
 The hash changes when Resux changes its built-in style, so compute it when you build and run the app, not once by hand. This works only while your app writes no style attribute of its own. Anything that does needs `'unsafe-inline'`: your own `style="..."`, and the Resux features that write a style attribute when you use them (for example reserved space for deferred content, video, the loading indicator and icons).
 
+### Inline head scripts by hash
+
+An inline script your app adds itself, an analytics snippet in `useHead` for example, needs its own `'sha256-...'` source in `script-src`. `getInlineScriptCspHash()` returns it, computed over the text exactly as Resux writes it between the tags:
+
+```ts
+import { getInlineScriptCspHash, getResumeBootstrapCspHashes } from 'resuxjs/runtime/resume-csp'
+
+const analytics = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());`
+
+const contentSecurityPolicy =
+  `default-src 'self'; script-src 'self' ${getResumeBootstrapCspHashes().join(' ')} ${getInlineScriptCspHash(analytics)}; style-src 'self' 'unsafe-inline'`
+
+useHead({ script: [{ key: 'analytics', textContent: analytics }] })
+```
+
+Pass the same text to `getInlineScriptCspHash()` and to `textContent` (or `innerHTML`). One changed character changes the hash, and a hash that does not match the text buys nothing. Text containing `</script>` is hashed as Resux escapes it, `</script` becoming `<\/script`, which is the text the browser hashes too.
+
+Resux drops an inline head script when it knows the policy, from a `<meta http-equiv="Content-Security-Policy">` in the head or a `csp` passed to `renderDocument`, and that policy does not allow the script: no nonce, no `'unsafe-inline'`, and no matching hash. With the hash listed, the script is kept.
+
+When the policy is only a response header, as with the `resux:security` module, the renderer never sees it. The script is written to the page and the browser decides. Without the hash in that header the browser blocks it and reports a violation, so check the console of a production build the first time you add one.
+
+This was measured in Chrome against a built app with `default-src 'self'; script-src 'self'` plus the bootstrap hashes and the snippet's hash, and no `'unsafe-inline'`: zero violations, the snippet ran, and the page still resumed on the first click. The same app without the snippet's hash reported the block and the snippet did not run.
+
 ### Allowing more
 
 Start from the baseline and add only what your app uses:
@@ -172,11 +195,11 @@ Start from the baseline and add only what your app uses:
 | Web fonts from a CDN | that origin to `font-src` |
 | A stylesheet from a CDN | that origin to `style-src` |
 | An embedded frame (video, map) | that origin to `frame-src` |
-| Your own inline script | its `'sha256-...'` hash or a nonce to `script-src` |
+| Your own inline script | its `'sha256-...'` hash from `getInlineScriptCspHash()` or a nonce, in `script-src` |
 
 What stays the same:
 
 - `style-src` needs `'unsafe-inline'` as soon as the app uses a style attribute. Before 1.4.12 the `v-if`, `v-for` and transition wrappers used one, so every app needed it.
 - The dev reload script is not covered. Use the hashed policy for production builds.
-- Your own inline scripts need their own hash or nonce. The theme script is one of them (see [Theme](./theme.md#content-security-policy)).
+- Your own inline scripts need their own hash or nonce. The theme script is one of them (see [Theme](./theme.md#content-security-policy)). Use [`getInlineScriptCspHash()`](#inline-head-scripts-by-hash) for a script you add through `useHead`.
 - The `nonce` option still adds a nonce to the bootstrap script if you prefer a per-request nonce.
