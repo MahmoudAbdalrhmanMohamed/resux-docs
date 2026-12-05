@@ -89,6 +89,32 @@ Common mistakes are importing Swiper during SSR, loading its entire CSS bundle g
 
 **Lab verification:** `/package-tests/swiper` covers the SSR-first progressive pattern.
 
+### Hero sliders and layout before Swiper loads
+
+Resux loads Swiper's CSS together with its JavaScript, when the enhancement runs. Until then the browser has only your own CSS. Swiper's layout rules (`.swiper-wrapper` as a flex row, `.swiper-slide` at full width) are not applied yet, so the slides stack as ordinary blocks and the page jumps when Swiper starts. For a carousel at the top of a page, ship the few layout rules yourself in CSS that is already on the page, and give the slider a fixed height.
+
+```css
+.hx-hero .swiper { width: 100%; height: 420px; overflow: hidden; }
+.hx-hero .swiper-wrapper { display: flex; }
+.hx-hero .swiper-slide { flex: 0 0 100%; height: 420px; }
+.hx-hero .swiper-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+```
+
+Use `data-trigger="load"` on the enhancement for an above-the-fold slider, mark the first slide's image `fetchpriority="high"` with `loading="eager"`, and leave the other slides `loading="lazy"`. Give the Prev and Next elements a real size and the `swiper-button-prev` and `swiper-button-next` classes, or size them yourself: an empty element has no size and cannot be seen or clicked. Pick your own class names; a name like `.hero` can collide with a rule your app already has.
+
+**Measured** (Chrome 1280 by 700, 3-slide loop slider with autoplay, Navigation, Pagination and Autoplay modules, Resux 1.4.12; the test pages are `/hero/critical` and `/hero/naive` in the resux-lab-tests project):
+
+| | Without the layout CSS | With the layout CSS |
+| --- | --- | --- |
+| Layout shift (CLS), local build | 0.063 | 0.0001 |
+| Layout shift (CLS), deployed on Vercel | 0.027 | 0.0002 |
+| Hero height with JavaScript off | 1,991 px (slides stacked) | 420 px, first slide shown |
+| Hero height after Swiper starts | 604 px | 420 px |
+
+With the layout CSS, under `script-src 'self'` and `style-src 'self'` plus the built-in style hash (no `'unsafe-inline'`), the slider started with 0 CSP violations and Prev and Next changed the slide. With `dir="rtl"` on the page the slides run right to left and Next still works. These numbers come from one machine and one browser; measure your own page before relying on them.
+
+**Known gap in the starter:** the `package-compatibility` starter's `/package-tests/swiper` page uses empty `data-rx-prev` and `data-rx-next` elements with no size, so its Prev and Next buttons are not visible in 1.4.12.
+
 ## Google Maps
 
 Google Maps JavaScript is browser-only. Do not execute it during SSR.
