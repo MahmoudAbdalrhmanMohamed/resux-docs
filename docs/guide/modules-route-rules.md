@@ -264,6 +264,33 @@ routeRules: {
 
 `cache: false` becomes `no-store`. Do not use public caching for personalized or authenticated responses.
 
+### Caching HTML for content routes
+
+Every HTML response is `no-store` by default: the generated Nitro config carries a catch-all rule for `/**`. That is the right default for pages that read a session, a cart or a per-visitor flag, and the wrong one for a blog post, a docs page or any page whose HTML is the same for everyone. Add a rule for those routes and the page becomes cacheable without any other change:
+
+```ts
+routeRules: {
+  '/blog/**': { cache: { maxAge: 60, swr: 600 } },
+  '/docs/**': { cache: { maxAge: 300, swr: 3600 } }
+}
+```
+
+Measured on a built app with those two rules and nothing else changed:
+
+| route | cache-control |
+| --- | --- |
+| `/blog` | `public, max-age=60, stale-while-revalidate=600` |
+| `/docs` | `public, max-age=300, stale-while-revalidate=3600` |
+| `/` and `/shop` (no rule) | `no-store` |
+
+Three things to know before you turn it on:
+
+- Resux only sets the header. Nothing inside the framework stores or serves the HTML, so what caches it is the CDN or the browser in front of the app. On a target with no shared cache, such as a plain Node server, the header only affects browsers.
+- `stale-while-revalidate` is what keeps a cached page from going stale for visitors after you publish. Without it, a page can stay old for the whole `maxAge`.
+- A page that renders anything visitor-specific must not get a public rule: a name in the header, a cart count, a `Set-Cookie`, a redirect based on a cookie. Leave those on the default `no-store`.
+
+Client-side navigation is unaffected: the route payload endpoint (`/__resux/route`) is `no-store` by default (the performance module's `routePayloadNoStore` option), so a page reached through the router fetches fresh data even when the HTML came from a cache.
+
 ### Redirect examples
 
 ```ts
