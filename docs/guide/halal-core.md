@@ -249,6 +249,27 @@ It uses `RESUX_AI_ENDPOINT` and `RESUX_AI_API_KEY`. The endpoint must be HTTPS (
 
 A model can be wrong, and the text it reads can try to steer it. That is why it can only add a human review.
 
+## Runtime response scanning
+
+The server scans its own responses at request time with the same keyword rules the build uses. It is on by default.
+
+- Rendered HTML pages and server-handler results (strings and JSON objects) are checked before they are sent.
+- A response that matches a blocked or review-required pattern is withheld: the client receives status 451 and a safe body that never echoes the flagged content, and the server logs the route and matched categories.
+- A response with a warning is served and logged.
+- Verdicts are cached by content hash (up to 1000 unique bodies), so a repeated response is essentially free. The first scan of a unique body costs on the order of 1-3 ms per KB. Measured on a 950,135-character server-rendered page: 2.4 s in 1.4.12, 6.2 s in 1.4.11.
+- A body longer than 500,000 characters (256,000 before 1.4.12) cannot be fully inspected within a bounded time and is refused with status 451. Fail-closed keeps uninspected content from passing.
+
+```ts
+export default {
+  halalAI: {
+    runtimeScan: true,                // default; false turns response scanning off
+    runtimeScanMaxCharacters: 500000, // default; bodies beyond this are refused
+  },
+};
+```
+
+This is the deterministic keyword layer only. Handler results returned as a raw `Response` object are not scanned.
+
 ## Optional AI-assisted classification
 
 The default evaluator is local-first. Optional remote AI classification must be explicitly configured.
