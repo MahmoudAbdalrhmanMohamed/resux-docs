@@ -103,6 +103,8 @@ const contentSecurityPolicy =
   `default-src 'self'; script-src 'self' ${hashes}; style-src 'self' 'unsafe-inline'`
 ```
 
+Styles have a hash too, from 1.4.12 (see [Styles by hash](#styles-by-hash)).
+
 `getResumeBootstrapCspHashes()` returns two `'sha256-...'` sources: one for pages with deferred targets and one for pages without. This also works for static and prerendered output.
 
 ### Baseline policy
@@ -131,7 +133,21 @@ const contentSecurityPolicy = [
 Two parts of this policy are easy to drop by mistake:
 
 - `img-src 'self' data:`. The lazy-image placeholder is a `data:` GIF, so a policy without `data:` blocks it.
-- `style-src 'self' 'unsafe-inline'`. Resume still works without `'unsafe-inline'`, but the wrapper elements that `v-if` and `v-for` render lose `display: contents`, and style attributes stop applying. Keep `'unsafe-inline'` for styles.
+- `style-src 'self' 'unsafe-inline'`. Resume still works without `'unsafe-inline'`, but style attributes stop applying. In 1.4.12 and later the `v-if`, `v-for` and transition wrappers no longer use one, so they keep working under a hash-only policy (see below). Other style attributes still need `'unsafe-inline'`.
+
+### Styles by hash
+
+From 1.4.12, the wrapper elements that Resux renders for `v-if`, `v-for` and transitions carry no `style` attribute. They get `display: contents` from the built-in `<style>` block, which is the same text on every page. `getBuiltinStyleCspHash()` returns its `'sha256-...'` source:
+
+```ts
+import { getBuiltinStyleCspHash } from 'resuxjs/runtime/resume-csp'
+
+const styleSrc = `style-src 'self' ${getBuiltinStyleCspHash()}`
+```
+
+This was measured in Chrome on a page with flex and grid containers, `v-if`, `v-for`, components and a transition, under `style-src 'self'` plus that hash and no `'unsafe-inline'`. It reported zero violations and the layout was identical to the same page without a policy. Under `style-src 'self'` alone the browser blocked the built-in style block.
+
+The hash changes when Resux changes its built-in style, so compute it when you build and run the app, not once by hand. This works only while your app writes no style attribute of its own. Anything that does needs `'unsafe-inline'`: your own `style="..."`, and the Resux features that write a style attribute when you use them (for example reserved space for deferred content, video, the loading indicator and icons).
 
 ### Allowing more
 
@@ -148,7 +164,7 @@ Start from the baseline and add only what your app uses:
 
 What stays the same:
 
-- `style-src` still needs `'unsafe-inline'`. The built-in inline style and style attributes are not covered.
+- `style-src` needs `'unsafe-inline'` as soon as the app uses a style attribute. Before 1.4.12 the `v-if`, `v-for` and transition wrappers used one, so every app needed it.
 - The dev reload script is not covered. Use the hashed policy for production builds.
 - Your own inline scripts need their own hash or nonce. The theme script is one of them (see [Theme](./theme.md#content-security-policy)).
 - The `nonce` option still adds a nonce to the bootstrap script if you prefer a per-request nonce.
