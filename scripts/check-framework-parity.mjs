@@ -55,6 +55,9 @@ const expectedDestinations = new Map([
   [`${packageName}/kit`, 'docs/reference/kit.md'],
   [`${packageName}/core`, 'docs/reference/core.md'],
   [`${packageName}/halal`, 'docs/reference/halal.md'],
+  [`${packageName}/seo`, 'docs/reference/seo.md'],
+  [`${packageName}/geo`, 'docs/reference/geo.md'],
+  [`${packageName}/aeo`, 'docs/reference/aeo.md'],
   [`${packageName}/package.json`, 'docs/reference/packages.md']
 ])
 
