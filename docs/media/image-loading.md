@@ -6,15 +6,17 @@ The short version: **by default Resux emits a normal `<img loading="lazy">` and 
 
 ## The two paths
 
-`<ResuxImg>` resolves to one of two behaviours.
+`<ResuxImg>` resolves to one of three behaviours.
 
 | Path | When it is used | What the HTML contains |
 | --- | --- | --- |
 | Native lazy | `loading="lazy"` (or `lazy`) and none of the runtime-lazy inputs below | Real `src`, `srcset`, `sizes`, `loading="lazy"`. No `data-resux-img`. No script. |
 | Runtime lazy | `loading="lazy"` plus `placeholder`, `placeholder-class`, `placeholder-style`, `fallback-src`/`fallback`, `root-margin`, or `threshold` | A placeholder source plus `data-rx-lazy-*` attributes; Resux's `IntersectionObserver` swaps in the real source when the image approaches the viewport. |
-| Runtime eager | `priority`, or any explicit non-lazy `loading` | Real `src`, `data-resux-img="loading"`, `data-resux-loading="true"`; the runtime handles the image. |
+| Runtime attached | `priority`, an explicit non-lazy `loading`, or a runtime input without an explicit `loading="lazy"` | Real `src`, `data-resux-img="loading"`, `data-resux-loading="true"`; the runtime enhances the image. |
 
 The rule in the renderer is: a lazy image only becomes runtime-managed when it needs something native loading cannot do. Placeholders, fallback sources, a custom root margin and a custom threshold are those things.
+
+One case is easy to miss. An image that carries a placeholder, a fallback source, `root-margin` or `threshold` but no explicit `loading="lazy"` keeps the default `loading="lazy"` and its real `src`, so the browser still defers the fetch, but the runtime is attached anyway (`data-resux-img="loading"`), which costs the client script without giving you the observer. If you want the deferred runtime path, pass `loading="lazy"` explicitly.
 
 ```vue
 <!-- Native: the browser loads it, no script -->
