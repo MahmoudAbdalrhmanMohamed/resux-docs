@@ -46,7 +46,7 @@ Check that the handler is discoverable, its imports are browser-compatible, and 
 resux inspect packages --json
 ```
 
-Configure `packages.mode`, `clientOnly`, `serverOnly`, `external`, `noExternal`, aliases, or a progressive adapter.
+Configure `packages.mode`, `clientOnly`, `serverOnly`, or a progressive adapter.
 
 ## Internal API fetch fails during SSR
 

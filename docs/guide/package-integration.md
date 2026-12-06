@@ -31,18 +31,9 @@ export default defineResuxConfig({
       swiper: 'progressive',
       zod: 'ssr'
     },
-    external: ['pg'],
-    noExternal: ['some-esm-package'],
-    transpile: ['legacy-esm-package'],
-    optimizeDeps: ['dayjs'],
     css: {
       swiper: ['swiper/css']
-    },
-    aliases: {
-      '@shared-lib': './lib/shared.ts'
-    },
-    guards: true,
-    diagnostics: true
+    }
   }
 })
 ```
@@ -55,14 +46,7 @@ export default defineResuxConfig({
 | `clientOnly` | Packages that must never execute during SSR |
 | `serverOnly` | Packages that must never enter client output |
 | `mode` | Per-package execution mode |
-| `external` | Keep packages external in server bundling |
-| `noExternal` | Force packages into server bundling |
-| `transpile` | Transpile packages that publish incompatible syntax |
-| `optimizeDeps` | Include packages in Vite dependency optimization |
 | `css` | Global or per-package CSS imports |
-| `aliases` | Package/import aliases |
-| `guards` | Enable execution-context guards |
-| `diagnostics` | Include package diagnostics in inspect output |
 
 ## Lazy loading
 
@@ -211,7 +195,7 @@ resux inspect packages --json
 resux inspect bundles --json
 ```
 
-Then correct `mode`, `external`, `noExternal`, `transpile`, or `optimizeDeps`.
+Then correct `mode`, `clientOnly`, or `serverOnly`.
 
 ## Security rules
 
