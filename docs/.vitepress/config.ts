@@ -98,6 +98,7 @@ const componentPages = [
 const mediaPages = [
   { text: 'Overview', link: '/media/' },
   { text: 'Images', link: '/media/images' },
+  { text: 'How Images Load', link: '/media/image-loading' },
   { text: 'Responsive Images', link: '/media/responsive-images' },
   { text: 'Image Optimization', link: '/media/optimization' },
   { text: 'Video', link: '/media/video' }
@@ -131,6 +132,9 @@ const apiReference = [
   { text: 'Project Creation API', link: '/reference/create' },
   { text: 'Node Handler API', link: '/reference/node' },
   { text: 'Halal Core API', link: '/reference/halal' },
+  { text: 'SEO Module', link: '/reference/seo' },
+  { text: 'AI Crawler Module', link: '/reference/geo' },
+  { text: 'Answer Engine Module', link: '/reference/aeo' },
   { text: 'CLI', link: '/reference/cli' },
   { text: 'Configuration', link: '/reference/configuration' },
   { text: 'File Conventions', link: '/reference/file-conventions' }

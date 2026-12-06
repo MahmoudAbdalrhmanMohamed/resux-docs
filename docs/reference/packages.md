@@ -44,6 +44,9 @@ Resux requires a modern Node.js runtime. Check the `engines` field of the instal
 | `resuxjs/kit` | Module-author utilities and extension types |
 | `resuxjs/core` | Lower-level framework container APIs for advanced tooling |
 | `resuxjs/halal` | Halal Core policy, scanner/evaluator, enforcement, runtime guard, review, AI, integrity, and reporting APIs |
+| `resuxjs/seo` | Sitemap and robots.txt generation from the route manifest |
+| `resuxjs/geo` | AI crawler policy for robots.txt and the build-time AI delivery report |
+| `resuxjs/aeo` | `llms.txt` / `llms-full.txt` generation and page-level JSON-LD through `useAeo()` |
 | `resuxjs/package.json` | Package metadata |
 
 ## Root runtime export
