@@ -1,65 +1,87 @@
-# UI Icon primitive
+# Icons
 
-`RxIcon` from `resuxjs/ui` is a tiny placeholder-oriented UI primitive. It renders a `<span>` containing the icon name in square brackets. It is **not** the SVG icon component exported from `resuxjs/icons`.
+Three different things are called `ResuxIcon` in Resux. They render different markup, so pick the one you mean.
 
-## Import
+| What | Where | Output |
+| --- | --- | --- |
+| `<ResuxIcon>` / `<Icon>` in a template | built into the template renderer, no import | `<span class="resux-icon">` around an inline `<svg>` |
+| `RxIcon` (exported as `ResuxIcon` too) | `resuxjs/ui` | `<span class="rx-icon">[name]</span>`, placeholder text |
+| `Icon` / `ResuxIcon` | `resuxjs/icons` | a Vue component that renders real SVG paths from an icon collection |
+
+## The template primitive
+
+`<ResuxIcon>` and `<Icon>` are built into templates. No import, no Vue boundary: the renderer writes the markup on the server and it resumes without JavaScript.
+
+```vue
+<template>
+  <ResuxIcon name="check" />
+  <ResuxIcon name="check" size="2rem" color="rebeccapurple" />
+  <ResuxIcon name="check" unstyled class="my-icon" title="Done" />
+</template>
+```
+
+It renders a `<span>` that carries the name and the size, wrapping an inline SVG:
+
+```html
+<span class="resux-icon" data-icon-name="check" style="font-size: 2rem; width: 2rem; height: 2rem; color: rebeccapurple;">
+  <svg data-icon-name="check" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">…</svg>
+</span>
+```
+
+### Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` (or `icon`) | `string` | none | Icon name, lowercased. With no name, or a name that is not registered, the placeholder glyph renders and the span carries `data-icon-fallback="true"`. |
+| `size` | `string` | none | Applied as `font-size`, `width` and `height` on the span, so `2rem` or `24px` both work. The SVG itself is `1em` square. |
+| `color` | `string` | none | Applied as `color` on the span. The glyph paints with `currentColor`, so the colour reaches it. |
+| `unstyled` | `boolean` | `false` | Omits the `resux-icon` class. Size, colour, `title`, `data-icon-name` and any class you pass still apply. |
+| `title` | `string` | none | Emitted as the `title` attribute. |
+| `class`, `style` | `string` | none | Merged into the span's `class` and `style`. |
+
+Only those props are read. Other attributes on `<ResuxIcon>` are not passed through, so a custom `data-*` attribute is dropped.
+
+The SVG is `aria-hidden="true"`, so it is decorative by default. Pair it with text when the icon carries meaning.
+
+### Icon sources
+
+Without a registered icon collection, every `<ResuxIcon>` renders the same placeholder circle with `data-icon-fallback="true"`, whatever the name. Register collections through the icons package (see [Icons](/icons/)) when you need real glyphs.
+
+## The UI placeholder: `RxIcon`
+
+`resuxjs/ui` exports `RxIcon`, also exported as `ResuxIcon`. It is a Vue component that renders text in brackets, which is useful while a design is in progress and not a real icon:
 
 ```ts
 import { RxIcon } from 'resuxjs/ui'
-// Equivalent alias in this package: ResuxIcon
 ```
-
-## Basic usage
 
 ```vue
 <RxIcon name="check" />
 ```
 
-Conceptually this renders text like:
-
 ```html
-<span>[check]</span>
+<span class="rx-icon" style="font-size: 1.25rem; color: currentColor;">[check]</span>
 ```
 
-Use the full icon package when you need actual SVG paths:
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | `'check'` | Text placed between square brackets. |
+| `size` | `string \| number` | `'1.25rem'` | Applied to `font-size`; numeric values become pixels. |
+| `color` | `string` | `'currentColor'` | Applied to inline text colour. |
+| `unstyled` | `boolean` | `false` | Omits the `rx-icon` class. |
 
-```ts
-import { Icon } from 'resuxjs/icons'
-```
+Because it emits visible text such as `[check]`, screen readers may read it. Use the template primitive or the icons package for anything a user should not hear as text.
 
-## Props
+## Telling the symbols apart
 
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` | `'check'` | No | Text placed between square brackets. |
-| `size` | `string | number` | `'1.25rem'` | No | Applied to `font-size`; numeric values become pixels. |
-| `color` | `string` | `'currentColor'` | No | Applied to inline text color. |
-| `unstyled` | `boolean` | `false` | No | Omits the `rx-icon` class. |
-
-## Events and slots
-
-No custom events and no slots.
-
-## Accessibility
-
-Because the current primitive emits visible text such as `[check]`, screen readers may encounter that text unless you provide an accessibility treatment. For decorative icons, prefer the SVG icon package (which defaults to `aria-hidden="true"`) or add `aria-hidden="true"` deliberately.
-
-For semantic icons, pair an icon with accessible text rather than expecting an icon name to be a user-facing label.
-
-## SSR / resumability / hydration
-
-There is no mount-time behavior in `RxIcon`, but it is still a Vue component when imported from `resuxjs/ui`. The full `resuxjs/icons` component also requires a Vue runtime boundary for remote/lazy behavior; built-in registry icons can render their SVG immediately in that Vue rendering path.
-
-## Do not confuse the aliases
-
-Both packages export a symbol named `ResuxIcon`:
+All three names collide:
 
 ```ts
 import { ResuxIcon as UiIcon } from 'resuxjs/ui'
 import { ResuxIcon as SvgIcon } from 'resuxjs/icons'
 ```
 
-Use explicit import aliases when both are needed in the same module.
+Inside a template, `<ResuxIcon>` is always the built-in primitive; importing a component with the same name does not change that.
 
 ## Related
 
