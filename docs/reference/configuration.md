@@ -203,18 +203,9 @@ packages: {
   mode: {
     swiper: 'progressive'
   },
-  external: ['pg'],
-  noExternal: ['some-esm-package'],
-  transpile: ['legacy-package'],
-  optimizeDeps: ['dayjs'],
   css: {
     swiper: ['swiper/css']
-  },
-  aliases: {
-    '@shared': './lib/shared.ts'
-  },
-  guards: true,
-  diagnostics: true
+  }
 }
 ```
 
