@@ -4,6 +4,7 @@ Resux has first-party resumable/SSR-first image and video primitives. The deep m
 
 - [Images and Media overview](/media/)
 - [`ResuxImg`](/media/images)
+- [How ResuxImg loads images](/media/image-loading): native lazy by default, browser thresholds, and when to take control
 - [Responsive images and `ResuxPicture`](/media/responsive-images)
 - [`useResuxImage()`, providers, transforms, caching and security](/media/optimization)
 - [`ResuxVideo`, loading, controls, captions and FFmpeg transforms](/media/video)

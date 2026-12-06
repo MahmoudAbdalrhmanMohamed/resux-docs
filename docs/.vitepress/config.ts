@@ -98,6 +98,7 @@ const componentPages = [
 const mediaPages = [
   { text: 'Overview', link: '/media/' },
   { text: 'Images', link: '/media/images' },
+  { text: 'How Images Load', link: '/media/image-loading' },
   { text: 'Responsive Images', link: '/media/responsive-images' },
   { text: 'Image Optimization', link: '/media/optimization' },
   { text: 'Video', link: '/media/video' }

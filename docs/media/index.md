@@ -9,6 +9,7 @@ That distinction matters: Resux can emit useful image/video HTML during SSR and 
 | API | Purpose |
 | --- | --- |
 | [`<ResuxImg>`](./images.md) | Optimized/responsive image output with lazy/priority/placeholder behavior |
+| [How images load](./image-loading.md) | Native lazy vs runtime-managed loading, browser thresholds and measured cost |
 | [`<ResuxPicture>`](./responsive-images.md) | Multiple formats, art direction, generated `<source>` elements |
 | [`useResuxImage()`](./optimization.md#useresuximage) | Build transformed image URLs directly |
 | [`<ResuxVideo>`](./video.md) | Video sources, posters, loading strategies, native/custom controls and optional transforms |
@@ -52,7 +53,7 @@ Media rendering is designed to start from server HTML:
 - `ResuxPicture` emits a native `<picture>` containing manual and/or generated `<source>` elements plus the fallback image.
 - `ResuxVideo` emits native video markup and can add Resux progressive enhancement data/controls according to its options.
 - Priority image preloads are registered into head output instead of waiting for a Vue mount hook.
-- Deferred lazy images keep the eventual URL/srcset in data attributes and begin with a tiny placeholder source until the client media enhancement activates them.
+- Lazy images are native by default: `<img loading="lazy">` with no runtime script. Images that need a placeholder, a fallback source, or a custom `root-margin`/`threshold` keep the eventual URL/srcset in data attributes and begin with a small placeholder source until the client media enhancement activates them. See [How ResuxImg loads images](./image-loading.md).
 
 This is different from putting media inside a Vue-only component just to gain basic loading behavior.
 
