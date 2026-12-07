@@ -99,7 +99,7 @@ import aeoModule, {
 
 - `buildLlmsTxt({ name, summary?, siteUrl, entries })` returns the `llms.txt` text for entries you supply.
 - `buildLlmsFullTxt({ name, summary?, siteUrl, pages })` returns the `llms-full.txt` text, skipping pages whose text is empty.
-- `htmlToText(html)` returns the visible text of a rendered page.
+- `htmlToText(html)` returns the visible text of a rendered page: the `<main>` subtree when the page has one, otherwise the `<body>`, with scripts, styles, `noscript` and tags removed. Head text such as `<title>` is never included, so a page whose body is empty has no text.
 
 The JSON-LD builders behind `useAeo()` are internal to the package. Use `useAeo()` in a page rather than assembling schema.org objects yourself.
 
