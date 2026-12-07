@@ -4,14 +4,16 @@
 
 ```ts
 export default defineResuxConfig({
-  modules: [
-    ['resuxjs/seo', { siteUrl: 'https://example.com' }],
-    ['resuxjs/geo', { aiCrawlers: 'search-only', deliveryReport: true }]
-  ]
+  modules: ['resuxjs/seo', 'resuxjs/geo'],
+  seo: { siteUrl: 'https://example.com' },
+  geo: {
+    aiCrawlers: 'search-only',
+    deliveryReport: true
+  }
 })
 ```
 
-The options go in the tuple's second element. A bare `'resuxjs/geo'` entry sets up the module with its defaults, and a top-level `geo` key in the config is not read: the module takes its options from the tuple.
+Each module reads the top-level key of its own name. The tuple form is equivalent when you would rather keep the options next to the module: `modules: [['resuxjs/seo', { siteUrl: 'https://example.com' }], ['resuxjs/geo', { aiCrawlers: 'search-only' }]]`. A project that writes both gets a shallow merge, with the tuple winning on a collision.
 
 ## Options
 
