@@ -45,7 +45,7 @@ features:
 
 <div class="resux-home-section">
   <p class="resux-home-eyebrow">Stable release</p>
-  <h2 class="resux-home-title">Current release: 1.4.12</h2>
+  <h2 class="resux-home-title">Current release: 1.5.0</h2>
   <p class="resux-home-lead">Resux 1.x is the current stable release and follows Semantic Versioning. Changes are documented in the changelog. Pin your version and test upgrades before using it in an important production system.</p>
 
   <div class="resux-home-grid">
@@ -125,7 +125,7 @@ npm run dev
 For a repeatable setup, pin the exact version:
 
 ```sh
-npx create-resuxjs@1.4.12 my-app
+npx create-resuxjs@1.5.0 my-app
 ```
 
 <div class="resux-home-section">

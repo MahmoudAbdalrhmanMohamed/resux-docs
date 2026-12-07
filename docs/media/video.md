@@ -185,10 +185,6 @@ Test the generated output for your exact template version. Captions should repre
 
 Resux's server video path supports transformed MP4/WebM output and optional target vertical quality/resolution behavior. Transformation requires FFmpeg.
 
-::: warning Not in 1.4.12
-`resuxjs@1.4.12` clamps a `quality` outside the range into it, drops an unsupported `f` and serves the source format, has no `400 Unsupported video format` answer, ignores a reserved parameter it cannot honour such as `w=100` or `fit=cover` (the source bytes come back unchanged with a `200`), and ignores `cache`/`c` on this endpoint, where a transformed response always answers `public, max-age=31536000, immutable`. The rules below apply from the next release.
-:::
-
 A requested video value follows the same rule as the image endpoint: it is honoured exactly or refused, never silently replaced.
 
 | parameter | accepted |

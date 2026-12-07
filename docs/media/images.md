@@ -112,10 +112,6 @@ Resux marks placeholder state with media data attributes so the client enhanceme
 />
 ```
 
-::: warning Not in 1.4.12
-`resuxjs@1.4.12` does not serve a configured fallback from the endpoint: the transform URL carries no `fallback` parameter, there is no `x-resux-image-fallback` header, and a failed transform answers its JSON error. The server-side fallback below applies from the next release. The client-side swap in the paragraph after it is unaffected.
-:::
-
 The renderer passes the fallback to the transform request, so the server can answer with it when the source or the transform fails:
 
 - the transform URL carries `fallback=<src>`;

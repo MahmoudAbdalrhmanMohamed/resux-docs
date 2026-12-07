@@ -39,10 +39,6 @@ It renders a `<span>` that carries the name and the size, wrapping an inline SVG
 | `title` | `string` | none | Emitted as the `title` attribute. |
 | `class`, `style` | `string` | none | Merged into the span's `class` and `style`. |
 
-::: warning Not in 1.4.12
-The template primitive in `resuxjs@1.4.12` reads `name`, `size`, `class`, `style` and `title`. `color` and `unstyled` ship in the next release and are ignored in 1.4.12.
-:::
-
 Only those props are read. Other attributes on `<ResuxIcon>` are not passed through, so a custom `data-*` attribute is dropped.
 
 The SVG is `aria-hidden="true"`, so it is decorative by default. Pair it with text when the icon carries meaning.
