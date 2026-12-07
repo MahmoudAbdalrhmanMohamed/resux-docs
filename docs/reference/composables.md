@@ -231,13 +231,15 @@ The returned object has the type [`ResuxRouter`](./runtime.md#resuxrouter).
 
 ### `navigateTo(to, options?)`
 
-Use in middleware or server-aware navigation flows:
+Use in middleware or server-aware navigation flows, not in a page's setup:
 
 ```ts
 return navigateTo('/login', { statusCode: 302 })
 ```
 
 ### `abortNavigation(message?, options?)`
+
+Use in middleware or server-aware navigation flows, not in a page's setup:
 
 ```ts
 return abortNavigation('Not allowed', { statusCode: 403 })
