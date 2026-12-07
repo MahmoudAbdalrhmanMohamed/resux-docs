@@ -4,12 +4,13 @@
 
 ```ts
 export default defineResuxConfig({
-  modules: ['resuxjs/seo'],
-  seo: {
-    siteUrl: 'https://example.com'
-  }
+  modules: [
+    ['resuxjs/seo', { siteUrl: 'https://example.com' }]
+  ]
 })
 ```
+
+The options go in the tuple's second element. A bare `'resuxjs/seo'` entry sets up the module with its defaults, and a top-level `seo` key in the config is not read: the module takes its options from the tuple.
 
 Without `siteUrl` the module returns at setup and writes nothing: absolute URLs need an origin, and a sitemap of relative paths is not a sitemap.
 
