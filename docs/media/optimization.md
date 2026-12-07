@@ -113,6 +113,8 @@ The `cache` value sets the lifetime of the media response itself, on the transfo
 - `true` uses the framework's one-day default.
 - Absent, the endpoint keeps its default: a year-long `immutable` for a transformed response, one day otherwise.
 
+A response served from the generated-media cache answers the value the request asks for, not the lifetime left on the stored entry: a URL stored with a one-hour lifetime answers `cache=7d` on the hit with `public, max-age=604800` and `x-resux-cache: hit`. The stored entry keeps its own expiry, so the file can be regenerated before that max-age is up; the URL is keyed by the transform, so a regenerated file is the same transform.
+
 A fallback served instead of a failed transform keeps its own short lifetime (unreleased, after 1.4.12), described under [Images](./images.md).
 
 ::: warning Not in 1.4.12
