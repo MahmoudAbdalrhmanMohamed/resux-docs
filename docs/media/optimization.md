@@ -152,6 +152,15 @@ CDN-Cache-Control: public, max-age=<seconds>
 Vercel-CDN-Cache-Control: public, max-age=<seconds>
 ```
 
+`X-Resux-Cache` says where the response came from:
+
+| Value | Meaning |
+| --- | --- |
+| `hit` | Served from the generated-media cache on disk; `max-age` is the time left on the stored entry. |
+| `miss` | A cache lifetime was requested and nothing was stored yet, so the response was generated now and stored. |
+| `bypass` | No cache lifetime was requested, so nothing is stored and the response is `no-store`. |
+| `stateless` | Generated on a stateless serverless runtime with no writable media cache; the requested lifetime is expressed in the cache headers instead. |
+
 `Cache-Control` and `X-Resux-Cache` describe the general Resux response behavior. `CDN-Cache-Control` and `Vercel-CDN-Cache-Control` are provider-specific cache hints and only affect deployments that recognize them; `Vercel-CDN-Cache-Control` is intended for Vercel. Other providers may ignore unsupported CDN-specific headers.
 
 Do not add app-level scripts that copy, write, or patch generated media into a Vercel function's `public` directory. If serverless generated media fails because of filesystem writes, fix or upgrade the framework runtime instead.
