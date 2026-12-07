@@ -160,10 +160,6 @@ resux check --fix
 
 `--fix` can regenerate supported framework-owned files. Review the resulting diff before committing it.
 
-::: warning Not in 1.4.12
-`resuxjs@1.4.12` has no `--ai-delivery` flag. The flag and the report below ship in the next release.
-:::
-
 `--ai-delivery` adds the AI delivery report: what a crawler that does not run JavaScript receives from each page of the build.
 
 ```sh
