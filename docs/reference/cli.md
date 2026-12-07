@@ -160,6 +160,15 @@ resux check --fix
 
 `--fix` can regenerate supported framework-owned files. Review the resulting diff before committing it.
 
+`--ai-delivery` adds the AI delivery report: what a crawler that does not run JavaScript receives from each page of the build.
+
+```sh
+resux check --ai-delivery
+resux check --json --ai-delivery
+```
+
+It reads the `.output/public` directory of the last build, so run `resux build` first. On a target that renders per request there is no build-time HTML, and the report says so. With `--json` the same data arrives as an `aiDelivery` field. The command does not load the app config, so the line naming the crawlers that document they may ignore `robots.txt` is always printed. The columns are described under [the delivery report](/reference/geo#the-delivery-report).
+
 ## `deploy`
 
 Generate or refresh deployment support files:
