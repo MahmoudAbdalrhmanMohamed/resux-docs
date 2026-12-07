@@ -53,7 +53,7 @@ route        bytes   words  content  json-ld
 [resux:geo] 1 of 2 page(s) have no text in their HTML: a crawler that does not run JavaScript sees them empty.
 ```
 
-`bytes` is the size of the HTML file a crawler downloads, `words` is the visible text in that HTML without scripts, styles or `noscript`, `content` says whether any of it is text or only appears after the client bundle runs, and `json-ld` counts `application/ld+json` script tags.
+`bytes` is the size of the HTML file a crawler downloads, `words` is the visible text in that HTML without scripts, styles or `noscript`: the `<main>` subtree when the page has one, otherwise the `<body>`, so a `<title>` is never counted as page text, `content` says whether any of it is text or only appears after the client bundle runs, and `json-ld` counts `application/ld+json` script tags.
 
 On a target that renders per request there is no build-time HTML to read, and the report says so instead of printing an empty table. When the policy names crawlers that may ignore `robots.txt`, the report adds a line naming them.
 
