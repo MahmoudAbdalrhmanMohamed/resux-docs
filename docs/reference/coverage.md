@@ -2,6 +2,10 @@
 
 This page maps each public `resuxjs` package entry point to the documentation that owns its public contract. Source code, package exports, and tests remain the source of truth.
 
+::: warning Not in 1.4.12
+The `resuxjs/aeo`, `resuxjs/geo` and `resuxjs/seo` entries are not published in `resuxjs@1.4.12`. They ship in the next release.
+:::
+
 | Public package | Primary documentation | Coverage responsibility |
 | --- | --- | --- |
 | `resuxjs` | [Public API Index](./api-index.md), [Composables and Globals](./composables.md) | Application-facing runtime surface |

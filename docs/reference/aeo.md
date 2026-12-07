@@ -1,5 +1,9 @@
 # Answer Engine Module (`resuxjs/aeo`)
 
+::: warning Not in 1.4.12
+`resuxjs@1.4.12` has no `resuxjs/aeo` package. This page documents the next release.
+:::
+
 `resuxjs/aeo` writes the two files an answer engine reads before it fetches a page, `llms.txt` and `llms-full.txt`, and it adds page-level JSON-LD through `useAeo()`.
 
 ```ts
