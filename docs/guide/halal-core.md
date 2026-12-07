@@ -177,13 +177,22 @@ When loading `resux.config.ts` or `resux.halal.config.ts`, Halal Core and the Re
 
 ## What the build scanner reads
 
-The build scanner reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `package-lock.json`, and, outside the source folders, `dist`, `build` and anything listed in `.gitignore`. Inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` and `shared` the scanner ignores neither `.gitignore` nor folders named `build` or `dist`, because the build bundles those files.
+The source scan reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `package-lock.json`, and, outside the source folders, `dist`, `build` and anything listed in `.gitignore`. Inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` and `shared` the scanner ignores neither `.gitignore` nor folders named `build` or `dist`, because the build bundles those files.
 
 - File types: `.ts .js .mjs .cjs .mts .cts .jsx .tsx .vue .astro .svelte .html .htm .json .md .txt .css .scss .sass .less .svg .xml .yml .yaml .csv .toml .webmanifest`. Images, fonts and other binary files are not read.
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 100 MB fails the build rather than being partly scanned.
 - Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
 
 Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. Use the runtime guard for dynamic content.
+
+## The second pass over the built output
+
+The source scan skips `.output` because the folder does not exist until the build runs. Once the build writes it, a second pass reads the finished output, the client chunks and the server bundle, including the part of `node_modules` the bundler used. It is the only pass that sees exactly what ships.
+
+- Hits are review-required, never an automatic block, because a bundled library can contain a dictionary word the project never wrote. Approve them with a signed `halal-review-approval.json` (see [Review approval signing](#review-approval-signing)).
+- Generated names are not read as text. Chunk filenames (`m68.aB3dK9mQ.mjs`, and the `.br` and `.gz` copies beside them), hashed client asset names and the build id Nitro writes are content hashes: nobody typed them, they change whenever the code changes, and any four letters turn up in one now and then. The hash part of those names is blanked before the rules run, so a clean build cannot fail on letters that exist only because of a hash.
+- Only those generated shapes are blanked. A name the project chose is read as text, so a file called `notes.mjs` or `csam-notes.mjs` is scanned in full, and a hit in written text still needs approval exactly as before.
+- Everything else in `.output` is scanned in full, bundled dependency code and every string in it. Turn the pass off with `halalAI.scanBuiltOutput: false` only if you accept that nothing in the shipped output is checked.
 
 ## How the keyword rules match
 
