@@ -186,7 +186,7 @@ Test the generated output for your exact template version. Captions should repre
 Resux's server video path supports transformed MP4/WebM output and optional target vertical quality/resolution behavior. Transformation requires FFmpeg.
 
 ::: warning Not in 1.4.12
-`resuxjs@1.4.12` clamps a `quality` outside the range into it, drops an unsupported `f` and serves the source format, has no `400 Unsupported video format` answer, and ignores `cache`/`c` on this endpoint, where a transformed response always answers `public, max-age=31536000, immutable`. The rules below apply from the next release.
+`resuxjs@1.4.12` clamps a `quality` outside the range into it, drops an unsupported `f` and serves the source format, has no `400 Unsupported video format` answer, ignores a reserved parameter it cannot honour such as `w=100` or `fit=cover` (the source bytes come back unchanged with a `200`), and ignores `cache`/`c` on this endpoint, where a transformed response always answers `public, max-age=31536000, immutable`. The rules below apply from the next release.
 :::
 
 A requested video value follows the same rule as the image endpoint: it is honoured exactly or refused, never silently replaced.
@@ -197,6 +197,8 @@ A requested video value follows the same rule as the image endpoint: it is honou
 | `q` / `quality` | `144`-`4320` (a trailing `p`, as in `720p`, is accepted) |
 
 A `cache` value follows the same rule as on the image endpoint: `false`, `0` or `off` answers `cache-control: no-store`, a number of seconds or a duration answers `public, max-age=<seconds>`, and absent keeps the endpoint default (a year-long `immutable` for a transformed response, one day otherwise).
+
+A reserved parameter the endpoint cannot honour, such as `w=100`, `h=100`, `fit=cover`, `fallback=/other.mp4` or `original=/other.mp4`, answers `400 Unsupported video parameter "w". Accepted parameters: src (or url), f (or format), q (or quality), cache (or c).` The video endpoint has no resize, crop or fallback path, so the answer cannot claim one.
 
 An unsupported format such as `f=avi` answers `400 Unsupported video format "avi". Available formats: mp4, webm.` instead of serving MP4 bytes as if the conversion had happened. A quality outside the range answers `400` rather than being clamped. Refusals carry `cache-control: no-store`. The `<ResuxVideo>` renderer applies the same rule at build time: an unsupported `format` or an out-of-range `quality` fails the build.
 
