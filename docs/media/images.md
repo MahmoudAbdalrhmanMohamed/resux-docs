@@ -112,7 +112,15 @@ Resux marks placeholder state with media data attributes so the client enhanceme
 />
 ```
 
-The fallback is not a promise that every network/format failure can be detected server-side; test the actual client error behavior required by your application.
+The renderer passes the fallback to the transform request, so the server can answer with it when the source or the transform fails:
+
+- the transform URL carries `fallback=<src>`;
+- when the source is missing or the transform fails, the endpoint answers `200` with the fallback bytes, `x-resux-image-fallback: 1`, and a short `cache-control` (a minute, not the year-long immutable cache), so the same URL can start working again once the source is fixed;
+- the fallback must be an absolute path or a URL on the same origin. Anything else is refused and the endpoint keeps its JSON error;
+- an invalid transform parameter such as `w=abc` or `fit=coverr` is still refused with `400` and does not serve the fallback, because the request itself is wrong;
+- with no fallback configured the endpoint keeps answering with its JSON error.
+
+The client-side swap stays as a backstop for failures the server cannot see, such as a network error or a format the browser cannot decode. It is not a promise that every client-side failure is covered, so test the behavior your application needs.
 
 ## Core image props
 
