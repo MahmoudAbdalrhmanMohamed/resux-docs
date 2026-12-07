@@ -76,6 +76,25 @@ Eligible same-origin page links may prefetch their route payload on useful point
 
 Managed image/video asset links keep their media-specific browser/runtime behavior and are not mistaken for page routes.
 
+### Active links
+
+A `<ResuxLink>` whose route is the route the page is on carries the `resux-link-active` class, and the link that matches exactly also carries `aria-current="page"`. A link to a parent route stays active on the routes nested under it, so `/blog` is active on `/blog/post-1`; a link that only shares the prefix (`/blogging`) is not, and the root link is active only on `/`. Query strings and hashes take no part in the match.
+
+The class is written into the server HTML, so the right link is marked before any script runs, and the router re-marks the links after a client navigation that keeps the layout in place.
+
+```vue
+<nav>
+  <ResuxLink to="/" class="nav-link">Home</ResuxLink>
+  <ResuxLink to="/blog" class="nav-link">Blog</ResuxLink>
+</nav>
+```
+
+`active-class` picks a different class name for one link, and an empty `active-class` leaves that link unmarked:
+
+```vue
+<ResuxLink to="/account" active-class="is-current">Account</ResuxLink>
+```
+
 ## View Transitions API
 
 Resux provides native integration with the browser's **View Transitions API** across the router:
