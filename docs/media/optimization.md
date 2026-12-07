@@ -91,7 +91,7 @@ Do not assume an arbitrary third-party CDN understands Resux query names. A cust
 
 ## Transformation bounds
 
-The built-in server path validates image transformation inputs. A value you supply explicitly is honoured exactly or refused with a `400` and a message naming the value and the accepted set. It is never clamped into range and never replaced by a default, so an answer that comes back `200` is the transform you asked for. Defaults apply only when the value is absent.
+The built-in server path validates image transformation inputs. A value you supply explicitly is honoured exactly or refused with a `400` and a message naming the value and the accepted set (unreleased, after 1.4.12). It is never clamped into range and never replaced by a default, so an answer that comes back `200` is the transform you asked for. Defaults apply only when the value is absent.
 
 | parameter | accepted |
 | --- | --- |
@@ -102,6 +102,10 @@ The built-in server path validates image transformation inputs. A value you supp
 | `f` / `format` | `webp`, `avif`, `png`, `jpeg`, `gif` |
 | `cache` / `c` | seconds (`86400`), a duration (`30m`, `12h`, `7d`), or `true`/`false` |
 
+::: warning Not in 1.4.12
+`resuxjs@1.4.12` ignores `cache`/`c` on the transform endpoint. A transformed response always answers `public, max-age=31536000, immutable`, and an untransformed one `public, max-age=86400`. The rules below apply from the next release.
+:::
+
 The `cache` value sets the lifetime of the media response itself, on the transform endpoint as well as on the generated one:
 
 - `false`, `0` or `off` answers `cache-control: no-store`.
@@ -109,7 +113,11 @@ The `cache` value sets the lifetime of the media response itself, on the transfo
 - `true` uses the framework's one-day default.
 - Absent, the endpoint keeps its default: a year-long `immutable` for a transformed response, one day otherwise.
 
-A fallback served instead of a failed transform keeps its own short lifetime, described under [Images](./images.md).
+A fallback served instead of a failed transform keeps its own short lifetime (unreleased, after 1.4.12), described under [Images](./images.md).
+
+::: warning Not in 1.4.12
+`resuxjs@1.4.12` does not refuse a transform value. A number outside the accepted range is clamped into it, so `w=99999` becomes `w=8192` and a quality outside the range is rounded into it. A value outside a categorical set, such as `fit=coverr` or `f=tiff`, is dropped and the endpoint falls back to its default. It has no `400` answer for a transform value, and it does not report a query key one keystroke away from a reserved one. The refusals below apply from the next release.
+:::
 
 Three cases are refused rather than resolved:
 
@@ -119,7 +127,7 @@ Three cases are refused rather than resolved:
 
 Every refusal carries `cache-control: no-store`, so a shared cache cannot keep serving a bad answer after the URL is fixed. Query keys that are not reserved are passed through as provider modifiers, unchanged.
 
-The renderer applies the same rule at build time. A template whose media props can never be honoured, such as `format="tiff"`, `fit="coverr"` or `width="99999"`, fails the build. A value that still works but is quietly adjusted, such as a non-integer width that gets rounded or a `densities` entry that gets dropped, prints a warning and builds.
+The renderer applies the same rule at build time (unreleased, after 1.4.12). A template whose media props can never be honoured, such as `format="tiff"`, `fit="coverr"` or `width="99999"`, fails the build. A value that still works but is quietly adjusted, such as a non-integer width that gets rounded or a `densities` entry that gets dropped, prints a warning and builds.
 
 The implementation uses `sharp` for real image transformations. When a requested transform cannot be performed, Resux refuses rather than silently claiming that an untouched original satisfies the requested output.
 

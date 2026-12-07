@@ -1,5 +1,9 @@
 # AI Crawler Module (`resuxjs/geo`)
 
+::: warning Not in 1.4.12
+`resuxjs@1.4.12` has no `resuxjs/geo` package. This page documents the next release.
+:::
+
 `resuxjs/geo` decides what the AI crawlers named in `robots.txt` may fetch, and reports what a crawler that does not run JavaScript receives from each page.
 
 ```ts

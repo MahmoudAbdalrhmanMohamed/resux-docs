@@ -2,6 +2,10 @@
 
 Resux is published as one npm package, `resuxjs`, with focused subpath exports. Import from the narrowest entry point that matches the environment where your code runs.
 
+::: warning Not in 1.4.12
+`resuxjs@1.4.12` does not publish the `resuxjs/aeo`, `resuxjs/geo` or `resuxjs/seo` entries. They ship in the next release, and the rest of this page matches 1.4.12.
+:::
+
 ## Installation
 
 ```sh

@@ -1,5 +1,9 @@
 # SEO Module (`resuxjs/seo`)
 
+::: warning Not in 1.4.12
+`resuxjs@1.4.12` has no `resuxjs/seo` package. This page documents the next release.
+:::
+
 `resuxjs/seo` writes `sitemap.xml` and `robots.txt` for the app at build time, from the route manifest the compiler already resolved. Both files go into the build's generated public directory, which Nitro serves like `public/` on every target, static included, because it is indexed at build time rather than after it.
 
 ```ts
