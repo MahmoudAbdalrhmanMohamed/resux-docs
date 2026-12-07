@@ -4,16 +4,19 @@
 
 ```ts
 export default defineResuxConfig({
-  modules: ['resuxjs/aeo'],
-  aeo: {
-    siteUrl: 'https://example.com',
-    name: 'Acme',
-    description: 'What Acme does, in one sentence.',
-    logo: 'https://example.com/logo.png',
-    sameAs: ['https://x.com/acme']
-  }
+  modules: [
+    ['resuxjs/aeo', {
+      siteUrl: 'https://example.com',
+      name: 'Acme',
+      description: 'What Acme does, in one sentence.',
+      logo: 'https://example.com/logo.png',
+      sameAs: ['https://x.com/acme']
+    }]
+  ]
 })
 ```
+
+The options go in the tuple's second element. A bare `'resuxjs/aeo'` entry sets up the module with its defaults, and a top-level `aeo` key in the config is not read: the module takes its options from the tuple.
 
 Without `siteUrl` the module returns at setup and writes nothing. `name` falls back to the hostname of `siteUrl` when it is empty.
 

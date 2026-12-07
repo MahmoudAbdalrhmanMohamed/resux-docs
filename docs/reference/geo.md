@@ -4,14 +4,14 @@
 
 ```ts
 export default defineResuxConfig({
-  modules: ['resuxjs/seo', 'resuxjs/geo'],
-  seo: { siteUrl: 'https://example.com' },
-  geo: {
-    aiCrawlers: 'search-only',
-    deliveryReport: true
-  }
+  modules: [
+    ['resuxjs/seo', { siteUrl: 'https://example.com' }],
+    ['resuxjs/geo', { aiCrawlers: 'search-only', deliveryReport: true }]
+  ]
 })
 ```
+
+The options go in the tuple's second element. A bare `'resuxjs/geo'` entry sets up the module with its defaults, and a top-level `geo` key in the config is not read: the module takes its options from the tuple.
 
 ## Options
 
