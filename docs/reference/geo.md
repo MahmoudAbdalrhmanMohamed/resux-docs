@@ -57,6 +57,8 @@ route        bytes   words  content  json-ld
 
 On a target that renders per request there is no build-time HTML to read, and the report says so instead of printing an empty table. When the policy names crawlers that may ignore `robots.txt`, the report adds a line naming them.
 
+The same table is available without the module. `resux check --ai-delivery` prints it from the last build's `.output/public` (see [`resux check`](/reference/cli#check)). The command does not load the app config, so the line naming crawlers that may ignore `robots.txt` is always printed there, whatever policy the app sets.
+
 ## Public API
 
 ```ts
