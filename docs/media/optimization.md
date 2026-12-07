@@ -102,6 +102,15 @@ The built-in server path validates image transformation inputs. A value you supp
 | `f` / `format` | `webp`, `avif`, `png`, `jpeg`, `gif` |
 | `cache` / `c` | seconds (`86400`), a duration (`30m`, `12h`, `7d`), or `true`/`false` |
 
+The `cache` value sets the lifetime of the media response itself, on the transform endpoint as well as on the generated one:
+
+- `false`, `0` or `off` answers `cache-control: no-store`.
+- A number of seconds or a duration answers `public, max-age=<seconds>`, so `cache=3600` answers `max-age=3600` and `cache=7d` answers `max-age=604800`.
+- `true` uses the framework's one-day default.
+- Absent, the endpoint keeps its default: a year-long `immutable` for a transformed response, one day otherwise.
+
+A fallback served instead of a failed transform keeps its own short lifetime, described under [Images](./images.md).
+
 Three cases are refused rather than resolved:
 
 - A value outside the accepted set, such as `w=99999` or `fit=coverr`.
