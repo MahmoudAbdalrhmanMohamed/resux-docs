@@ -185,6 +185,15 @@ Test the generated output for your exact template version. Captions should repre
 
 Resux's server video path supports transformed MP4/WebM output and optional target vertical quality/resolution behavior. Transformation requires FFmpeg.
 
+A requested video value follows the same rule as the image endpoint: it is honoured exactly or refused, never silently replaced.
+
+| parameter | accepted |
+| --- | --- |
+| `f` / `format` | `mp4`, `webm` |
+| `q` / `quality` | `144`-`4320` (a trailing `p`, as in `720p`, is accepted) |
+
+An unsupported format such as `f=avi` answers `400 Unsupported video format "avi". Available formats: mp4, webm.` instead of serving MP4 bytes as if the conversion had happened. A quality outside the range answers `400` rather than being clamped. Refusals carry `cache-control: no-store`. The `<ResuxVideo>` renderer applies the same rule at build time: an unsupported `format` or an out-of-range `quality` fails the build.
+
 ```sh
 export RESUX_FFMPEG_PATH=/absolute/path/to/ffmpeg
 ```

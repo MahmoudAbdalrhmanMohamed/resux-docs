@@ -91,14 +91,28 @@ Do not assume an arbitrary third-party CDN understands Resux query names. A cust
 
 ## Transformation bounds
 
-The built-in server path validates image transformation inputs. The current documented bounds include:
+The built-in server path validates image transformation inputs. A value you supply explicitly is honoured exactly or refused with a `400` and a message naming the value and the accepted set. It is never clamped into range and never replaced by a default, so an answer that comes back `200` is the transform you asked for. Defaults apply only when the value is absent.
 
-- width: 1–8192
-- height: 1–8192
-- quality: 1–100
-- fit: `cover | contain | fill | inside | outside`
+| parameter | accepted |
+| --- | --- |
+| `w` / `width` | `1`-`8192` |
+| `h` / `height` | `1`-`8192` |
+| `q` / `quality` | `1`-`100` |
+| `fit` / `mode` | `cover`, `contain`, `fill`, `inside`, `outside` |
+| `f` / `format` | `webp`, `avif`, `png`, `jpeg`, `gif` |
+| `cache` / `c` | seconds (`86400`), a duration (`30m`, `12h`, `7d`), or `true`/`false` |
 
-The implementation uses `sharp` for real image transformations. When a requested transform cannot be performed, Resux should fail rather than silently claim that an untouched original satisfies the requested output.
+Three cases are refused rather than resolved:
+
+- A value outside the accepted set, such as `w=99999` or `fit=coverr`.
+- Both names of a pair carrying two different values, such as `f=png&format=webp`.
+- A query key one keystroke away from a reserved key, such as `qulity=80`, which answers with a suggestion instead of silently becoming a no-op modifier.
+
+Every refusal carries `cache-control: no-store`, so a shared cache cannot keep serving a bad answer after the URL is fixed. Query keys that are not reserved are passed through as provider modifiers, unchanged.
+
+The renderer applies the same rule at build time. A template whose media props can never be honoured, such as `format="tiff"`, `fit="coverr"` or `width="99999"`, fails the build. A value that still works but is quietly adjusted, such as a non-integer width that gets rounded or a `densities` entry that gets dropped, prints a warning and builds.
+
+The implementation uses `sharp` for real image transformations. When a requested transform cannot be performed, Resux refuses rather than silently claiming that an untouched original satisfies the requested output.
 
 ## Sharp deployment requirement
 
