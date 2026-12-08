@@ -102,6 +102,52 @@ The compiler records dynamic text, attributes, class, style, visibility, and HTM
 <p :class="{ active: count > 0 }">{{ count }}</p>
 ```
 
+Patches are computed when the handler settles: the dispatcher awaits the handler's promise and then evaluates the bindings. A write made before that promise resolves is included, including one made in `queueMicrotask`. A write made in a later macrotask does not trigger a patch by itself.
+
+```ts
+async function load() {
+  const items = await $fetch('/api/items')
+  list.value = items                                   // patched: the handler is still pending
+  setTimeout(() => { list.value = [] }, 0)             // not patched: the handler has settled
+}
+```
+
+Write state from a handler that awaits the work it depends on, not from a timer, an interval, or a socket callback. Resux does not currently schedule a patch for a write that happens outside a handler, so state changed that way reaches the DOM only after the next handler runs.
+
+## Lifecycle hooks
+
+`onMounted` runs on the client when the scope resumes. Today a page's scopes resume on the first interaction, not at page load, so a mounted callback runs at that moment and any state it writes appears from that interaction on.
+
+```ts
+const cart = ref<string[]>([])
+
+onMounted(() => {
+  cart.value = JSON.parse(localStorage.getItem('cart') ?? '[]')
+})
+```
+
+That page renders an empty cart until the visitor interacts with it, because the write happens when the scope resumes and nothing renders before that. State the first paint depends on has to come from the server: render it during SSR, or read it from a cookie in the page's server-side data.
+
+## Global state
+
+A global is created once. The first scope to call `useGlobalState(key, factory)` creates it, from the server's snapshot when the page carries one and otherwise from the factory, and every later call with that key receives that same ref. So a page factory cannot seed a global that a layout already created, and a value the server rendered wins over any factory.
+
+```ts
+// layout, which renders first
+const cart = useGlobalState('cart', () => ({ items: [] }))
+
+// page, same key: this factory never runs
+const cart = useGlobalState('cart', () => ({ items: readFromStorage() }))
+```
+
+Seed the value where the global is created, and read it everywhere else without a factory:
+
+```ts
+const cart = useGlobalState('cart')      // a reader: no factory, no seeding
+```
+
+The component that renders first, or the server render itself, is the place that decides the initial value.
+
 ## Watch cleanup
 
 ```ts
