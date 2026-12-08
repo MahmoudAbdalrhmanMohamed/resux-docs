@@ -16,6 +16,8 @@ The runtime marks the route container, and the built-in stylesheet draws the bar
 
 The mark covers a navigation and any client request made through `$fetch`, `useFetch` or `useAsyncData`. The two can overlap: the mark stays on until both are finished, so a request that ends mid-navigation does not remove the navigation bar, and a navigation that ends while a request is still running keeps the bar in its fetching state.
 
+The default bar waits 120ms before it appears and then stays for at least 300ms. A page that answers in less than 120ms shows nothing at all, and a bar that did appear does not vanish before the visitor registers it. A project that ships its own indicator element controls this itself with `throttle`.
+
 ## Turn it off
 
 ```ts
