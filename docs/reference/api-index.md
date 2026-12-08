@@ -12,7 +12,7 @@ The root entry re-exports the application-facing runtime surface, including:
 - errors: `useError`, `createError`, `showError`, and `clearError`;
 - server helpers, package/client-enhancement helpers, device/i18n helpers, and `useResuxImage()`.
 
-State/data and head composables (`useState`, `useGlobalState`, `useAsyncData`, `useFetch`, `$fetch`, `apiURL`, `useHead`, `useSeoMeta`) are not root exports: import them from `resuxjs/runtime`, or rely on the `resuxjs/globals` types that make them available without imports inside Resux application files.
+State/data and head composables (`useState`, `useGlobalState`, `useAsyncData`, `useFetch`, `$fetch`, `apiURL`, `useHead`, `useSeoMeta`) are exported from both the root entry and `resuxjs/runtime`, but the two are not interchangeable in browser code. The root entry (`resuxjs`) is the import path for anything that can run in the browser: the client build rewrites that bare specifier to the client runtime, whereas `resuxjs/runtime` resolves to the full server runtime, which pulls the server runtime into the page chunk. That server copy looks for its setup context in `AsyncLocalStorage`, which a client render never populates, so calling one of these composables from `resuxjs/runtime` throws `useState() is only available while executing a Resux component setup` in the browser whether or not the call happens during setup. Use `resuxjs/runtime` for server-side modules such as server handlers and server middleware. Inside a component's `<script setup>` the choice makes no difference, because the compiler rewrites those calls. The `resuxjs/globals` types also make all of them available without imports inside Resux application files.
 
 Read [Composables and Globals](./composables.md), [Runtime Internals](./runtime.md), and the conceptual guides for the feature you are using.
 
@@ -65,7 +65,7 @@ Primary reference: [i18n API](./i18n.md). Conceptual guide: [i18n and Localizati
 
 Optional Vue UI/motion package:
 
-- 23 public `Rx*` components plus matching `Resux*` aliases;
+- 24 public `Rx*` components (including `RxVerificationCode`) plus matching `Resux*` aliases;
 - module options and `defineUiTokens()`;
 - `isReducedMotion()` and `useAnimate()`;
 - `vAnime` / `vAnimate`.
