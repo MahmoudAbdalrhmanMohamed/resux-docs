@@ -12,7 +12,7 @@ The root entry re-exports the application-facing runtime surface, including:
 - errors: `useError`, `createError`, `showError`, and `clearError`;
 - server helpers, package/client-enhancement helpers, device/i18n helpers, and `useResuxImage()`.
 
-State/data and head composables (`useState`, `useGlobalState`, `useAsyncData`, `useFetch`, `$fetch`, `apiURL`, `useHead`, `useSeoMeta`) are root exports as well as `resuxjs/runtime` exports, so either import path works. The `resuxjs/globals` types also make them available without imports inside Resux application files.
+State/data and head composables (`useState`, `useGlobalState`, `useAsyncData`, `useFetch`, `$fetch`, `apiURL`, `useHead`, `useSeoMeta`) are exported from both the root entry and `resuxjs/runtime`, but the two are not interchangeable in browser code. Import them from `resuxjs` in anything that can run in the browser: the client build rewrites the bare `resuxjs` specifier to the client runtime, while `resuxjs/runtime` resolves to the full server runtime, which adds the server runtime to the page chunk and throws `useState() is only available while executing a Resux component setup` when a shared module calls one of them outside a component setup. Use `resuxjs/runtime` for server-side modules such as server handlers and server middleware. The `resuxjs/globals` types also make all of them available without imports inside Resux application files.
 
 Read [Composables and Globals](./composables.md), [Runtime Internals](./runtime.md), and the conceptual guides for the feature you are using.
 
