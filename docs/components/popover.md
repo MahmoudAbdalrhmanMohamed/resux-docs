@@ -1,5 +1,10 @@
 # Popover
 
+::: warning Vue runtime boundary
+`RxPopover` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxPopover>` directly fails at request time with `500` and `Unknown component <RxPopover>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxPopover` is a click-toggled content container with a `trigger` slot and default content slot.
 
 ## Import

@@ -18,10 +18,10 @@ node --version
 
 Resux currently has two npm channels:
 
-- `latest`: stable releases (currently 1.4.x)
+- `latest`: stable releases (currently 1.6.x)
 - `next`: prereleases of upcoming versions
 
-The current stable release is **1.4.12**.
+The current stable release is **1.6.0**. Check `npm view resuxjs version` before you pin a version; this line goes stale between releases.
 
 ## Create an application
 
@@ -31,16 +31,18 @@ For the stable channel (the default):
 npx create-resuxjs@latest my-app
 ```
 
-For a prerelease, when one is published:
+The `next` tag is not a current prerelease: it still points at `1.0.0-rc.2`, which is older than `latest`. To try a prerelease, pin the exact version rather than using the tag:
 
 ```sh
-npx create-resuxjs@next my-app
+npx create-resuxjs@<prerelease-version> my-app
 ```
+
+Check `npm view create-resuxjs dist-tags` for what the tags point at today.
 
 If you want a repeatable setup, pin the exact release:
 
 ```sh
-npx create-resuxjs@1.4.12 my-app
+npx create-resuxjs@1.6.0 my-app
 ```
 
 Then start the project:

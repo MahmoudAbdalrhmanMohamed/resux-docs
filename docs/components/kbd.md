@@ -1,5 +1,10 @@
 # Kbd
 
+::: warning Vue runtime boundary
+`RxKbd` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxKbd>` directly fails at request time with `500` and `Unknown component <RxKbd>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxKbd` renders the semantic HTML `<kbd>` element with Resux UI styling. It is a **presentation/semantics primitive**, not an interactive keyboard shortcut system.
 
 Use it when documentation, help text, onboarding, or a command palette needs to visually represent **input the user should type or press**.

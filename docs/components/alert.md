@@ -1,5 +1,10 @@
 # Alert
 
+::: warning Vue runtime boundary
+`RxAlert` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxAlert>` directly fails at request time with `500` and `Unknown component <RxAlert>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxAlert` renders a feedback block with `role="alert"`, optional title, default content, and an optional dismiss button.
 
 ## Import

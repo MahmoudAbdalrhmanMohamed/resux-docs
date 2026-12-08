@@ -271,4 +271,6 @@ Use global CSS, Tailwind, modules that add CSS, or a Vue island when a different
 
 ## Unsupported directives
 
-Unknown directives and unsupported SFC behavior should fail at compile time. Resux does not silently fall back to whole-component hydration.
+Unsupported SFC behavior fails at compile time. `<style module>`, `<style src>`, a `lang` preprocessor, a dynamic or duplicated slot name, a slot parameter with a default, and a `v-model` target that is not assignable all stop the build with a located error. Resux never silently falls back to whole-component hydration.
+
+An unknown directive is the exception. `v-foo="x"` on an element compiles and renders as a literal `v-foo` attribute with the expression's value, so a mistyped directive name reaches the page as markup instead of failing the build. When a directive seems to do nothing, check the rendered HTML for the attribute before looking for a runtime cause.

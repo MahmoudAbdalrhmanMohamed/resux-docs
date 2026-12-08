@@ -1,5 +1,10 @@
 # Divider
 
+::: warning Vue runtime boundary
+`RxDivider` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxDivider>` directly fails at request time with `500` and `Unknown component <RxDivider>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxDivider` is a small **visual separator** with an optional text label. It is intentionally simple: it renders presentational markup and does not automatically decide whether the separation is semantic for assistive technology.
 
 ## When to use it

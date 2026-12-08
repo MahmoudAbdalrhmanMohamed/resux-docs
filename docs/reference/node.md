@@ -22,6 +22,8 @@ interface ResuxNodeHandlerOptions {
   appRoot?: string
   outDir?: string
   securityHeaders?: boolean
+  hooks?: any
+  localFetch?: (input: string, init?: RequestInit) => Promise<Response>
 }
 ```
 
@@ -30,8 +32,18 @@ interface ResuxNodeHandlerOptions {
 | `appRoot` | `process.cwd()` | Application root used by the production request pipeline. |
 | `outDir` | `<appRoot>/.resux` | Compiled Resux output directory. |
 | `securityHeaders` | `true` | Enables the production handler's built-in security-header behavior. |
+| `hooks` | none | Declared `any`. See the note below; there is no typed contract. |
+| `localFetch` | none | In-process fetch used for relative `/api` requests made while rendering, for example Nitro's `localFetch`. |
 
 Paths are resolved to absolute paths when the handler is created.
+
+### `hooks` has no declared contract
+
+`hooks` is declared as `any` in the source, and the package exports no type for it. The only thing the framework does with the value is call `callHook(name, payload)` on it at build and request stages; the hook names, their payloads, and their ordering are not declared anywhere and are not part of a documented contract. Treat it as an internal seam: if you pass one, you are relying on behavior that can change between releases without a type error to warn you.
+
+### `localFetch`
+
+`localFetch` is how the handler resolves relative `/api` requests while it renders a page. The handler stores the function on `globalThis` under `Symbol.for('resux.localFetch')`, and the renderer calls it directly instead of making a loopback HTTP request (src/runtime/index.ts:3706). Only relative `/api` and `/api/*` URLs go through it. Without it, the same request goes over HTTP to the page origin as before, which also fails during a static prerender because nothing is listening.
 
 ## `createResuxNodeHandler()`
 

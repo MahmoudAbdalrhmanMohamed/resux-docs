@@ -1,5 +1,10 @@
 # Select
 
+::: warning Vue runtime boundary
+`RxSelect` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxSelect>` directly fails at request time with `500` and `Unknown component <RxSelect>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxSelect` is a small **custom** select primitive. It does not render a native `<select>`; it renders a focusable `<div>`, a trigger, and a conditional listbox.
 
 Use it only when its current interaction model is sufficient. For forms that need the browser's complete native select behavior and accessibility, a native `<select>` is often the better Resux-first choice.

@@ -23,7 +23,7 @@ That means:
 - motion components that run on mount require browser-side Vue lifecycle,
 - interactive state inside components such as Select/Popover/Tabs is Vue state.
 
-Use these components inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary.
+Use these components inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. This is enforced: a Resux page, or a file in `components/`, that writes an `Rx*` tag directly fails at request time with `500` and `Unknown component <RxButton>`, because Resux component templates are rendered by the Resux renderer and an import does not register a component with it.
 
 ## Why this distinction matters
 

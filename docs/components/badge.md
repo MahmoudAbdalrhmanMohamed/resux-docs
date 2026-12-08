@@ -1,5 +1,10 @@
 # Badge
 
+::: warning Vue runtime boundary
+`RxBadge` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxBadge>` directly fails at request time with `500` and `Unknown component <RxBadge>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxBadge` is a small **non-interactive inline status/category primitive**. It renders its default slot inside a `<span>` and applies Resux badge classes unless `unstyled` is enabled.
 
 A badge is useful when a short piece of text needs visual emphasis without becoming an action: status, category, environment, plan, release channel, count label, or compact metadata.

@@ -60,7 +60,7 @@ export default defineServerMiddleware((event) => {
 })
 ```
 
-Request middleware runs before APIs, custom routes, public files, generated media, and page rendering.
+Request middleware runs before APIs, custom routes, and page rendering. Files in `public/` and generated media (`/__resux/image`, `/__resux/video`, `/_resux/generated/...`) are served ahead of it, so a header or check added here never runs for them. Use route rules for those paths, and keep anything that must stay private out of `public/`.
 
 Use it for:
 

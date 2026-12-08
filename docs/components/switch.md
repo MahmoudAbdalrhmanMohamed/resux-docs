@@ -1,5 +1,10 @@
 # Switch
 
+::: warning Vue runtime boundary
+`RxSwitch` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxSwitch>` directly fails at request time with `500` and `Unknown component <RxSwitch>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxSwitch` is a boolean control rendered as a native `<button type="button">` with `role="switch"` and `aria-checked`.
 
 ## Import

@@ -1,5 +1,10 @@
 # VerificationCode
 
+::: warning Vue runtime boundary
+`RxVerificationCode` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxVerificationCode>` directly fails at request time with `500` and `Unknown component <RxVerificationCode>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxVerificationCode` (with alias `ResuxVerificationCode`) is an interactive pin-code input component exported by `resuxjs/ui`. It provides an animated, accessible pin-entry interface with numeric or alphanumeric input masking, smooth collapsing state transitions, verifying pulse indicators, and error shake animations.
 
 ::: warning Vue runtime boundary

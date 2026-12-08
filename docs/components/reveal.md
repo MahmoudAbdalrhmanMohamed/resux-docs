@@ -1,5 +1,10 @@
 # Reveal
 
+::: warning Vue runtime boundary
+`RxReveal` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxReveal>` directly fails at request time with `500` and `Unknown component <RxReveal>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxReveal` is a **Vue mount-animation wrapper**. It runs a selected Resux UI animation preset on its root after the component mounts.
 
 ::: warning “Reveal” does not currently mean viewport reveal

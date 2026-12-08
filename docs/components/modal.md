@@ -1,5 +1,10 @@
 # Modal
 
+::: warning Vue runtime boundary
+`RxModal` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxModal>` directly fails at request time with `500` and `Unknown component <RxModal>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxModal` conditionally renders a backdrop and content shell. It is a small overlay primitive, not a complete accessible dialog system.
 
 ## Import

@@ -32,13 +32,24 @@ The framework package is `resuxjs`. The current source package exposes these pub
 | `resuxjs/node` | `src/node.ts`, server/deploy integration | Node handler/server entry |
 | `resuxjs/globals` | `src/globals.ts` | Runtime/global convenience exports |
 | `resuxjs/runtime` | `src/runtime/index.ts` | Runtime types, composables, server/browser/app APIs |
+| `resuxjs/runtime/core` | `src/runtime/core.ts` | Runtime core entry |
+| `resuxjs/runtime/router` | `src/runtime/router.ts` | Runtime router entry |
+| `resuxjs/runtime/reactivity` | `src/runtime/reactivity.ts` | Runtime reactivity entry |
+| `resuxjs/runtime/resume` | `src/runtime/resume.ts` | Resumability runtime entry |
+| `resuxjs/runtime/resume-csp` | `src/runtime/resume-csp.ts` | CSP-safe resumability entry |
+| `resuxjs/runtime/streaming` | `src/runtime/streaming.ts` | Streaming runtime entry |
 | `resuxjs/reactivity` | `src/reactivity/` | Custom reactive primitives |
 | `resuxjs/compiler` | `src/compiler/` | Compiler APIs and implementation |
+| `resuxjs/build` | `src/build/index.ts` | Programmatic build API |
 | `resuxjs/create` | `src/create.ts` | Project/template creation API |
 | `resuxjs/i18n` | `src/i18n/` | Localization/route translation support |
+| `resuxjs/seo` | `src/seo/` | Sitemap and robots-registry support |
+| `resuxjs/geo` | `src/geo/` | Crawler classification and geo delivery |
+| `resuxjs/aeo` | `src/aeo/` | Answer-engine output: llms.txt and JSON-LD |
 | `resuxjs/ui` | `src/ui/index.ts` | Optional Vue UI + motion primitives |
 | `resuxjs/icons` | `src/icons/index.ts` | SVG icon system/registry/provider/runtime |
 | `resuxjs/fonts` | `src/fonts/index.ts` | Font configuration/head/style support |
+| `resuxjs/theme` | `src/theme/index.ts` | Theme configuration support |
 | `resuxjs/kit` | `src/kit/index.ts` | Module/extension authoring helpers |
 | `resuxjs/core` | `src/core/` | Core config/hooks/module-container infrastructure |
 | `resuxjs/halal` | `src/halal.ts`, `src/halal-core/` | Optional policy/integrity subsystem |
@@ -48,7 +59,7 @@ The exact export map in the framework `package.json` is authoritative. The docs 
 
 ## Current source version vs npm version
 
-The framework source `package.json` should be checked whenever docs are updated. At the time this source map was introduced, the source package reports `0.3.3`.
+The framework source `package.json` should be checked whenever docs are updated. The source package currently reports `1.6.0`.
 
 Do not assume that npm's `latest` tag always points to the same commit as repository `main`. A feature can be:
 
@@ -361,7 +372,7 @@ import ... from 'resuxjs/fonts'
 ### Tests
 
 ```text
-tests/fonts.test.ts
+tests/fonts-*.test.ts
 ```
 
 ### Docs
@@ -544,6 +555,8 @@ src/deploy/
   netlify.ts
   cloudflare.ts
   runtime-dependencies.ts
+  framework-runtime.ts
+  production-report.ts
   index.ts
 ```
 

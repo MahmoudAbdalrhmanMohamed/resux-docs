@@ -1,5 +1,10 @@
 # Input
 
+::: warning Vue runtime boundary
+`RxInput` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxInput>` directly fails at request time with `500` and `Unknown component <RxInput>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxInput` renders a native `<input>` and implements Vue `v-model` through `modelValue` / `update:modelValue`.
 
 ## Import
