@@ -1,5 +1,10 @@
 # Avatar
 
+::: warning Vue runtime boundary
+`RxAvatar` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxAvatar>` directly fails at request time with `500` and `Unknown component <RxAvatar>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxAvatar` displays an image when `src` is present and otherwise renders two-character fallback initials. It can also show a small status dot.
 
 ## Import

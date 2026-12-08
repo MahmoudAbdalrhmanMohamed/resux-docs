@@ -1,5 +1,10 @@
 # AutoAnimate
 
+::: warning Vue runtime boundary
+`RxAutoAnimate` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxAutoAnimate>` directly fails at request time with `500` and `Unknown component <RxAutoAnimate>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxAutoAnimate` is a **Vue mount-animation wrapper**. The current implementation runs a one-time `scale-in` Web Animation on its root after mount.
 
 ::: warning Name vs current behavior

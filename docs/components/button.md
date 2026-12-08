@@ -1,6 +1,11 @@
 # Button
 
-`RxButton` renders a native `<button>` with Resux UI classes. Use it for actions inside a Vue runtime boundary.
+::: warning Vue runtime boundary
+`RxButton` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxButton>` directly fails at request time with `500` and `Unknown component <RxButton>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
+`RxButton` renders a native `<button>` with Resux UI classes. It is a Vue component, so it runs inside a Vue runtime boundary: an island file under `islands/vue`. Written directly in a Resux page or in a `components/` file it fails at request time with `500` and `Unknown component <RxButton>`.
 
 ## Import
 
@@ -11,9 +16,33 @@ import { RxButton } from 'resuxjs/ui'
 
 ## Basic usage
 
+Put the button in an island file. The island is a real Vue component, so the import, the handler, and the tag are all in the same file:
+
 ```vue
-<RxButton @click="save">Save</RxButton>
+<!-- islands/vue/SaveButton.vue -->
+<script setup lang="ts">
+import { RxButton } from 'resuxjs/ui'
+
+function save() {
+  // your save logic
+}
+</script>
+
+<template>
+  <RxButton @click="save">Save</RxButton>
+</template>
 ```
+
+Mount it from the page by name:
+
+```vue
+<!-- pages/settings.vue -->
+<template>
+  <VueIsland name="SaveButton" />
+</template>
+```
+
+The island mounts on the client, so the button markup is not in the server HTML. If you write `<RxButton>` in a page or a `components/` file instead, the request fails with `Unknown component <RxButton>`; see [the runnable wrapper](./index.md#vue-runtime-boundary).
 
 The default `type` is `button`, so placing an `RxButton` inside a form does not submit the form unless you request `type="submit"`.
 

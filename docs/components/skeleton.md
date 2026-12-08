@@ -1,5 +1,10 @@
 # Skeleton
 
+::: warning Vue runtime boundary
+`RxSkeleton` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxSkeleton>` directly fails at request time with `500` and `Unknown component <RxSkeleton>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxSkeleton` renders a visual loading placeholder `<div>` with configurable dimensions and border radius.
 
 ## Import

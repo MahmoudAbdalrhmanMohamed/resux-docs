@@ -1,5 +1,10 @@
 # Tooltip
 
+::: warning Vue runtime boundary
+`RxTooltip` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxTooltip>` directly fails at request time with `500` and `Unknown component <RxTooltip>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxTooltip` shows supplemental text while the pointer is over its wrapper.
 
 ## Import

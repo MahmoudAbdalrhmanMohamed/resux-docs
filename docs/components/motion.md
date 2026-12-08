@@ -1,5 +1,10 @@
 # Motion
 
+::: warning Vue runtime boundary
+`RxMotion` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxMotion>` directly fails at request time with `500` and `Unknown component <RxMotion>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxMotion` wraps slot content in a configurable element and calls `useAnimate()` on that root after the Vue component mounts.
 
 ## Import

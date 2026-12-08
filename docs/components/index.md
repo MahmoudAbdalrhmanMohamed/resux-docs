@@ -4,6 +4,8 @@
 
 ::: warning Vue runtime boundary
 The components exported by `resuxjs/ui` are Vue `defineComponent` components. They belong inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. They are **not** zero-hydration Resux template primitives. Use normal Resux templates when you do not need Vue-owned state or event handling.
+
+This is enforced, not advisory. A Resux page, or a file in `components/`, that writes an `Rx*` tag directly fails at request time with `500` and `Unknown component <RxButton>`. Importing the component in a script block does not register it with the page renderer. [Vue runtime boundary](#vue-runtime-boundary) below shows the wrapper that works.
 :::
 
 ## Before choosing a component
@@ -64,6 +66,41 @@ import { RxButton, RxInput, RxModal } from 'resuxjs/ui'
 ```
 
 Every `Rx*` component has a matching `Resux*` alias that points to the same component object. For example, `RxButton === ResuxButton`.
+
+## Vue runtime boundary
+
+An `Rx*` component has to be rendered by Vue, so it lives in an island file under `islands/vue`. The island is a real Vue single-file component, and the import and the tag stay together there:
+
+```vue
+<!-- islands/vue/SaveButton.vue -->
+<script setup lang="ts">
+import { RxButton } from 'resuxjs/ui'
+
+function save() {
+  // your save logic
+}
+</script>
+
+<template>
+  <RxButton @click="save">Save</RxButton>
+</template>
+```
+
+The surrounding page stays a normal Resux page and mounts the island by name:
+
+```vue
+<!-- pages/settings.vue -->
+<template>
+  <section>
+    <h1>Settings</h1>
+    <VueIsland name="SaveButton" />
+  </section>
+</template>
+```
+
+The island mounts on the client, so its markup is not in the server HTML, and only that subtree pays the Vue runtime cost. See [Vue Islands](/guide/vue-islands) for props, triggers, and loading behavior.
+
+The same rule covers files in `components/`. A Resux component whose template writes `<RxButton>` throws `Unknown component <RxButton>` at request time, because Resux component templates are rendered by the Resux renderer, not by Vue. Keep the UI markup in the island and let the Resux component render the resumable parts of the page around it.
 
 ## Forms and input
 
@@ -130,8 +167,11 @@ For the SVG registry, remote Iconify-compatible loading, caching, and lazy loadi
 When `defaultStyles` is enabled, the UI module injects its built-in primitive CSS into document head output. Components append stable `rx-*` classes unless `unstyled` is true.
 
 ```vue
-<RxButton class="my-save-button">Save</RxButton>
-<RxButton unstyled class="my-button">Headless styling</RxButton>
+<!-- islands/vue/SaveButton.vue -->
+<template>
+  <RxButton class="my-save-button">Save</RxButton>
+  <RxButton unstyled class="my-button">Headless styling</RxButton>
+</template>
 ```
 
 `unstyled` removes Resux-generated component classes; attributes and your own `class` still pass through. For motion primitives, read their pages carefully because `unstyled` also gates their mount animation behavior.

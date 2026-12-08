@@ -414,7 +414,7 @@ This keeps one bug from turning into unrelated rewrites.
 | Runtime/resume/navigation | `src/runtime/` | `tests/runtime*.test.ts`, state/enhancement tests |
 | UI | `src/ui/` | `tests/ui*.test.ts` |
 | Icons | `src/icons/` | `tests/icons-regressions.test.ts` |
-| Fonts | `src/fonts/` | `tests/fonts.test.ts` |
+| Fonts | `src/fonts/` | `tests/fonts-*.test.ts` |
 | i18n | `src/i18n/` | `tests/i18n.test.ts` |
 | Deployment | `src/deploy/` | `tests/deploy.test.ts`, deploy verification scripts |
 | Halal Core | `src/halal-core/` | `tests/halal-*.test.ts` |

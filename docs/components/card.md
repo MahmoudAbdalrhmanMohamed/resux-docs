@@ -1,5 +1,10 @@
 # Card
 
+::: warning Vue runtime boundary
+`RxCard` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxCard>` directly fails at request time with `500` and `Unknown component <RxCard>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxCard` is a **non-interactive visual container**. It renders a `<div>` around the default slot and applies Resux card classes unless `unstyled` is enabled.
 
 The component deliberately does not choose document semantics for you. A “card” in a design can represent an article, product, settings group, dashboard tile, navigation target, or pure visual surface; those are not the same semantic object.

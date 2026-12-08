@@ -1,5 +1,10 @@
 # DatePicker
 
+::: warning Vue runtime boundary
+`RxDatePicker` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxDatePicker>` directly fails at request time with `500` and `Unknown component <RxDatePicker>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxDatePicker` is a thin Vue wrapper around native `<input type="date">`. Use it when you need a standard single-date field and do not need a custom calendar, range selection, time selection, or advanced disabled-date logic.
 
 ## Import

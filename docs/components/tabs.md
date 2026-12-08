@@ -1,5 +1,10 @@
 # Tabs
 
+::: warning Vue runtime boundary
+`RxTabs` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxTabs>` directly fails at request time with `500` and `Unknown component <RxTabs>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 `RxTabs` renders a row/list of buttons and emits the selected item key. It does **not** render tab panels for you.
 
 ## Import

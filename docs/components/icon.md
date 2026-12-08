@@ -1,5 +1,10 @@
 # Icons
 
+::: warning Vue runtime boundary
+`RxIcon` is a Vue component from `resuxjs/ui`. It renders only inside a [Vue island](/guide/vue-islands) or another explicit Vue runtime boundary. A Resux page, or a file in `components/`, that writes `<RxIcon>` directly fails at request time with `500` and `Unknown component <RxIcon>`; importing the component does not register it with the page renderer. The examples below are island template content - see [the runnable wrapper](/components/#vue-runtime-boundary).
+:::
+
+
 Three different things are called `ResuxIcon` in Resux. They render different markup, so pick the one you mean.
 
 | What | Where | Output |
