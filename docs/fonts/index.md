@@ -5,10 +5,18 @@
 ## Key Capabilities
 
 - **Zero-CLS Metric Overrides:** Integrates `fontaine` to calculate and emit fallback `@font-face` rules with `size-adjust`, `ascent-override`, and `descent-override` so your fallback font occupies the exact same dimensions as your web font—eliminating Cumulative Layout Shift (CLS).
-- **Zero-Config Scanning (`autoScan`):** Integrates `fontless` to automatically discover `font-family` declarations in your CSS and templates, downloading and self-hosting the necessary font files during the Vite build.
+- **Font scanning hook (`autoScan`):** Registers `fontless` in the Vite build and maps your configured families into it. The hook runs, but it does not self-host font files yet: a Google-hosted family is still linked from `fonts.googleapis.com` at runtime, and the build warns when it ships one. See [What is self-hosted today](#what-is-self-hosted-today).
 - **Semantic Named Weights:** Normalizes semantic weight strings (e.g. `'thin'`, `'light'`, `'regular'`, `'semibold'`, `'bold'`, `'black'`) alongside numeric values (100–900) and range strings (`'100..900'`).
 - **Variable Font Axes:** Full support for arbitrary variable font axes (`axes: { wght: 700, wdth: 100 }`).
 - **Multi-Provider Architecture:** Seamlessly supports Google Fonts, local self-hosted files, and provider integrations (Google, Bunny, Fontshare, Fontsource, local).
+
+## What is self-hosted today
+
+Local families (`provider: 'local'`) are self-hosted: their files are served from your own origin and referenced by the `@font-face` rules the module emits.
+
+Google families are not self-hosted yet. The build links them from `fonts.googleapis.com`, and `autoScan` does not download or emit their files, so the browser requests them from Google at runtime. A build that configures a Google family and self-hosts nothing prints a warning naming those families, so the request is visible before it ships rather than discovered in production.
+
+If you need the files served from your own origin today, self-host them yourself: put them in `public/` and configure the family with `provider: 'local'` and `src`.
 
 ## Enable the module
 
@@ -17,7 +25,7 @@
 export default defineResuxConfig({
   modules: [
     ['resuxjs/fonts', {
-      autoScan: true, // Automatically scan and self-host fonts with fontless
+      autoScan: true, // Register the font scanning hook; see "What is self-hosted today"
       families: [
         {
           name: 'Inter',
