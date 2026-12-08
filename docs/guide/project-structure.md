@@ -74,7 +74,7 @@ Most application directories can also live under `app/`, including pages, compon
 | --- | --- |
 | `server/api/` | Handlers mounted under `/api`. |
 | `server/routes/` | Custom handlers mounted without the `/api` prefix. |
-| `server/middleware/` | Request middleware before APIs, public files, and pages. |
+| `server/middleware/` | Request middleware before APIs and pages. Files in `public/` are served first, so this middleware does not see them. |
 | `server/plugins/` | Server-only setup included in package analysis and Nitro integration. |
 | `server/utils/` | Server-only auto-imported utilities. |
 
