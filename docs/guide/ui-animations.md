@@ -90,7 +90,7 @@ The default CSS skeleton shimmer is separate CSS animation and currently needs a
 
 ## Component catalog
 
-The package currently exports 23 `Rx*` components plus matching `Resux*` aliases. Browse the [component catalog](/components/) for forms, feedback, overlays, navigation, motion, and accessibility/runtime notes.
+The package currently exports 24 `Rx*` components (including `RxVerificationCode`) plus matching `Resux*` aliases. Browse the [component catalog](/components/) for forms, feedback, overlays, navigation, motion, and accessibility/runtime notes.
 
 ## When to choose a Vue UI component
 
