@@ -4,7 +4,7 @@ Resux shows a loading indicator while a page is on its way: a thin bar across th
 
 ## How it works
 
-The runtime marks the route container, and the built-in stylesheet draws the bar from that mark. The default creates no element, schedules no timer and runs no interval, and nothing about it needs hydration to be correct.
+The runtime marks the route container, and the built-in stylesheet draws the bar from that mark. The default creates no element and runs no interval, and nothing about it needs hydration to be correct.
 
 ```html
 <div id="__resux" data-route-transition="loading" aria-busy="true">…</div>
@@ -14,7 +14,7 @@ The runtime marks the route container, and the built-in stylesheet draws the bar
 - `aria-busy="true"` tells assistive technology the container is updating.
 - The built-in stylesheet draws the bar from `[data-route-transition="loading"]::before`, so the browser owns the animation. Set `--resux-loading-color` to change the colour; `prefers-reduced-motion` turns the sweep into a static bar.
 
-The mark covers a navigation and any client request made through `$fetch`, `useFetch` or `useAsyncData`. The two can overlap: the mark stays on until both are finished, so a request that ends mid-navigation does not remove the navigation bar, and a navigation that ends while a request is still running keeps the bar in its fetching state.
+The mark covers a navigation and any client request that goes through `$fetch`. `useFetch` and `useAsyncData` are covered while the request they run goes through `$fetch`; a handler that awaits its own fetch marks nothing. The two can overlap: the mark stays on until both are finished, so a request that ends mid-navigation does not remove the navigation bar, and a navigation that ends while a request is still running keeps the bar in its fetching state.
 
 The default bar waits 120ms before it appears and then stays for at least 300ms. A page that answers in less than 120ms shows nothing at all, and a bar that did appear does not vanish before the visitor registers it. A project that ships its own indicator element controls this itself with `throttle`.
 
@@ -47,13 +47,12 @@ Render an element with `data-rx-loading-indicator`, or use the built-in `<ResuxL
 | Prop | Default | Meaning |
 | --- | --- | --- |
 | `height` | `3` | Bar height in pixels. |
-| `color` | `#2563eb` | Bar colour. `false` keeps the property unset. |
-| `errorColor` | `#dc2626` | Colour used when a navigation ends in an error. |
+| `color` | `#2563eb` | Bar colour. `false` leaves the property unset, and the built-in fallback is the same blue, so it looks unchanged. |
+| `errorColor` | `#dc2626` | Colour used when a navigation ends in an error. `false` leaves the built-in red in place. |
 | `duration` | `2000` | Milliseconds the progress estimate is tuned to. |
 | `throttle` | `200` | Milliseconds to wait before showing the bar, so a fast page does not flash it. |
-| `estimatedProgress` | none | A function that returns your own progress percentage. |
 
-Content in the component's default slot renders inside the bar, which is where a "Loading…" label goes.
+Content in the component's default slot renders in a `.rx-loading-slot` block below the bar, which is where a "Loading…" label goes.
 
 ## Events
 
@@ -64,8 +63,10 @@ A client data request emits `fetching` and `idle`. A listener that treats the ev
 ## Restyle the default bar
 
 ```css
-[data-route-transition="loading"]::before {
+html:not([data-rx-loading-element]) [data-route-transition="loading"]::before {
   --resux-loading-color: #16a34a;
   height: 4px;
 }
 ```
+
+Match the built-in selector's shape. The built-in rule is scoped to `html:not([data-rx-loading-element])` so it stands down when a project ships its own element, and a shorter selector loses the cascade to it: the colour would apply and the height would not.
