@@ -56,12 +56,12 @@ Most application directories can also live under `app/`, including pages, compon
 | `pages/` | File-based routes. Dynamic and catch-all segments are supported. |
 | `components/` | Auto-discovered Resux components. Modules can add more directories. |
 | `layouts/` | Named layouts selected through page metadata. |
-| `composables/` | Auto-imported shared functions and package-analysis input. |
+| `composables/` | Auto-imported shared functions, in scripts and templates, and package-analysis input. A name that collides with a built-in composable keeps the built-in; import the project export explicitly to use it. |
 | `utils/` | Auto-imported shared utilities. |
 | `shared/` | Auto-imported shared modules. |
 | `plugins/` | App plugins. `.client` and `.server` suffixes set execution mode. |
 | `middleware/` | Named and global route middleware. `.global` marks global middleware. |
-| `enhancements/` | Client enhancement plugin files. |
+| `enhancements/` | Client enhancement plugin files. The name must end in `.client.ts`; other names are skipped and the build warns. |
 | `client-enhancements/` | Explicit client enhancement plugin files. |
 | `islands/vue/` | Full Vue runtime island components. |
 | `assets/` | Source assets and global CSS. `/assets/*` imports are served safely. |

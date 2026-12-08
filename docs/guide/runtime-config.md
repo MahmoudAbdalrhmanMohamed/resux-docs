@@ -25,7 +25,17 @@ const config = useRuntimeConfig()
 config.public.apiBase
 ```
 
-Server handlers and server-mode plugins can read private values. Only `public` is serialized to the browser payload.
+Only `public` is serialized to the browser payload. Component setup runs on the server during SSR, so a private value is readable there, and printing it in markup writes the secret into the HTML. Keep private reads out of markup.
+
+`useRuntimeConfig()` only works in component setup. A server-mode plugin receives the application instance, so read private values from it:
+
+```ts
+export default defineResuxPlugin((app) => {
+  const databaseURL = app.$config.databaseURL
+})
+```
+
+A server handler gets no runtime config on the event, and calling `useRuntimeConfig()` there throws `useResuxApp() is only available while executing a Resux setup or middleware context`. Read deployment secrets from `process.env` in a handler, or from a `server/utils` helper that does.
 
 ## Internal API origin
 

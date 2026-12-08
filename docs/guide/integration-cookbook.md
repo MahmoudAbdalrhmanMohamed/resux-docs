@@ -100,7 +100,7 @@ Resux loads Swiper's CSS together with its JavaScript, when the enhancement runs
 .hx-hero .swiper-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
 ```
 
-Use `data-trigger="load"` on the enhancement for an above-the-fold slider, mark the first slide's image `fetchpriority="high"` with `loading="eager"`, and leave the other slides `loading="lazy"`. Give the Prev and Next elements a real size and the `swiper-button-prev` and `swiper-button-next` classes, or size them yourself: an empty element has no size and cannot be seen or clicked. Pick your own class names; a name like `.hero` can collide with a rule your app already has.
+Use `data-trigger="page-load"` on the enhancement for an above-the-fold slider, mark the first slide's image `fetchpriority="high"` with `loading="eager"`, and leave the other slides `loading="lazy"`. Give the Prev and Next elements a real size and the `swiper-button-prev` and `swiper-button-next` classes, or size them yourself: an empty element has no size and cannot be seen or clicked. Pick your own class names; a name like `.hero` can collide with a rule your app already has.
 
 **Measured** (Chrome 1280 by 700, 3-slide loop slider with autoplay, Navigation, Pagination and Autoplay modules, Resux 1.4.12; the test pages are `/hero/critical` and `/hero/naive` in the resux-lab-tests project):
 
@@ -233,7 +233,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url'
 const pdfjs = await useClientPackage<typeof import('pdfjs-dist')>('pdfjs-dist')
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
-const documentTask = pdfjs.getDocument('/files/guide.pdf')
+const documentTask = pdfjs.getDocument({ url: '/files/guide.pdf' })
 const pdf = await documentTask.promise
 const page = await pdf.getPage(1)
 // render the page to a canvas owned by the client integration

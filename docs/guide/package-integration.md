@@ -19,6 +19,8 @@ type ResuxPackageMode =
 | `serverOnly` | The package contains secrets, filesystem access, database clients, or Node-only behavior |
 | `progressive` | HTML should render first and the package should enhance a specific element later |
 
+A `serverOnly` package has no client-side call form. `useLazyPackage('pg')` or `useClientPackage('pg')` from a component or a client enhancement rejects with `Package "pg" is marked serverOnly and cannot run in the browser`, because no browser build of it is ever generated. Call it from a server route, an event handler, a server plugin, or other code that runs on the server. If the package really belongs in the browser, change its `packages.mode` entry.
+
 ## Configuration
 
 ```ts
@@ -121,6 +123,18 @@ await enhancement.activate()
 await enhancement.dispose()
 ```
 
+### Activating from markup
+
+Most enhancements are activated by markup rather than by a call. Put the name you passed to `defineClientEnhancement` on the server-rendered element:
+
+```html
+<div class="swiper" data-resux-enhancement="swiper" data-trigger="page-load">
+  <!-- server-rendered slides -->
+</div>
+```
+
+`data-trigger` takes the same values as the `trigger` option and defaults to `visible`. Options go in `data-resux-options` as a JSON object, for example `data-resux-options='{"slidesPerView": 2}'`. While the enhancement runs, the element carries `data-rx-enhancement-status` set to `triggered`, `loading`, `active` or `error`, and a failure also writes the message to `data-rx-enhancement-error`.
+
 Supported triggers are:
 
 ```ts
@@ -177,6 +191,10 @@ Use a Vue island when:
 ### Package touches `window` during SSR
 
 Move it to `clientOnly`, use a `.client` plugin, call it from `onMounted`, or create a progressive enhancement.
+
+### A `serverOnly` package was called from a component
+
+The call rejects with `Package "name" is marked serverOnly and cannot run in the browser` and nothing is loaded. The mode is carried into the build, so the message names the real reason even when the package is installed. Move the call to the server, or change the package's mode if it is safe in the browser.
 
 ### CSS is missing
 
