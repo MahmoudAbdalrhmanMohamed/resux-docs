@@ -48,30 +48,31 @@ Optimize the poster as carefully as a normal image; on a video-heavy landing pag
 
 ## Loading strategies
 
-The existing Resux media API supports these documented strategies:
+Two strategies are implemented, and each has its own prop:
 
-| Strategy | Behavior |
-| --- | --- |
-| `eager` | Begin video loading immediately. |
-| `lazy` | Prefer deferred/browser-lazy behavior where the media path supports it. |
-| `visible` | Begin loading as the media approaches/enters the viewport. |
-| `page-ready` | Keep SSR poster/initial structure and delay the video request until page load. |
+| Strategy | Prop | Behavior |
+| --- | --- | --- |
+| `eager` | default | Begin video loading immediately: the SSR markup carries `src` and `preload="metadata"`. |
+| `lazy` | `loading="lazy"` | Withhold `src` and hand the source over in `data-rx-lazy-src` with `preload="none"`, so the request waits for the runtime. |
+| `page-ready` | `defer-until-page-ready` | Keep the poster visible and hold the request until page load: `data-rx-video-defer-ready` plus `data-rx-video-ready-reveal`, alongside the lazy hand-off. |
 
 ```vue
 <ResuxVideo
   src="/media/background.webm"
   poster="/media/background.webp"
-  load-strategy="page-ready"
+  defer-until-page-ready
   muted
   playsinline
 />
 ```
 
+`load-strategy` is not implemented: the renderer never reads that attribute, whatever its value. `visible` is not a strategy name either, but `loading="lazy"` already gives the intersection-based start - the runtime loads the withheld source when the video approaches the viewport, through an `IntersectionObserver` with a default root margin of 320px and a threshold of 0.
+
 Choose based on whether the video is immediately useful. A below-the-fold explainer should not compete with the page's LCP image, CSS, fonts, and critical JavaScript.
 
-When `defer-until-page-ready` (or `load-strategy="page-ready"`) is enabled alongside a `poster`, Resux renders the `poster` attribute in the initial SSR HTML and keeps the poster visible (`reveal-on-page-ready` / `data-rx-video-defer-ready` and `data-rx-video-ready-reveal`) until both page load and video readiness complete, avoiding blank frames on hero videos.
+When `defer-until-page-ready` is enabled alongside a `poster`, Resux renders the `poster` attribute in the initial SSR HTML and keeps the poster visible (`data-rx-video-defer-ready` and `data-rx-video-ready-reveal`, the latter controlled by the `reveal-on-page-ready` prop, which defaults on for a deferred, priority or hero video) until both page load and video readiness complete, avoiding blank frames on hero videos.
 
-For long pages, prefer `lazy` or `visible` for below-the-fold videos and keep only genuinely above-the-fold/hero media eager. Do not mark an example as “eager” while also enabling lazy loading; that makes performance tests misleading.
+For long pages, use `loading="lazy"` for below-the-fold videos and keep only genuinely above-the-fold/hero media eager. Do not mark an example as “eager” while also enabling lazy loading; that makes performance tests misleading.
 
 ## Controls modes
 
