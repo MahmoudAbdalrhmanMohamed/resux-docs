@@ -57,7 +57,7 @@ Use server handlers, middleware, server plugins, and `server/utils` for:
 - filesystem access,
 - signed cookies,
 - privileged network requests,
-- and private runtime configuration.
+- and private runtime configuration: `process.env` in a server handler, `app.$config` in a plugin.
 
 ```ts
 export default defineEventHandler(async (event) => {

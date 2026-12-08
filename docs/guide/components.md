@@ -130,10 +130,18 @@ Prefer named handlers for complex logic and clearer compile errors.
 
 ## Browser-only component work
 
-`onMounted()` runs on the first browser resume of that scope. It queues browser work, but a cleanup function returned from its callback is not registered for disposal. Use a client enhancement when work owns observers, event listeners, or external instances.
+`onMounted()` runs on the first browser resume of that scope, and a scope resumes when something on the page makes it resume: a click, a navigation, or a client enhancement activating on it. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
+
+There is no switch that resumes a page at load. What does run at load is a client enhancement activated from markup with `data-trigger="page-load"` or `data-trigger="immediate"`:
+
+```html
+<section data-resux-enhancement="body-resize-observer" data-trigger="page-load"></section>
+```
+
+That enhancement runs on load, but activating it does not resume the page's own scope, so `onMounted()` in the page still waits for an interaction. Put work that must run at load in the enhancement itself. A cleanup function returned from an `onMounted()` callback is not registered for disposal, so use a client enhancement when the work owns observers, event listeners, or external instances.
 
 ```ts
-// enhancements/body-resize-observer.ts
+// enhancements/body-resize-observer.client.ts (the .client.ts suffix is required)
 export const bodyResizeObserver = defineClientEnhancement(
   'body-resize-observer',
   (target) => {

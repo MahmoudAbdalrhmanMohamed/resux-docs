@@ -55,7 +55,7 @@ plugins/02.analytics.client.ts
 
 ## Client enhancements
 
-Files under `enhancements/`, `client-enhancements/`, and their `app/` equivalents are discovered as client-mode plugins and registered in the enhancement manifest.
+Files under `enhancements/`, `client-enhancements/`, and their `app/` equivalents are discovered as client-mode plugins and registered in the enhancement manifest. The file name must end in `.client.ts` (or `.client.js`): a file without that suffix is skipped, and the build prints `[resux] Warning: <file> sits in an enhancements directory but its name does not end in .client.ts, so it is not registered`. If you miss the warning, the first `useClientEnhancement('name')` call fails with `Client enhancement "name" was used but not registered`.
 
 ```ts
 export default defineClientEnhancement('chart', async (target, context) => {
@@ -77,6 +77,17 @@ const enhancement = await useClientEnhancement('chart', {
 ## Server plugins
 
 `server/plugins/` is reserved for server-only setup and package analysis. Use it for infrastructure initialization that should not become a browser plugin.
+
+Files in that directory are Nitro plugins, not Resux app plugins: export a function that receives the Nitro app.
+
+```ts
+// server/plugins/05.infra.ts
+export default (nitroApp) => {
+  nitroApp.hooks.hook('request', () => {})
+}
+```
+
+`defineResuxPlugin` is for files under `plugins/`. Calling it in `server/plugins/` builds without an error and then fails when the production server starts, because that helper is not available there.
 
 ## Module-added plugins
 
