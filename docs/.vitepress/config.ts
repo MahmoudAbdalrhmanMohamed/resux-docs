@@ -19,6 +19,7 @@ const applicationGuide = [
   { text: 'Async Data', link: '/guide/async-data' },
   { text: 'Routing', link: '/guide/routing' },
   { text: 'View Transitions', link: '/guide/view-transitions' },
+  { text: 'Loading Indicator', link: '/guide/loading-indicator' },
   { text: 'Layouts', link: '/guide/layouts' },
   { text: 'Head and SEO', link: '/guide/head-seo' },
   { text: 'Runtime Config', link: '/guide/runtime-config' }

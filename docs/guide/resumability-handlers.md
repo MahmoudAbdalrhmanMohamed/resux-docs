@@ -102,7 +102,7 @@ The compiler records dynamic text, attributes, class, style, visibility, and HTM
 <p :class="{ active: count > 0 }">{{ count }}</p>
 ```
 
-Patches are computed when the handler settles: the dispatcher awaits the handler's promise and then evaluates the bindings. A write made before that promise resolves is included, including one made in `queueMicrotask`. A write made in a later macrotask does not trigger a patch by itself.
+Patches are computed when the handler settles: the dispatcher awaits the handler's promise and then evaluates the bindings. A write made before that promise resolves is included, including one made in `queueMicrotask`. A write made after the handler settles is not lost either: changing state the handler read schedules its own patch on a task, so a write from a later macrotask, a timer or a socket callback reaches the DOM on the next task.
 
 ```ts
 async function load() {
@@ -126,7 +126,7 @@ onMounted(() => {
 })
 ```
 
-That page renders an empty cart until the visitor interacts with it, because the write happens when the scope resumes and nothing renders before that. State the first paint depends on has to come from the server: render it during SSR, or read it from a cookie in the page's server-side data.
+That page renders an empty cart until the visitor interacts with it, because the write happens when the scope resumes and nothing renders before that. State the first paint depends on has to come from the server: render it during SSR, or read it from the request in the page's server-side data with `useRequestHeaders()`, which returns the incoming request headers, cookies included, on the server and an empty object on a client render.
 
 ## Global state
 
