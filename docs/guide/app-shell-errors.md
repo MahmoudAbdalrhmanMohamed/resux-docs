@@ -34,7 +34,8 @@ Avoid rendering the page twice by placing both `<ResuxPage />` and a layout that
 const error = useError()
 
 function recover() {
-  clearError()
+  // Clears the error, then returns the user somewhere useful.
+  clearError('/')
 }
 </script>
 
@@ -52,7 +53,9 @@ Related APIs:
 - `createError(input)` creates a structured error.
 - `showError(input)` stores and throws a fatal render error.
 - `useError()` returns the current error ref.
-- `clearError()` clears it and emits the error-cleared hook.
+- `clearError()` clears it and emits the error-cleared hook. It takes an optional redirect - `clearError('/')` or
+  `clearError({ redirect: '/' })` - which navigates there after the error is cleared. With no argument it only clears;
+  it never moves the user on its own. On the server the redirect is ignored, because a server render cannot navigate.
 
 ## Server error responses
 
