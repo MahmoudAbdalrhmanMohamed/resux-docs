@@ -398,6 +398,8 @@ defineOptions({ name: 'AccountForm' })
 
 `defineEmits()` returns the function that emits an event to the handler written on the component tag, for example `@save="onSave"`. The server render keeps `emit` a no-op; the browser delivers it. See [Component events](/guide/components#component-events). Only the syntax documented by the compiler subset is supported.
 
+`defineModel()` returns a ref the child can write. It is seeded from the prop when the child's scope is created and does not follow a later value from the parent, so a parent that changes the bound value after mount does not update the child's model.
+
 ## Server handlers
 
 ### `defineEventHandler(handler)` and `eventHandler(handler)`
