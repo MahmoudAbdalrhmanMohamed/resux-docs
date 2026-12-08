@@ -150,6 +150,18 @@ docker run --rm \
   resux-app
 ```
 
+The build signs the Halal report, so it needs the same secret the runtime gets. The generated `Dockerfile` reads it from a BuildKit secret, which keeps it out of the image and its history. Write the secret to a file that is not committed, pass it for the build, then delete it:
+
+```sh
+printf '%s' "$RESUX_HALAL_REPORT_SIGNING_SECRET" > .halal-secret
+docker build --secret id=resux_halal_report_signing_secret,src=./.halal-secret -t resux-app .
+rm .halal-secret
+```
+
+A build without that secret still succeeds, but it signs the report with a secret that is thrown away when the build ends, and the production server then refuses to start.
+
+The generated `Dockerfile` runs `npm run build` and `npm run start`, so the project needs both scripts in its `package.json`. A scaffolded app already has them; a hand-written one that only calls `resux` directly fails at the first `RUN` until you add them.
+
 The runtime environment file or secret injection must include `RESUX_HALAL_REPORT_SIGNING_SECRET`. Do not copy development `.env` files or source-control credentials into the image. Use BuildKit/runtime secrets where appropriate.
 
 ## Nitro integration
