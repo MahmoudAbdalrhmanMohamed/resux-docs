@@ -63,10 +63,10 @@ A client data request emits `fetching` and `idle`. A listener that treats the ev
 ## Restyle the default bar
 
 ```css
-html:not([data-rx-loading-element]) [data-route-transition="loading"]::before {
+:root:not([data-rx-loading-element]) [data-route-transition="loading"]::before {
   --resux-loading-color: #16a34a;
   height: 4px;
 }
 ```
 
-Match the built-in selector's shape. The built-in rule is scoped to `html:not([data-rx-loading-element])` so it stands down when a project ships its own element, and a shorter selector loses the cascade to it: the colour would apply and the height would not.
+Matching the built-in selector is not enough. The built-in style block is emitted after your stylesheets, so on equal specificity the framework's rule wins. Outrank it: `:root:not(…)` carries more weight than the built-in `html:not(…)`, or add `!important`. A bare `[data-route-transition="loading"]::before` rule gets the colour, because a custom property applies wherever it is set, but not the height.
