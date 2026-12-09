@@ -170,6 +170,7 @@ import { getInlineScriptCspHash, getResumeBootstrapCspHashes } from 'resuxjs/run
 
 const analytics = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());`
 
+// ['resux:security', { contentSecurityPolicy: ... }]
 const contentSecurityPolicy =
   `default-src 'self'; script-src 'self' ${getResumeBootstrapCspHashes().join(' ')} ${getInlineScriptCspHash(analytics)}; style-src 'self' 'unsafe-inline'`
 

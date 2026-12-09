@@ -30,7 +30,7 @@ Resux requires a modern Node.js runtime. Check the `engines` field of the instal
 | `resuxjs/runtime/router` | Lightweight same-origin client navigation helpers |
 | `resuxjs/runtime/reactivity` | Lightweight runtime entry to the standalone Resux reactivity API |
 | `resuxjs/runtime/resume` | Lazy resumable-handler registry and resume bootstrap helpers |
-| `resuxjs/runtime/resume-csp` | `getResumeBootstrapCspHashes()`: SHA-256 CSP hashes of the resume bootstrap, for a strict CSP without `'unsafe-inline'` for scripts. `getBuiltinStyleCspHash()` (1.4.12): the hash of the built-in style block, for `style-src`; `getVideoStyleCspHash()` (1.8.2): the hash of the media player's stylesheet, which only a page that renders a `ResuxVideo` carries; `getInlineScriptCspHash(source)`: the `'sha256-...'` source of an inline head script your app adds |
+| `resuxjs/runtime/resume-csp` | `getResumeBootstrapCspHashes()`: SHA-256 CSP hashes of the resume bootstrap, for a strict CSP without `'unsafe-inline'` for scripts. `getBuiltinStyleCspHash()` (1.4.12): the hash of the built-in style block, for `style-src`; `getVideoStyleCspHash()` (1.8.2): the hash of the media player's stylesheet, which only a page that renders a `ResuxVideo` carries; `getInlineScriptCspHash(source)` (1.5.0): the `'sha256-...'` source of an inline head script your app adds |
 | `resuxjs/runtime/streaming` | HTML streaming decisions, iterators, and Web ReadableStream helpers |
 | `resuxjs/reactivity` | Focused Resux-native reactivity APIs |
 | `resuxjs/compiler` | Compiler and project-build APIs for tooling; Node/build-time only |
