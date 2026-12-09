@@ -147,6 +147,16 @@ const styleSrc = `style-src 'self' ${getBuiltinStyleCspHash()}`
 
 This was measured in Chrome on a page with flex and grid containers, `v-if`, `v-for`, components and a transition, under `style-src 'self'` plus that hash and no `'unsafe-inline'`. It reported zero violations and the layout was identical to the same page without a policy. Under `style-src 'self'` alone the browser blocked the built-in style block.
 
+A page that renders a `ResuxVideo` carries a second `<style>` element for the player's stylesheet, and the media runtime injects the same text after a client-side navigation to such a page. That text is not part of the built-in block, so it needs its own hash, and a page with a video needs both:
+
+```ts
+import { getBuiltinStyleCspHash, getVideoStyleCspHash } from 'resuxjs/runtime/resume-csp'
+
+const styleSrc = `style-src 'self' ${getBuiltinStyleCspHash()} ${getVideoStyleCspHash()}`
+```
+
+A page without a video never needs the second hash; listing it in the policy costs nothing on those pages.
+
 The hash changes when Resux changes its built-in style, so compute it when you build and run the app, not once by hand. This works only while your app writes no style attribute of its own. Anything that does needs `'unsafe-inline'`: your own `style="..."`, and the Resux features that write a style attribute when you use them (for example reserved space for deferred content, video, the loading indicator and icons).
 
 ### Allowing more
