@@ -158,7 +158,7 @@ docker build --secret id=resux_halal_report_signing_secret,src=./.halal-secret -
 rm .halal-secret
 ```
 
-A build without that secret still succeeds. Since 1.8.5 the artifact it produces is servable too: the report carries an unauthenticated `sha256:` checksum, `resux start` and `resux preview` serve it and log that the report is not authenticated, and a report modified after the build is still rejected. What that report cannot do is prove who wrote it, and `resux deploy` still refuses it for that reason. Set the secret in the build and in the runtime before you deploy.
+A build without that secret succeeds only while report authentication is not enabled: with `policy.halalAI.requireAuthenticated` or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED` on, the build exits 1 before it writes a report. Otherwise it writes a report with an unauthenticated `sha256:` checksum, and since 1.8.5 `resux start` and `resux preview` serve that artifact and warn that the report is not authenticated. A report whose contents no longer match its checksum is rejected. An unkeyed checksum cannot detect an edit that recomputes it, so it shows the file is intact, not that anyone signed it. What that report cannot do is prove who wrote it, and `resux deploy` still refuses it for that reason. Set the secret in the build and in the runtime before you deploy.
 
 The generated `Dockerfile` runs `npm run build` and `npm run start`, so the project needs both scripts in its `package.json`. A scaffolded app already has them; a hand-written one that only calls `resux` directly fails at the first `RUN` until you add them.
 
@@ -166,7 +166,7 @@ The runtime environment file or secret injection must include `RESUX_HALAL_REPOR
 
 ### Vercel container builds
 
-Vercel's container builder (buildah, as of December 2026) injects project environment variables into the running container rather than into the image build. A `Dockerfile` that reads the signing secret from a BuildKit secret, like the one generated above, therefore never sees it during `npm run build`. That is Vercel's behaviour rather than Resux's, and it is worth re-checking when Vercel changes how container builds receive environment variables.
+Vercel's container builder (buildah, as of December 2026) injects project environment variables into the running container rather than into the image build. Observed on 2026-12-09 on a live project: the container build wrote an unauthenticated report while the runtime held the real signing secret, so every cold start exited 1; switching the project to the Node builder and rebuilding the same commit served the site. A `Dockerfile` that reads the signing secret from a BuildKit secret, like the one generated above, therefore never sees it during `npm run build`. That is Vercel's behaviour rather than Resux's, and it is worth re-checking when Vercel changes how container builds receive environment variables.
 
 The consequence in Resux terms: the build writes an unauthenticated checksum report, and `resux deploy` refuses that report, so a container build on Vercel does not produce an artifact the deployment verifier accepts.
 
@@ -229,9 +229,9 @@ npm run build
 
 The production server or deployment verifier must receive the same secret at runtime. A plain `sha256:` checksum is sufficient for local integrity checks but is not accepted as production authentication.
 
-Since 1.8.5 a build made without the secret no longer produces an artifact the server refuses. It writes a `sha256:` checksum report, and `resux start` and `resux preview` serve it with a warning that the report is not authenticated, while a report modified after the build is rejected. `resux deploy` still refuses it, because deployment verification requires authentication.
+A build made without the secret writes a `sha256:` checksum report, and since 1.8.5 `resux start` and `resux preview` serve it with a warning that the report is not authenticated. A report whose contents no longer match its checksum is rejected, but an unkeyed checksum cannot detect an edit that recomputes it: whoever can write the report can also rewrite the checksum. `resux deploy` still refuses the report, because deployment verification requires authentication.
 
-A blocked verdict, an expired report and a checksum mismatch are fatal at start in every configuration. A missing report is fatal too, unless the artifact carries `halal-report.unscanned.json`, the record a compiler-API build writes when it scanned nothing, and neither `RESUX_HALAL_REPORT_SIGNING_SECRET` nor `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED` is set.
+Since 1.8.5 a blocked verdict, an expired report, a checksum mismatch and a missing report are fatal at start, with two narrow exceptions. `RESUX_HALAL_ALLOW_UNVERIFIABLE_REPORT=true` serves a report whose HMAC this process cannot verify, which is how an expired report can still be served: nothing here can check it, and the flag is the operator saying so by name. A missing report is tolerated only when the artifact carries `halal-report.unscanned.json`, the record a compiler-API build writes when it scanned nothing, and report authentication is not enabled, meaning `RESUX_HALAL_REPORT_SIGNING_SECRET` is unset and `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED` is not on. The marker is ignored whenever `halal-report.md` exists: an artifact that kept the markdown and lost the JSON lost its report after the build.
 
 When a signed human approval is needed, also provide a separate review secret:
 

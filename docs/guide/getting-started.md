@@ -224,7 +224,7 @@ npm run build
 npm run start
 ```
 
-If the secret is not set, the build warns that it generated a temporary one. That temporary secret is gone when the build ends, so `npm run start` then stops with `Preview rejected: Report integrity check is invalid`. Set the secret for both steps, or run the built server directly with `node .output/server/index.mjs`.
+If the secret is not set, the build writes a report with an unauthenticated `sha256:` checksum, and `npm run start` serves it with a warning that the report is not authenticated. With report authentication enabled (`policy.halalAI.requireAuthenticated` or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED`), the build exits 1 instead of writing a report. Set the secret for both steps before you deploy, because `resux deploy` refuses an unauthenticated report.
 
 Typical build output includes:
 

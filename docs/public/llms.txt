@@ -135,4 +135,4 @@ Important facts:
 - `RxAutoAnimate` currently runs one mount animation and does not observe child/layout mutations.
 - `useFetch` returns an AsyncDataResource with data/value/pending/error refs.
 - image transforms require sharp; video transforms require ffmpeg.
-- production server/deployment report verification requires RESUX_HALAL_REPORT_SIGNING_SECRET; `resux build` and `resux start`/`resux preview` need the same secret, or start rejects the report.
+- deployment verification requires RESUX_HALAL_REPORT_SIGNING_SECRET; a build without it writes an unauthenticated sha256 checksum report that `resux start`/`resux preview` serve with a warning, while `resux deploy` refuses it.
