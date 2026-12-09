@@ -6,26 +6,28 @@ The feature is for **display values in static markup**. It boots no component, a
 
 ## Declaring a value
 
-In page meta:
+In page meta, as a bare statement:
 
 ```ts
-export default definePageMeta({
+definePageMeta({
   snapshot: [
-    { key: 'nun-cart', path: 'count', target: '#cart-badge' }
+    { key: 'nun-cart', path: 'count', target: '#cart-count' }
   ]
 })
 ```
 
 - `key` is the `localStorage` key.
 - `path` is the dot path inside the stored JSON.
-- `target` is a selector for the element that shows the value.
+- `target` is a selector for the element that shows the value. Use a plain `#id`: the build and render check that reports a target the runtime also owns resolves only `#id` selectors, and a target that is not one is reported as unchecked.
+
+`definePageMeta` must be a bare statement. Exported as a default it is never read, and the compiler now fails the build rather than compiling a page with no meta.
 
 An app can declare entries once, for every page, in `resux.config`:
 
 ```ts
-export default defineConfig({
+export default defineResuxConfig({
   snapshot: [
-    { key: 'nun-cart', path: 'count', target: '#cart-badge' }
+    { key: 'nun-cart', path: 'count', target: '#cart-count' }
   ]
 })
 ```
@@ -36,15 +38,19 @@ App entries and page entries are merged, and a page entry wins over an app entry
 
 The program writes text and nothing else, so a stored value can never become markup. Every failure leaves the server-rendered value in place: unreadable storage, a payload that is not JSON, a path that does not exist, a value that is not a string, number or boolean, a missing element.
 
+A declaration that cannot be used is dropped silently, so a typo makes the feature quietly do nothing: an empty target, or a `path` with a segment that is not a plain identifier (or that names `__proto__` or `constructor`), is not emitted at all. If a page's value never appears, check the declaration first.
+
 A page that declares nothing emits neither the block nor the program. A build where neither the app nor any page declares anything pays zero bytes. An app-level declaration costs every page its block, which is the point of declaring a layout's badge once.
 
 ## Where it does not work
 
-Two cases are reported at build time and at render time, naming the target, because both fail silently otherwise: the value is written before first paint and then put back.
+Two cases are reported, naming the target, because both fail silently otherwise: the value is written before first paint and then put back. The check runs wherever a document is assembled, so it fires at build time for the pages the build renders (prerendered routes) and at request time for server-rendered pages. In production it is a warning in the server log; in development it is an error.
 
-**Inside an island.** The island hydrates its own container from the props it resumed with, so a value written into that markup is replaced at hydration. The console reports a hydration mismatch and the visitor sees the value flicker back. For a value inside an island, keep it in the island's own resumed state.
+There is a third report: a target that is not a plain `#id` cannot be resolved against the output, so it is reported as unchecked rather than passed over.
 
-**On a node the runtime patches.** A text binding such as `data-rx-text` is written by the runtime from the state it resumed with, so a snapshot there is overwritten when the page resumes. This is the common case for a badge whose number comes from a store: the node looks like plain markup, but the runtime owns it. Keep that value in the state the page resumes with.
+**Inside an island.** The island hydrates its own container from the props it resumed with, so a value written into that markup is replaced at hydration. In development the browser logs a hydration mismatch; in production there is no console message at all, and the visitor just sees the value flicker back. Do not declare a snapshot for that value: render it from the island's own resumed state.
+
+**On a node the runtime patches.** A text binding such as `data-rx-text` is written by the runtime from the state it resumed with, so a snapshot there is overwritten when the page resumes. This is the common case for a badge whose number comes from a store: the node looks like plain markup, but the runtime owns it. Do not declare a snapshot for it either. Render it from the state the page resumes with, and accept that it shows the server's value until the runtime runs, which is the trade the marker makes everywhere else.
 
 The rule is the same for both: a snapshot owns display values in static markup, and anything the runtime patches comes from the state it resumed with. A page that needs real resumption rather than display-only values sets [`resumeAtLoad`](/guide/resumability-handlers) instead.
 
@@ -53,7 +59,7 @@ The rule is the same for both: a snapshot owns display values in static markup, 
 The program text is identical on every page, so one hash covers it:
 
 ```ts
-import { getSnapshotCspHash } from 'resuxjs/runtime'
+import { getSnapshotCspHash } from 'resuxjs/runtime/snapshot-csp'
 
 const hash = getSnapshotCspHash() // 'sha256-...'
 ```
