@@ -1,0 +1,40 @@
+name: API surface against latest
+
+# The pull-request check compares the docs against a pinned release so a framework
+# release cannot turn an unrelated docs PR red. That leaves one gap: the claims can go
+# stale against the newest release and the pin would hide it. This scheduled run closes
+# the gap. It is not a pull-request check, so it never blocks a merge; it fails loudly in
+# the Actions tab when the docs no longer match what npm installs today. GitHub disables
+# scheduled workflows after 60 days without repository activity, so a long quiet stretch
+# turns this off until someone runs it by hand or re-enables the schedule.
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-surface-latest
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the docs against the latest published package
+        env:
+          RESUX_API_VERSION: latest
+        run: node scripts/check-api-surface.mjs
