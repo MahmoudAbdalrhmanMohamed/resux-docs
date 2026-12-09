@@ -125,7 +125,7 @@ npm run dev
 For a repeatable setup, pin the exact version:
 
 ```sh
-npx create-resuxjs@1.5.0 my-app
+npx create-resuxjs@1.8.6 my-app
 ```
 
 <div class="resux-home-section">

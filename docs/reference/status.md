@@ -27,7 +27,7 @@ npm run dev
 For a repeatable setup, pin the exact release:
 
 ```sh
-npx create-resuxjs@1.4.12 my-app
+npx create-resuxjs@1.8.6 my-app
 ```
 
 ## Where to use Resux 1.x

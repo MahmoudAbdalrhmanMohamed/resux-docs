@@ -42,7 +42,7 @@ Check `npm view create-resuxjs dist-tags` for what the tags point at today.
 If you want a repeatable setup, pin the exact release:
 
 ```sh
-npx create-resuxjs@1.6.0 my-app
+npx create-resuxjs@1.8.6 my-app
 ```
 
 Then start the project:
