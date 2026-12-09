@@ -112,7 +112,7 @@ async function load() {
 }
 ```
 
-Write state from a handler that awaits the work it depends on where you can: the ordering is simpler to reason about. A write that lands outside a handler is not lost. Each scope watches the refs and reactive objects it renders, so a write patches the scopes that render that value, once per task, and several writes in the same tick patch once. The patch is queued as a task rather than a microtask so that it lands after the event that resumed the scope has been handled, which is what keeps a write from a handler from being overwritten by a patch that read the state from before it.
+Write state from a handler that awaits the work it depends on where you can: the ordering is simpler to reason about. A write that lands outside a handler is not lost. Each scope watches the values it renders, so a write patches the scopes that hold that value, once per task, and several writes in the same tick patch once. A write made while a handler is running is not patched by that watcher: the handler's own render carries it, which is why the dispatcher evaluates the bindings when the handler settles. The patch a later write schedules is queued as a task rather than a microtask so that it lands after the event that resumed the scope has been handled, which is what keeps a write from a handler from being overwritten by a patch that read the state from before it.
 
 ## Lifecycle hooks
 
