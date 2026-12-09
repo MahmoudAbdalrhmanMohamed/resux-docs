@@ -157,6 +157,8 @@ const styleSrc = `style-src 'self' ${getBuiltinStyleCspHash()} ${getVideoStyleCs
 
 A page without a video never needs the second hash; listing it in the policy costs nothing on those pages.
 
+With a nonce instead of hashes, nothing changes: the second `<style>` element carries the page's nonce like the built-in one, and the media runtime copies the page nonce onto the element it injects after a client-side navigation.
+
 The hash changes when Resux changes its built-in style, so compute it when you build and run the app, not once by hand. This works only while your app writes no style attribute of its own. Anything that does needs `'unsafe-inline'`: your own `style="..."`, and the Resux features that write a style attribute when you use them (for example reserved space for deferred content, video, the loading indicator and icons).
 
 ### Allowing more
