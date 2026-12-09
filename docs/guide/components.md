@@ -130,7 +130,7 @@ Prefer named handlers for complex logic and clearer compile errors.
 
 ## Browser-only component work
 
-`onMounted()` runs on the first browser resume of that scope, and a scope resumes when something on the page makes it resume: a click, a navigation, or, on a page that opted into `resumeAtLoad`, the window's `load` event. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
+`onMounted()` runs on the first browser resume of that scope, and a scope resumes when a delegated event reaches the page, a click most often, or, on a page that opted into `resumeAtLoad`, when the window's `load` event fires. A navigation is not one of those triggers: it replaces the page's scopes, and the first interaction with the new page resumes them. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
 
 A page can opt into resuming at load instead. Set `resumeAtLoad` in its page meta:
 
