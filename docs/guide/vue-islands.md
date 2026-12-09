@@ -78,6 +78,20 @@ The explicit Resux form is also valid:
 
 Do not pass functions, live refs, class instances, DOM nodes, open connections, or private server objects through island props.
 
+## What the server renders
+
+The server renders the island container and whatever children the island is given, and nothing else. The island's own markup is rendered by Vue in the browser, into that container, replacing the children on the first render.
+
+```vue
+<VueIsland name="ReviewEditor" :props="{ draft: id }">
+  <p>Loading the editor…</p>
+</VueIsland>
+```
+
+That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs children to reach its slot has to take them as props for now. `trigger="interaction"` already requires children to be present, because the container needs something to show until the visitor interacts.
+
+The practical consequence is that an island costs its subtree its server-rendered content: the container is empty of the island's markup until Vue boots. Keep islands to the interactive part of a page, and keep the content that has to be in the HTML outside them.
+
 ## Boundaries
 
 - Island state is Vue state, not Resux resumable state.
