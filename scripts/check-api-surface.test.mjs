@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
+import { gzipSync } from 'node:zlib'
 import {
+  collectDeclaredExports,
+  exportBlocks,
+  extractClientRuntimeExclusions,
   extractInterchangeableNames,
   extractRxComponentClaims,
   parseEntryExports,
   publicEntryTargets,
-  verifyClaims
+  readClientPartSource,
+  readClientRuntimeExports,
+  readTarGz,
+  verifyClaims,
+  verifyIntegrity
 } from './check-api-surface.mjs'
 
 const apiIndexSentence =
@@ -13,10 +22,12 @@ const apiIndexSentence =
 const uiAnimationsSentence =
   'The package currently exports 24 `Rx*` components (including `RxVerificationCode`) plus matching `Resux*` aliases.'
 
+const i18nNames = ['useI18n', 'useLocalePath', 'useSwitchLocalePath']
+
 function surface({
   root = ['useState', 'useFetch'],
   runtime = ['useState', 'useFetch'],
-  i18n = ['useI18n'],
+  i18n = i18nNames,
   ui = ['RxButton', 'ResuxButton', 'RxVerificationCode', 'ResuxVerificationCode']
 } = {}) {
   return new Map([
@@ -27,19 +38,44 @@ function surface({
   ])
 }
 
+const clientExports = new Set(['useState', 'useFetch', ...i18nNames])
 const twoComponentClaims = [
   { file: 'docs/reference/api-index.md', claims: [{ count: 2, example: 'RxVerificationCode' }] },
   { file: 'docs/guide/ui-animations.md', claims: [{ count: 2, example: 'RxVerificationCode' }] }
 ]
 const interchangeable = { file: 'docs/reference/api-index.md', names: ['useState', 'useFetch', 'useI18n'] }
+const exclusions = { file: 'docs/reference/api-index.md', names: ['readBody'] }
 
 function verify(overrides = {}) {
   return verifyClaims({
     packageName: 'resuxjs',
     surface: overrides.surface ?? surface(),
+    clientExports: overrides.clientExports ?? clientExports,
     rxClaims: overrides.rxClaims ?? twoComponentClaims,
-    interchangeable: 'interchangeable' in overrides ? overrides.interchangeable : interchangeable
+    interchangeable: 'interchangeable' in overrides ? overrides.interchangeable : interchangeable,
+    exclusions: 'exclusions' in overrides ? overrides.exclusions : exclusions
   })
+}
+
+function tarEntry(name, content) {
+  const header = Buffer.alloc(512)
+  const body = Buffer.from(content)
+  header.write(name, 0, 'utf8')
+  header.write('0000644\0', 100)
+  header.write('0000000\0', 108)
+  header.write('0000000\0', 116)
+  header.write(`${body.length.toString(8).padStart(11, '0')}\0`, 124)
+  header.write('00000000000\0', 136)
+  header.write('ustar\0', 257)
+  header.write('00', 263)
+  header.write('        ', 148)
+  header.write('0', 156)
+  let checksum = 0
+  for (const byte of header) checksum += byte
+  header.write(`${checksum.toString(8).padStart(6, '0')}\0 `, 148)
+  const padded = Buffer.alloc(Math.ceil(body.length / 512) * 512)
+  body.copy(padded)
+  return Buffer.concat([header, padded])
 }
 
 test('parseEntryExports reads the value exports of a built entry file', () => {
@@ -54,8 +90,24 @@ test('parseEntryExports reads the value exports of a built entry file', () => {
   assert.deepEqual([...parseEntryExports(source)].sort(), ['alpha', 'delta', 'gamma'])
 })
 
-test('parseEntryExports returns nothing for a file with no export statement', () => {
+test('exportBlocks finds every block, including one written without a space', () => {
+  assert.deepEqual(exportBlocks('export{a, b};\nconst x = 1;\nexport { c };'), ['a, b', ' c '])
+})
+
+test('parseEntryExports returns nothing for a file with no export block', () => {
   assert.equal(parseEntryExports('export const inline = 1;').size, 0)
+})
+
+test('collectDeclaredExports reads declared names and skips modifiers', () => {
+  const source = [
+    'export function alpha() {}',
+    'export const beta = 1;',
+    'export async function gamma() {}',
+    'export default function delta() {}',
+    'const notExported = 1;'
+  ].join('\n')
+
+  assert.deepEqual([...collectDeclaredExports(source)].sort(), ['alpha', 'beta', 'delta', 'gamma'])
 })
 
 test('publicEntryTargets maps public specifiers to their runtime files', () => {
@@ -69,11 +121,64 @@ test('publicEntryTargets maps public specifiers to their runtime files', () => {
     }
   })
 
+  // Targets keep their path inside the package, without the leading `./` the exports map uses.
   assert.deepEqual([...targets.entries()], [
-    ['resuxjs', './dist/index.js'],
-    ['resuxjs/runtime', './dist/runtime/index.js'],
-    ['resuxjs/fonts', './dist/fonts/index.js']
+    ['resuxjs', 'dist/index.js'],
+    ['resuxjs/runtime', 'dist/runtime/index.js'],
+    ['resuxjs/fonts', 'dist/fonts/index.js']
   ])
+})
+
+test('readTarGz reads the files of a gzipped tarball in memory', () => {
+  const archive = gzipSync(
+    Buffer.concat([
+      tarEntry('package/package.json', '{"name":"resuxjs"}'),
+      tarEntry('package/dist/index.js', 'export { a };'),
+      Buffer.alloc(1024)
+    ])
+  )
+
+  const entries = readTarGz(archive)
+  assert.deepEqual([...entries.keys()], ['package/package.json', 'package/dist/index.js'])
+  assert.equal(entries.get('package/dist/index.js').toString('utf8'), 'export { a };')
+})
+
+test('verifyIntegrity accepts a matching digest and rejects a mismatch', () => {
+  const bytes = Buffer.from('tarball')
+  const digest = createHash('sha512').update(bytes).digest('base64')
+
+  assert.doesNotThrow(() => verifyIntegrity(bytes, `sha512-${digest}`, 'resuxjs@1.0.0'))
+  assert.throws(() => verifyIntegrity(bytes, 'sha512-AAAA', 'resuxjs@1.0.0'), /does not match the registry's sha512/)
+  assert.throws(() => verifyIntegrity(bytes, undefined, 'resuxjs@1.0.0'), /published no sha512 integrity/)
+})
+
+test('readClientPartSource returns the source a part file carries', () => {
+  const fileText = ['// src/runtime/client-source/part-03.ts', 'const clientRuntimePart03 = String.raw`', 'export function useState() {}', '`;', 'export { clientRuntimePart03 };'].join('\n')
+
+  assert.equal(readClientPartSource(fileText), '\nexport function useState() {}\n')
+})
+
+test('readClientRuntimeExports collects the names the shipped parts export', () => {
+  const files = {
+    read(relativePath) {
+      assert.equal(relativePath, 'dist/runtime/client-source/part-01.js')
+      return 'const clientRuntimePart01 = String.raw`\nexport function useState() {}\nexport function useI18n() {}\n`;\nexport { clientRuntimePart01 };'
+    },
+    list(directory) {
+      assert.equal(directory, 'dist/runtime/client-source')
+      return ['part-01.js', 'part-01.d.ts']
+    }
+  }
+  const packageJson = { name: 'resuxjs', exports: { './runtime': { import: './dist/runtime/index.js' } } }
+
+  assert.deepEqual([...readClientRuntimeExports(files, packageJson, 'resuxjs')].sort(), ['useI18n', 'useState'])
+})
+
+test('readClientRuntimeExports fails loudly when the parts are gone', () => {
+  const files = { read: () => '', list: () => [] }
+  const packageJson = { name: 'resuxjs', exports: { './runtime': { import: './dist/runtime/index.js' } } }
+
+  assert.throws(() => readClientRuntimeExports(files, packageJson, 'resuxjs'), /no longer ships the client runtime source/)
 })
 
 test('extractRxComponentClaims reads both sentences that state the component count', () => {
@@ -101,6 +206,17 @@ test('extractInterchangeableNames reports a missing claim instead of passing sil
   assert.equal(extractInterchangeableNames('# Index\n\nNo claim here.\n'), null)
 })
 
+test('extractClientRuntimeExclusions reads the bullet that names them', () => {
+  const markdown = [
+    'Intro `useState` is exported.',
+    '- `readBody`, `setHeader` and `abortNavigation` are not in the client runtime, so a browser module fails.',
+    ''
+  ].join('\n')
+
+  assert.deepEqual(extractClientRuntimeExclusions(markdown), ['readBody', 'setHeader', 'abortNavigation'])
+  assert.equal(extractClientRuntimeExclusions('# Index\n\nNo claim.\n'), null)
+})
+
 test('verifyClaims accepts a surface that matches the claims', () => {
   assert.deepEqual(verify(), [])
 })
@@ -114,7 +230,7 @@ test('verifyClaims fails when the stated component count is stale', () => {
   })
 
   assert.equal(failures.length, 1)
-  assert.match(failures[0], /docs\/reference\/api-index\.md states 23 public `Rx\*` components; resuxjs\/ui exports 2/)
+  assert.match(failures[0], /states 23 public `Rx\*` components; resuxjs\/ui exports 2/)
 })
 
 test('verifyClaims fails when a named component is not exported', () => {
@@ -140,20 +256,64 @@ test('verifyClaims fails when a component has no matching Resux alias', () => {
 
 test('verifyClaims fails when a listed name is missing from the root entry', () => {
   const failures = verify({
-    surface: surface({ root: ['useFetch'], runtime: ['useState', 'useFetch'] })
+    surface: surface({ root: ['useFetch'], runtime: ['useFetch'] })
   })
 
-  assert.equal(failures.length, 1)
-  assert.match(failures[0], /lists `useState` as exported from the root entry; the published root entry does not export it/)
+  assert.ok(failures.some((failure) => /lists `useState` as interchangeable.*neither the root entry nor `resuxjs\/i18n` exports it/.test(failure)))
 })
 
 test('verifyClaims fails when a listed name is missing from resuxjs/runtime', () => {
   const failures = verify({
-    surface: surface({ runtime: ['useState'] })
+    surface: surface({ root: ['useState', 'useFetch', 'extra'], runtime: ['useState', 'extra'] })
+  })
+
+  assert.ok(failures.some((failure) => /lists `useFetch` as interchangeable.*`resuxjs\/runtime` does not export it/.test(failure)))
+})
+
+test('verifyClaims fails when a listed name is not in the client runtime', () => {
+  const failures = verify({ clientExports: new Set(['useState', 'useFetch']) })
+
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /the client runtime does not export it/)
+})
+
+test('verifyClaims fails when readBody is added to the interchangeable list', () => {
+  const failures = verify({
+    interchangeable: { file: 'docs/reference/api-index.md', names: ['useState', 'useFetch', 'useI18n', 'readBody'] }
   })
 
   assert.equal(failures.length, 1)
-  assert.match(failures[0], /lists `useFetch` as exported from both the root entry and `resuxjs\/runtime`; `resuxjs\/runtime` does not export it/)
+  assert.match(failures[0], /lists `readBody` as interchangeable.*the client runtime does not export it/)
+})
+
+test('verifyClaims fails when the root and runtime entries disagree', () => {
+  const failures = verify({
+    surface: surface({ root: ['useState', 'useFetch', 'rootOnly'], runtime: ['useState', 'useFetch', 'runtimeOnly'] })
+  })
+
+  assert.ok(failures.some((failure) => /Only in the root entry: rootOnly/.test(failure)))
+  assert.ok(failures.some((failure) => /Only in `resuxjs\/runtime`: runtimeOnly/.test(failure)))
+})
+
+test('verifyClaims fails when an i18n helper is exported by the root entry', () => {
+  const failures = verify({
+    surface: surface({ root: ['useState', 'useFetch', 'useI18n'], runtime: ['useState', 'useFetch', 'useI18n'] })
+  })
+
+  assert.ok(failures.some((failure) => /says `useI18n` is not exported by the root entry/.test(failure)))
+})
+
+test('verifyClaims fails when the i18n entry stops exporting a helper', () => {
+  const failures = verify({ surface: surface({ i18n: ['useI18n'] }) })
+
+  assert.ok(failures.some((failure) => /`useLocalePath` comes from `resuxjs\/i18n`/.test(failure)))
+})
+
+test('verifyClaims fails when a name the page calls absent is in the client runtime', () => {
+  const failures = verify({ clientExports: new Set(['useState', 'useFetch', ...i18nNames, 'readBody']) })
+
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /says `readBody` is not in the client runtime; the client runtime exports it/)
 })
 
 test('verifyClaims accepts a name the optional i18n module supplies', () => {
@@ -172,6 +332,18 @@ test('verifyClaims fails when a page no longer states the component count', () =
   assert.match(failures[0], /no longer states the component count/)
 })
 
+test('verifyClaims fails when a component count names no component', () => {
+  const failures = verify({
+    rxClaims: [
+      { file: 'docs/reference/api-index.md', claims: [{ count: 2, example: null }] },
+      { file: 'docs/guide/ui-animations.md', claims: [{ count: 2, example: 'RxVerificationCode' }] }
+    ]
+  })
+
+  assert.equal(failures.length, 1)
+  assert.match(failures[0], /without naming the component it includes/)
+})
+
 test('verifyClaims fails when the interchangeability claim is gone', () => {
   assert.match(verify({ interchangeable: null })[0], /no longer states which names are/)
 })
@@ -181,4 +353,9 @@ test('verifyClaims fails when the interchangeability claim lists nothing', () =>
 
   assert.equal(failures.length, 1)
   assert.match(failures[0], /lists no identifiers/)
+})
+
+test('verifyClaims fails when the client runtime exclusion claim is gone or empty', () => {
+  assert.match(verify({ exclusions: null })[0], /no longer states which names are not in the client runtime/)
+  assert.match(verify({ exclusions: { file: 'docs/reference/api-index.md', names: [] } })[0], /lists no identifiers/)
 })

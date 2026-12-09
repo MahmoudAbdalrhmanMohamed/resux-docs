@@ -1,38 +1,116 @@
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import os from 'node:os'
+import { createHash } from 'node:crypto'
+import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { gunzipSync } from 'node:zlib'
 
 /**
- * The documentation makes claims about symbols and counts in the published package:
- * which composables the root entry exports, and how many `Rx*` components `resuxjs/ui`
- * ships. Nothing checked those claims against the package itself, so they went stale
- * twice (#119: eight root composables described as subpath-only, and a component count
- * of 23 for 24 shipped components).
+ * The documentation makes claims about the published package: which composables the root
+ * entry exports, that those names are interchangeable with `resuxjs/runtime` in browser
+ * code, that three of them are not in the client runtime, and how many `Rx*` components
+ * `resuxjs/ui` ships. Nothing checked those claims against the package itself, so they
+ * went stale twice (#119: eight root composables described as subpath-only, and a
+ * component count of 23 for 24 shipped components).
  *
- * This check downloads the published package, reads the value exports of every public
- * entry point from its built entry files, and verifies the claims the reference pages
- * make about them. It reads the published artifact rather than the framework source
- * because the source is not what a reader installs.
+ * This check downloads the published tarball from the npm registry, reads it in memory,
+ * and verifies the claims the reference pages make about it: the value exports of every
+ * public entry point, the client runtime's exports, and the component count. Nothing is
+ * written to disk and no child process runs, so a compromised registry response can only
+ * make the check fail, not change the machine.
+ *
+ * The artifact is read instead of the framework source because the artifact is what a
+ * reader installs: the exports map, the entry files and the shipped symbol list are all
+ * the package's, not the source tree's.
  */
 
 const docsRoot = path.resolve('docs')
 const pinFile = path.resolve('scripts/framework-api-version.json')
+const registry = 'https://registry.npmjs.org'
 
-const rxClaimPattern = /(\d+)\s+(?:public\s+)?`Rx\*`\s+components?\s+\(including\s+`([A-Za-z_$][\w$]*)`\)/g
+const rxComponentMarker = '`Rx*` components'
 const interchangeabilityMarker = 'are exported from both the root entry and'
+const clientExclusionMarker = 'are not in the client runtime'
+const i18nOnlyNames = ['useI18n', 'useLocalePath', 'useSwitchLocalePath']
 
-/** Value export names of one built entry file. Type-only declarations are not exports at run time. */
+function isSpace(character) {
+  return character === ' ' || character === '\n' || character === '\t' || character === '\r'
+}
+
+function isIdentifierStart(character) {
+  return character !== undefined && (character === '_' || character === '$' || /[A-Za-z]/.test(character))
+}
+
+function isIdentifierPart(character) {
+  return character !== undefined && (isIdentifierStart(character) || /[0-9]/.test(character))
+}
+
+function readIdentifier(source, start) {
+  if (!isIdentifierStart(source[start])) return ''
+  let end = start
+  while (end < source.length && isIdentifierPart(source[end])) end += 1
+  return source.slice(start, end)
+}
+
+/** The inner text of every `export { ... }` block in a built entry file. */
+export function exportBlocks(source) {
+  const blocks = []
+  let cursor = 0
+  while (cursor < source.length) {
+    const at = source.indexOf('export', cursor)
+    if (at === -1) break
+    let next = at + 'export'.length
+    while (next < source.length && isSpace(source[next])) next += 1
+    if (source[next] !== '{') {
+      cursor = next
+      continue
+    }
+    const close = source.indexOf('}', next)
+    if (close === -1) break
+    blocks.push(source.slice(next + 1, close))
+    cursor = close + 1
+  }
+  return blocks
+}
+
+/**
+ * Value export names of one built entry file. Type-only declarations are not exports at
+ * run time, and `x as default` is the default export rather than a named one.
+ */
 export function parseEntryExports(source) {
   const names = new Set()
-  for (const statement of source.matchAll(/export\s*\{([^}]*)\}/g)) {
-    for (const part of statement[1].split(',')) {
-      const trimmed = part.trim()
+  for (const block of exportBlocks(source)) {
+    for (const entry of block.split(',')) {
+      const trimmed = entry.trim()
       if (!trimmed) continue
-      const exported = trimmed.split(/\s+as\s+/).pop().trim()
+      const asIndex = trimmed.indexOf(' as ')
+      const exported = (asIndex === -1 ? trimmed : trimmed.slice(asIndex + ' as '.length)).trim()
       if (exported && exported !== 'default') names.add(exported)
     }
+  }
+  return names
+}
+
+/** Names declared with `export function|const|let|var|class` in a source file. */
+export function collectDeclaredExports(source, names = new Set()) {
+  const keywords = ['function', 'const', 'let', 'var', 'class']
+  const modifiers = ['async ', 'declare ', 'default ']
+  let cursor = 0
+  while (cursor < source.length) {
+    const at = source.indexOf('export ', cursor)
+    if (at === -1) break
+    let index = at + 'export '.length
+    for (const modifier of modifiers) {
+      if (source.startsWith(modifier, index)) index += modifier.length
+    }
+    for (const keyword of keywords) {
+      if (!source.startsWith(keyword, index)) continue
+      let nameStart = index + keyword.length
+      while (nameStart < source.length && isSpace(source[nameStart])) nameStart += 1
+      const name = readIdentifier(source, nameStart)
+      if (name) names.add(name)
+      break
+    }
+    cursor = at + 'export '.length
   }
   return names
 }
@@ -45,32 +123,175 @@ export function publicEntryTargets(packageJson) {
     const target = typeof value === 'string' ? value : value.import ?? value.default ?? value.types
     if (typeof target !== 'string') continue
     const specifier = key === '.' ? packageJson.name : `${packageJson.name}/${key.slice(2)}`
-    targets.set(specifier, target)
+    targets.set(specifier, target.startsWith('./') ? target.slice(2) : target)
   }
   return targets
 }
 
-/** Every public specifier of an unpacked package mapped to the value exports its entry file declares. */
-export function readSurface(packageRoot) {
-  const packageJson = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8'))
+function readTarString(header, start, length) {
+  const slice = header.subarray(start, start + length)
+  const end = slice.indexOf(0)
+  return (end === -1 ? slice : slice.subarray(0, end)).toString('utf8').trim()
+}
+
+/** The regular files of a gzipped tarball, read in memory and keyed by their path in the archive. */
+export function readTarGz(buffer) {
+  const archive = gunzipSync(buffer)
+  const entries = new Map()
+  let offset = 0
+  while (offset + 512 <= archive.length) {
+    const header = archive.subarray(offset, offset + 512)
+    const name = readTarString(header, 0, 100)
+    if (!name) break
+    const prefix = readTarString(header, 345, 155)
+    const size = Number.parseInt(readTarString(header, 124, 12), 8) || 0
+    const type = String.fromCharCode(header[156] || 48)
+    const dataStart = offset + 512
+    if (type === '0' || type === '\u0000') {
+      entries.set(prefix ? `${prefix}/${name}` : name, archive.subarray(dataStart, dataStart + size))
+    }
+    offset = dataStart + Math.ceil(size / 512) * 512
+  }
+  return entries
+}
+
+export function verifyIntegrity(buffer, integrity, label) {
+  const expected = typeof integrity === 'string' ? integrity.split('-')[1] : undefined
+  if (!expected) throw new Error(`the registry published no sha512 integrity for ${label}`)
+  const actual = createHash('sha512').update(buffer).digest('base64')
+  if (actual !== expected) {
+    throw new Error(`the downloaded ${label} does not match the registry's sha512 integrity`)
+  }
+}
+
+function tarballFiles(entries, label) {
+  return {
+    read(relativePath) {
+      const entry = entries.get(`package/${relativePath}`)
+      if (!entry) throw new Error(`${relativePath} is not in the ${label} tarball.`)
+      return entry.toString('utf8')
+    },
+    list(directory) {
+      const prefix = `package/${directory}/`
+      return [...entries.keys()]
+        .filter((key) => key.startsWith(prefix) && !key.slice(prefix.length).includes('/'))
+        .map((key) => key.slice(prefix.length))
+    }
+  }
+}
+
+function directoryFiles(root) {
+  const resolvedRoot = path.resolve(root)
+  const resolveInside = (relativePath) => {
+    const absolute = path.resolve(resolvedRoot, relativePath)
+    if (absolute !== resolvedRoot && !absolute.startsWith(`${resolvedRoot}${path.sep}`)) {
+      throw new Error(`${relativePath} resolves outside ${resolvedRoot}.`)
+    }
+    return absolute
+  }
+  return {
+    read(relativePath) {
+      return readFileSync(resolveInside(relativePath), 'utf8')
+    },
+    list(directory) {
+      return readdirSync(resolveInside(directory)).filter((entry) => entry.endsWith('.js'))
+    }
+  }
+}
+
+/** Every public specifier of the package mapped to the value exports its entry file declares. */
+export function readSurface(files, packageJson) {
   const surface = new Map()
   for (const [specifier, target] of publicEntryTargets(packageJson)) {
-    const entryFile = path.join(packageRoot, target)
-    if (!existsSync(entryFile)) {
-      throw new Error(`${specifier} points at ${target}, which the package does not contain.`)
-    }
-    surface.set(specifier, parseEntryExports(readFileSync(entryFile, 'utf8')))
+    surface.set(specifier, parseEntryExports(files.read(target)))
   }
-  return { packageJson, surface }
+  return surface
+}
+
+/** The source text a `part-*.js` file carries inside its `String.raw` template. */
+export function readClientPartSource(fileText) {
+  const marker = 'String.raw`'
+  const start = fileText.indexOf(marker)
+  if (start === -1) return ''
+  const bodyStart = start + marker.length
+  const end = fileText.lastIndexOf('`')
+  if (end <= bodyStart) return ''
+  return fileText.slice(bodyStart, end)
+}
+
+/** The names the browser client runtime exports, read from the parts the package ships. */
+export function readClientRuntimeExports(files, packageJson, packageName) {
+  const runtimeTarget = publicEntryTargets(packageJson).get(`${packageName}/runtime`)
+  if (!runtimeTarget) {
+    throw new Error(`${packageName}/runtime is no longer a public entry point.`)
+  }
+  const directory = path.posix.join(path.posix.dirname(runtimeTarget), 'client-source')
+  const parts = files
+    .list(directory)
+    .filter((entry) => entry.startsWith('part-') && entry.endsWith('.js'))
+    .sort()
+  if (parts.length === 0) {
+    throw new Error(
+      `The package no longer ships the client runtime source in ${directory}, so the browser half of the interchangeability claim cannot be checked.`
+    )
+  }
+  const names = new Set()
+  for (const part of parts) {
+    const source = readClientPartSource(files.read(`${directory}/${part}`))
+    collectDeclaredExports(source, names)
+    for (const name of parseEntryExports(source)) names.add(name)
+  }
+  return names
+}
+
+function lastIntegerBefore(text) {
+  let end = text.length
+  while (end > 0 && !/[0-9]/.test(text[end - 1])) end -= 1
+  let start = end
+  while (start > 0 && /[0-9]/.test(text[start - 1])) start -= 1
+  if (start === end) return null
+  return Number(text.slice(start, end))
+}
+
+function firstBacktickedIdentifier(text) {
+  const open = text.indexOf('`')
+  if (open === -1) return null
+  const close = text.indexOf('`', open + 1)
+  if (close === -1) return null
+  const candidate = text.slice(open + 1, close)
+  return readIdentifier(candidate, 0) === candidate ? candidate : null
 }
 
 /** The `N ... Rx* components (including `RxName`)` sentences a page states. */
 export function extractRxComponentClaims(markdown) {
   const claims = []
-  for (const match of markdown.matchAll(rxClaimPattern)) {
-    claims.push({ count: Number(match[1]), example: match[2] })
+  let index = markdown.indexOf(rxComponentMarker)
+  while (index !== -1) {
+    const count = lastIntegerBefore(markdown.slice(Math.max(0, index - 40), index))
+    const example = firstBacktickedIdentifier(markdown.slice(index + rxComponentMarker.length, index + 160))
+    claims.push({ count, example })
+    index = markdown.indexOf(rxComponentMarker, index + rxComponentMarker.length)
   }
   return claims
+}
+
+function identifiersBefore(markdown, marker, paragraphBreak) {
+  const markerIndex = markdown.indexOf(marker)
+  if (markerIndex === -1) return null
+  const breakIndex = markdown.lastIndexOf(paragraphBreak, markerIndex)
+  const start = breakIndex === -1 ? 0 : breakIndex + paragraphBreak.length
+  const names = []
+  let index = markdown.indexOf('`', start)
+  while (index !== -1 && index < markerIndex) {
+    const close = markdown.indexOf('`', index + 1)
+    if (close === -1 || close > markerIndex) break
+    const candidate = markdown.slice(index + 1, close)
+    if (candidate && readIdentifier(candidate, 0) === candidate && !names.includes(candidate)) {
+      names.push(candidate)
+    }
+    index = markdown.indexOf('`', close + 1)
+  }
+  return names
 }
 
 /**
@@ -79,29 +300,21 @@ export function extractRxComponentClaims(markdown) {
  * paragraph names other things (config keys, compiler rewrites, the specifier itself).
  */
 export function extractInterchangeableNames(markdown) {
-  const markerIndex = markdown.indexOf(interchangeabilityMarker)
-  if (markerIndex === -1) return null
-  const paragraphBreak = markdown.lastIndexOf('\n\n', markerIndex)
-  const start = paragraphBreak === -1 ? 0 : paragraphBreak + 2
-  const names = []
-  for (const match of markdown.slice(start, markerIndex).matchAll(/`([A-Za-z_$][\w$]*)`/g)) {
-    if (!names.includes(match[1])) names.push(match[1])
-  }
-  return names
+  return identifiersBefore(markdown, interchangeabilityMarker, '\n\n')
 }
 
-export function verifyClaims({ packageName, surface, rxClaims, interchangeable }) {
-  const failures = []
-  const root = surface.get(packageName)
-  const runtime = surface.get(`${packageName}/runtime`)
-  const i18n = surface.get(`${packageName}/i18n`)
-  const ui = surface.get(`${packageName}/ui`)
+/** The identifiers a page says are not in the client runtime. */
+export function extractClientRuntimeExclusions(markdown) {
+  return identifiersBefore(markdown, clientExclusionMarker, '\n')
+}
 
-  if (!root || !runtime || !ui) {
-    throw new Error(
-      `The published package no longer exports ${packageName}, ${packageName}/runtime and ${packageName}/ui, so the claims this check verifies cannot be read.`
-    )
-  }
+function verifyComponentClaims(packageName, surface, rxClaims) {
+  const failures = []
+  const ui = surface.get(`${packageName}/ui`)
+  if (!ui) return [`${packageName}/ui is no longer a public entry point, so the component claims cannot be checked.`]
+  const components = [...ui].filter((name) => /^Rx[A-Z]/.test(name))
+  const aliased = new Set(components.filter((name) => ui.has(`Resux${name.slice(2)}`)))
+  const unaliased = components.filter((name) => !aliased.has(name))
 
   for (const { file, claims } of rxClaims) {
     if (claims.length === 0) {
@@ -110,153 +323,189 @@ export function verifyClaims({ packageName, surface, rxClaims, interchangeable }
       )
       continue
     }
-
-    const components = [...ui].filter((name) => /^Rx[A-Z]/.test(name))
     for (const claim of claims) {
       if (claim.count !== components.length) {
         failures.push(
           `${file} states ${claim.count} public \`Rx*\` components; ${packageName}/ui exports ${components.length} (${components.join(', ')}).`
         )
       }
-      if (!components.includes(claim.example)) {
+      if (!claim.example) {
+        failures.push(`${file} states a component count without naming the component it includes.`)
+      } else if (!components.includes(claim.example)) {
         failures.push(
           `${file} names \`${claim.example}\` as a public component; ${packageName}/ui does not export it.`
         )
       }
     }
-
-    const aliases = components.filter((name) => !ui.has(`Resux${name.slice(2)}`))
-    if (aliases.length > 0) {
+    if (unaliased.length > 0) {
       failures.push(
-        `${file} promises a matching \`Resux*\` alias for every component; ${packageName}/ui has no alias for ${aliases.join(', ')}.`
+        `${file} promises a matching \`Resux*\` alias for every component; ${packageName}/ui has no alias for ${unaliased.join(', ')}.`
       )
     }
   }
-
-  if (!interchangeable) {
-    failures.push(
-      `The api-index no longer states which names are "exported from both the root entry and \`${packageName}/runtime\`". Update the check if the wording changed on purpose.`
-    )
-    return failures
-  }
-
-  if (interchangeable.names.length === 0) {
-    failures.push(
-      `The api-index clause about names exported from both the root entry and \`${packageName}/runtime\` lists no identifiers, so the check would pass without verifying anything.`
-    )
-    return failures
-  }
-
-  for (const name of interchangeable.names) {
-    // The i18n helpers are supplied by the optional module and reach the client runtime
-    // through it, so the i18n entry is where the package exports them from.
-    if (!root.has(name) && i18n?.has(name)) continue
-
-    if (!root.has(name)) {
-      failures.push(
-        `${interchangeable.file} lists \`${name}\` as exported from the root entry; the published root entry does not export it.`
-      )
-      continue
-    }
-
-    if (!runtime.has(name)) {
-      failures.push(
-        `${interchangeable.file} lists \`${name}\` as exported from both the root entry and \`${packageName}/runtime\`; \`${packageName}/runtime\` does not export it.`
-      )
-    }
-  }
-
   return failures
 }
 
-function downloadPublishedPackage({ directory, packageName, version }) {
-  let report
-  try {
-    report = execFileSync('npm', ['pack', `${packageName}@${version}`, '--pack-destination', directory, '--json'], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-      encoding: 'utf8'
-    })
-  } catch (error) {
-    throw new Error(`npm could not download ${packageName}@${version}: ${describePackFailure(error)}`)
+function verifyEntryParity(packageName, surface) {
+  const failures = []
+  const root = surface.get(packageName)
+  const runtime = surface.get(`${packageName}/runtime`)
+  const i18n = surface.get(`${packageName}/i18n`)
+  if (!root || !runtime) {
+    return [`The published package no longer exports ${packageName} and ${packageName}/runtime.`]
   }
 
-  const tarball = JSON.parse(report)[0]?.filename
-  if (!tarball || !existsSync(path.join(directory, tarball))) {
-    throw new Error(`npm pack reported success but wrote no tarball for ${packageName}@${version}.`)
+  const onlyRoot = [...root].filter((name) => !runtime.has(name))
+  const onlyRuntime = [...runtime].filter((name) => !root.has(name))
+  if (onlyRoot.length > 0 || onlyRuntime.length > 0) {
+    failures.push(
+      `The api-index says the root entry and \`${packageName}/runtime\` carry the same names. Only in the root entry: ${onlyRoot.join(', ') || 'none'}. Only in \`${packageName}/runtime\`: ${onlyRuntime.join(', ') || 'none'}.`
+    )
   }
-  return path.join(directory, tarball)
+
+  for (const name of i18nOnlyNames) {
+    if (root.has(name) || runtime.has(name)) {
+      failures.push(
+        `The api-index says \`${name}\` is not exported by the root entry or \`${packageName}/runtime\`; one of them exports it now.`
+      )
+    }
+    if (!i18n?.has(name)) {
+      failures.push(`The api-index says \`${name}\` comes from \`${packageName}/i18n\`; that entry no longer exports it.`)
+    }
+  }
+  return failures
 }
 
-function describePackFailure(error) {
-  try {
-    const parsed = JSON.parse(error.stdout ?? '')
-    if (parsed?.error?.summary) return parsed.error.summary
-  } catch {
-    // npm printed something other than its JSON report; fall back to the plain streams.
+function verifyInterchangeability(packageName, surface, clientExports, interchangeable) {
+  if (!interchangeable) {
+    return [
+      `The api-index no longer states which names are "exported from both the root entry and \`${packageName}/runtime\`". Update the check if the wording changed on purpose.`
+    ]
   }
-  return (error.stderr?.toString().trim() || error.message).split('\n')[0]
+  if (interchangeable.names.length === 0) {
+    return [
+      `The api-index clause about names exported from both the root entry and \`${packageName}/runtime\` lists no identifiers, so the check would pass without verifying anything.`
+    ]
+  }
+
+  const root = surface.get(packageName)
+  const runtime = surface.get(`${packageName}/runtime`)
+  const i18n = surface.get(`${packageName}/i18n`)
+  const failures = []
+
+  for (const name of interchangeable.names) {
+    const reasons = []
+    if (!clientExports.has(name)) reasons.push('the client runtime does not export it')
+    if (!root.has(name) && !i18n?.has(name)) {
+      reasons.push(`neither the root entry nor \`${packageName}/i18n\` exports it`)
+    }
+    if (root.has(name) && !runtime.has(name)) reasons.push(`\`${packageName}/runtime\` does not export it`)
+    if (reasons.length > 0) {
+      failures.push(
+        `${interchangeable.file} lists \`${name}\` as interchangeable between the root entry and \`${packageName}/runtime\` in browser code: ${reasons.join('; ')}.`
+      )
+    }
+  }
+  return failures
 }
 
-function main() {
+function verifyClientRuntimeExclusions(clientExports, exclusions) {
+  if (!exclusions) {
+    return ['The api-index no longer states which names are not in the client runtime. Update the check if the wording changed on purpose.']
+  }
+  if (exclusions.names.length === 0) {
+    return ['The api-index clause about names that are not in the client runtime lists no identifiers, so the check would pass without verifying anything.']
+  }
+  const failures = []
+  for (const name of exclusions.names) {
+    if (clientExports.has(name)) {
+      failures.push(
+        `${exclusions.file} says \`${name}\` is not in the client runtime; the client runtime exports it.`
+      )
+    }
+  }
+  return failures
+}
+
+export function verifyClaims({ packageName, surface, clientExports, rxClaims, interchangeable, exclusions }) {
+  return [
+    ...verifyComponentClaims(packageName, surface, rxClaims),
+    ...verifyEntryParity(packageName, surface),
+    ...verifyInterchangeability(packageName, surface, clientExports, interchangeable),
+    ...verifyClientRuntimeExclusions(clientExports, exclusions)
+  ]
+}
+
+async function fetchPublishedPackage(packageName, version) {
+  const label = `${packageName}@${version}`
+  const metadataResponse = await fetch(`${registry}/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`)
+  if (!metadataResponse.ok) {
+    throw new Error(`the npm registry returned HTTP ${metadataResponse.status} for ${label}`)
+  }
+  const metadata = await metadataResponse.json()
+  const tarballResponse = await fetch(metadata.dist.tarball)
+  if (!tarballResponse.ok) {
+    throw new Error(`the npm registry returned HTTP ${tarballResponse.status} for the ${label} tarball`)
+  }
+  const bytes = Buffer.from(await tarballResponse.arrayBuffer())
+  verifyIntegrity(bytes, metadata.dist.integrity, label)
+  const files = tarballFiles(readTarGz(bytes), label)
+  return { packageJson: JSON.parse(files.read('package.json')), files }
+}
+
+function readDocs(relativePath) {
+  return readFileSync(path.join(docsRoot, relativePath), 'utf8')
+}
+
+async function main() {
   const pin = JSON.parse(readFileSync(pinFile, 'utf8'))
   const packageName = pin.package
   const version = process.env.RESUX_API_VERSION || pin.version
   const surfaceRoot = process.env.RESUX_API_ROOT
-  let downloadDirectory
-  let packageRoot = surfaceRoot ? path.resolve(surfaceRoot) : undefined
+  const source = surfaceRoot
+    ? { packageJson: JSON.parse(directoryFiles(surfaceRoot).read('package.json')), files: directoryFiles(surfaceRoot) }
+    : await fetchPublishedPackage(packageName, version)
 
-  try {
-    if (!packageRoot) {
-      downloadDirectory = mkdtempSync(path.join(os.tmpdir(), 'resux-api-surface-'))
-      const tarball = downloadPublishedPackage({ directory: downloadDirectory, packageName, version })
-      execFileSync('tar', ['-xzf', tarball, '-C', downloadDirectory], { stdio: 'inherit' })
-      packageRoot = path.join(downloadDirectory, 'package')
-    }
-
-    const { packageJson, surface } = readSurface(packageRoot)
-    if (packageJson.name !== packageName) {
-      throw new Error(
-        `Expected to read ${packageName}, but the package at ${packageRoot} is ${packageJson.name}.`
-      )
-    }
-
-    const rxClaims = ['reference/api-index.md', 'guide/ui-animations.md'].map((relativePath) => ({
-      file: `docs/${relativePath}`,
-      claims: extractRxComponentClaims(readFileSync(path.join(docsRoot, relativePath), 'utf8'))
-    }))
-
-    const apiIndex = 'docs/reference/api-index.md'
-    const names = extractInterchangeableNames(readFileSync(path.join(docsRoot, 'reference/api-index.md'), 'utf8'))
-    const failures = verifyClaims({
-      packageName,
-      surface,
-      rxClaims,
-      interchangeable: names === null ? null : { file: apiIndex, names }
-    })
-
-    if (failures.length > 0) {
-      console.error(`API surface check failed against ${packageJson.name}@${packageJson.version}:`)
-      for (const failure of failures) {
-        console.error(`  - ${failure}`)
-      }
-      process.exit(1)
-    }
-
-    const components = [...(surface.get(`${packageName}/ui`) ?? [])].filter((name) => /^Rx[A-Z]/.test(name))
-    const exportCount = [...surface.values()].reduce((total, names) => total + names.size, 0)
-    console.log(
-      `API surface OK against ${packageJson.name}@${packageJson.version}: ${surface.size} public entry points, ${exportCount} value exports, ${components.length} \`Rx*\` components, ${names.length} names verified as exported from both the root entry and \`${packageName}/runtime\`.`
-    )
-  } catch (error) {
-    console.error(`API surface check could not run: ${error.message}`)
-    process.exit(1)
-  } finally {
-    if (downloadDirectory) {
-      rmSync(downloadDirectory, { recursive: true, force: true })
-    }
+  if (source.packageJson.name !== packageName) {
+    throw new Error(`Expected to read ${packageName}, but the package read is ${source.packageJson.name}.`)
   }
+
+  const surface = readSurface(source.files, source.packageJson)
+  const clientExports = readClientRuntimeExports(source.files, source.packageJson, packageName)
+  const apiIndex = 'docs/reference/api-index.md'
+  const interchangeableNames = extractInterchangeableNames(readDocs('reference/api-index.md'))
+  const exclusionNames = extractClientRuntimeExclusions(readDocs('reference/api-index.md'))
+
+  const failures = verifyClaims({
+    packageName,
+    surface,
+    clientExports,
+    rxClaims: ['reference/api-index.md', 'guide/ui-animations.md'].map((relativePath) => ({
+      file: `docs/${relativePath}`,
+      claims: extractRxComponentClaims(readDocs(relativePath))
+    })),
+    interchangeable:
+      interchangeableNames === null ? null : { file: apiIndex, names: interchangeableNames },
+    exclusions: exclusionNames === null ? null : { file: apiIndex, names: exclusionNames }
+  })
+
+  if (failures.length > 0) {
+    console.error(`API surface check failed against ${source.packageJson.name}@${source.packageJson.version}:`)
+    for (const failure of failures) console.error(`  - ${failure}`)
+    process.exitCode = 1
+    return
+  }
+
+  const components = [...(surface.get(`${packageName}/ui`) ?? [])].filter((name) => /^Rx[A-Z]/.test(name))
+  const exportCount = [...surface.values()].reduce((total, names) => total + names.size, 0)
+  console.log(
+    `API surface OK against ${source.packageJson.name}@${source.packageJson.version}: ${surface.size} public entry points, ${exportCount} value exports, ${clientExports.size} client runtime exports, ${components.length} \`Rx*\` components, ${interchangeableNames.length} names verified as interchangeable between the root entry and \`${packageName}/runtime\`, ${exclusionNames.length} names verified as absent from the client runtime.`
+  )
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main()
+  main().catch((error) => {
+    console.error(`API surface check could not run: ${error.message}`)
+    process.exitCode = 1
+  })
 }
