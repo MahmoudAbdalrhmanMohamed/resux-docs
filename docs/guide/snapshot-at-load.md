@@ -52,7 +52,9 @@ There is a third report: a target that is not a plain `#id` cannot be resolved a
 
 **On a node the runtime patches.** A text binding such as `data-rx-text` is written by the runtime from the state it resumed with, so a snapshot there is overwritten when the page resumes. This is the common case for a badge whose number comes from a store: the node looks like plain markup, but the runtime owns it. Do not declare a snapshot for it either. Render it from the state the page resumes with, and accept that it shows the server's value until the runtime runs, which is the trade the marker makes everywhere else.
 
-The rule is the same for both: a snapshot owns display values in static markup, and anything the runtime patches comes from the state it resumed with. A page that needs real resumption rather than display-only values sets [`resumeAtLoad`](/guide/resumability-handlers) instead.
+**A plugin cannot seed it either.** `useGlobalState()` is only available while a Resux component setup runs, so a client plugin that calls it throws, and the boot with it. For a persisted value a component renders, seed it in that component's own setup, guarded so the server does not read storage, and the first client render already has the value.
+
+The rule is the same for all three: a snapshot owns display values in static markup, and anything the runtime patches comes from the state it resumed with. A page that needs real resumption rather than display-only values sets [`resumeAtLoad`](/guide/resumability-handlers) instead.
 
 ## Content Security Policy
 
