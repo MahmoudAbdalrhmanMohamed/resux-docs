@@ -8,7 +8,9 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { htmlFiles } from "./lib/html-pages.mjs";
 import path from "node:path";
 
-const dist = path.resolve(process.argv[2] ?? "docs/.vitepress/dist");
+// Fixed, not a CLI argument: a path taken from the command line is a path-traversal surface, and nothing
+// needs one. Both scripts run from the repository root against the build this repository just produced.
+const dist = path.resolve("docs/.vitepress/dist");
 // A 404 page is served by the host for missing paths; it has no canonical URL to answer.
 const SKIP = new Set(["404.html"]);
 
