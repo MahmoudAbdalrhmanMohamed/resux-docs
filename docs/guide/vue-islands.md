@@ -92,6 +92,18 @@ That fallback is display content only. It is server-rendered, so it is what the 
 
 The practical consequence is that an island costs its subtree its server-rendered content: the container is empty of the island's markup until Vue boots. On an island page about 136 KB gzip of island JavaScript, the Vue chunk plus the Resux client runtime, downloads before anything appears in the container. That is the wait the fallback children fill, and the reason anything that has to be in the HTML belongs outside the island.
 
+## Island styles
+
+An island's `<style scoped>` compiles to a CSS file of its own. The build records that file, plus the stylesheets of every component the island renders whose CSS the bundler splits into a shared chunk, and the page that renders the island links them.
+
+- **A full page load** links the island's stylesheets in the page head, before the body, so the island is styled at first paint. Only the islands the page actually renders are linked; a page with no island links nothing.
+- **A client-side navigation** replaces only the body, so the head cannot carry the link. The page's island-to-stylesheet map travels in the client payload and the island loader links any missing stylesheet, in parallel with importing the island's module, before it mounts. A full page load and a navigation therefore end up with exactly one link per stylesheet, not two.
+- **Island CSS is delivered as a link today**, even when it would fit under `inlineCssMaxBytes`. Nothing needs to wait for the island's module to download before the stylesheet starts.
+
+The map is per page, so its cost follows the islands on that page rather than the size of the app. It holds each island's name plus one hashed filename per stylesheet, so it is a few dozen bytes per island plus the length of those filenames: on one fixture, 77 B for a page with one island and 179 B for two islands sharing a component, and nothing at all on a page with no island. The exact number moves with the island names and the hashed filenames in your build.
+
+If a stylesheet does not settle, the loader stops waiting after 1.5 seconds and mounts the island anyway. The island is then unstyled until the stylesheet lands, which is the pre-fix behaviour, instead of not appearing at all. The next navigation retries the link.
+
 ## Boundaries
 
 - Island state is Vue state, not Resux resumable state.
