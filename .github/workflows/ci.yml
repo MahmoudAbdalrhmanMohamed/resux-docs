@@ -50,3 +50,6 @@ jobs:
 
       - name: Build documentation
         run: npm run build
+
+      - name: Check both URL forms of a sample of pages
+        run: npm run check:trailing-slash
