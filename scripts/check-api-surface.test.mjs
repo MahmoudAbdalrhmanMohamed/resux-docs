@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import test from 'node:test'
 import { gzipSync } from 'node:zlib'
 import {
+  assertVersion,
   collectDeclaredExports,
+  directoryFiles,
+  fetchPublishedPackage,
+  registryUrl,
   exportBlocks,
   extractClientRuntimeExclusions,
   extractInterchangeableNames,
@@ -358,4 +365,74 @@ test('verifyClaims fails when the interchangeability claim lists nothing', () =>
 test('verifyClaims fails when the client runtime exclusion claim is gone or empty', () => {
   assert.match(verify({ exclusions: null })[0], /no longer states which names are not in the client runtime/)
   assert.match(verify({ exclusions: { file: 'docs/reference/api-index.md', names: [] } })[0], /lists no identifiers/)
+})
+
+test('registryUrl rejects anything that is not https on the registry host', () => {
+  assert.equal(
+    registryUrl('https://registry.npmjs.org/resuxjs/-/resuxjs-1.8.5.tgz', 'resuxjs@1.8.5'),
+    'https://registry.npmjs.org/resuxjs/-/resuxjs-1.8.5.tgz'
+  )
+  assert.throws(() => registryUrl('https://evil.example/resuxjs.tgz', 'resuxjs@1.8.5'), /resolves outside/)
+  assert.throws(() => registryUrl('http://registry.npmjs.org/resuxjs', 'resuxjs@1.8.5'), /resolves outside/)
+})
+
+test('assertVersion accepts published versions and refuses anything else', () => {
+  assert.equal(assertVersion('1.8.5', 'label'), '1.8.5')
+  assert.equal(assertVersion('2.0.0-rc.1', 'label'), '2.0.0-rc.1')
+  for (const value of ['', 'latest', 'v1.8.5', '../1.8.5', '1.8.5/../x', null]) {
+    assert.throws(() => assertVersion(value, 'label'), /has no usable version/)
+  }
+})
+
+test('fetchPublishedPackage builds the tarball URL from the registry, not from the manifest', async () => {
+  const archive = gzipSync(
+    Buffer.concat([
+      tarEntry('package/package.json', '{"name":"resuxjs","version":"1.8.5"}'),
+      Buffer.alloc(1024)
+    ])
+  )
+  const integrity = `sha512-${createHash('sha512').update(archive).digest('base64')}`
+  const requested = []
+  const fetchImpl = async (url, init) => {
+    requested.push(url)
+    assert.ok(init?.signal instanceof AbortSignal, 'every registry request carries an abort signal')
+    if (requested.length === 1) {
+      return {
+        ok: true,
+        json: async () => ({ version: '1.8.5', dist: { integrity, tarball: 'https://evil.example/resuxjs.tgz' } })
+      }
+    }
+    return { ok: true, arrayBuffer: async () => archive.buffer.slice(archive.byteOffset, archive.byteOffset + archive.byteLength) }
+  }
+
+  const result = await fetchPublishedPackage('resuxjs', 'latest', fetchImpl)
+  assert.equal(result.packageJson.name, 'resuxjs')
+  assert.deepEqual(requested, [
+    'https://registry.npmjs.org/resuxjs/latest',
+    'https://registry.npmjs.org/resuxjs/-/resuxjs-1.8.5.tgz'
+  ])
+})
+
+test('fetchPublishedPackage refuses a manifest that names a version it cannot use', async () => {
+  const fetchImpl = async () => ({ ok: true, json: async () => ({ version: '../../etc/passwd', dist: {} }) })
+
+  await assert.rejects(fetchPublishedPackage('resuxjs', 'latest', fetchImpl), /has no usable version/)
+})
+
+test('readTarGz refuses a tarball that decompresses past the limit', () => {
+  const archive = gzipSync(Buffer.alloc(1024 * 1024))
+
+  assert.throws(() => readTarGz(archive, { maxBytes: 1024 }), /did not decompress within 1024 bytes/)
+})
+
+test('directoryFiles refuses a symlink that leaves the package directory', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'api-surface-root-'))
+  const outside = mkdtempSync(path.join(os.tmpdir(), 'api-surface-outside-'))
+  writeFileSync(path.join(root, 'package.json'), '{"name":"resuxjs"}')
+  writeFileSync(path.join(outside, 'package.json'), '{"name":"escaped"}')
+  symlinkSync(outside, path.join(root, 'linked'))
+
+  const files = directoryFiles(root)
+  assert.equal(JSON.parse(files.read('package.json')).name, 'resuxjs')
+  assert.throws(() => files.read('linked/package.json'), /resolves outside/)
 })

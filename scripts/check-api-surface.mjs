@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, realpathSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
@@ -26,6 +26,8 @@ import { gunzipSync } from 'node:zlib'
 const docsRoot = path.resolve('docs')
 const pinFile = path.resolve('scripts/framework-api-version.json')
 const registry = 'https://registry.npmjs.org'
+const maxTarballBytes = 64 * 1024 * 1024
+const fetchTimeoutMs = 30_000
 
 const rxComponentMarker = '`Rx*` components'
 const interchangeabilityMarker = 'are exported from both the root entry and'
@@ -41,7 +43,15 @@ function isIdentifierStart(character) {
 }
 
 function isIdentifierPart(character) {
-  return character !== undefined && (isIdentifierStart(character) || /[0-9]/.test(character))
+  return character !== undefined && (isIdentifierStart(character) || /\d/.test(character))
+}
+
+function isDigit(character) {
+  return character !== undefined && /\d/.test(character)
+}
+
+function isLetter(character) {
+  return character !== undefined && /[A-Za-z]/.test(character)
 }
 
 function readIdentifier(source, start) {
@@ -90,26 +100,31 @@ export function parseEntryExports(source) {
   return names
 }
 
-/** Names declared with `export function|const|let|var|class` in a source file. */
-export function collectDeclaredExports(source, names = new Set()) {
+/** The name an `export function|const|let|var|class` declaration at this offset declares. */
+function declaredNameAt(source, at) {
   const keywords = ['function', 'const', 'let', 'var', 'class']
   const modifiers = ['async ', 'declare ', 'default ']
+  let index = at + 'export '.length
+  for (const modifier of modifiers) {
+    if (source.startsWith(modifier, index)) index += modifier.length
+  }
+  for (const keyword of keywords) {
+    if (!source.startsWith(keyword, index)) continue
+    let nameStart = index + keyword.length
+    while (nameStart < source.length && isSpace(source[nameStart])) nameStart += 1
+    return readIdentifier(source, nameStart)
+  }
+  return ''
+}
+
+/** Names declared with `export function|const|let|var|class` in a source file. */
+export function collectDeclaredExports(source, names = new Set()) {
   let cursor = 0
   while (cursor < source.length) {
     const at = source.indexOf('export ', cursor)
     if (at === -1) break
-    let index = at + 'export '.length
-    for (const modifier of modifiers) {
-      if (source.startsWith(modifier, index)) index += modifier.length
-    }
-    for (const keyword of keywords) {
-      if (!source.startsWith(keyword, index)) continue
-      let nameStart = index + keyword.length
-      while (nameStart < source.length && isSpace(source[nameStart])) nameStart += 1
-      const name = readIdentifier(source, nameStart)
-      if (name) names.add(name)
-      break
-    }
+    const name = declaredNameAt(source, at)
+    if (name) names.add(name)
     cursor = at + 'export '.length
   }
   return names
@@ -135,8 +150,13 @@ function readTarString(header, start, length) {
 }
 
 /** The regular files of a gzipped tarball, read in memory and keyed by their path in the archive. */
-export function readTarGz(buffer) {
-  const archive = gunzipSync(buffer)
+export function readTarGz(buffer, { maxBytes = maxTarballBytes } = {}) {
+  let archive
+  try {
+    archive = gunzipSync(buffer, { maxOutputLength: maxBytes })
+  } catch (error) {
+    throw new Error(`the tarball did not decompress within ${maxBytes} bytes: ${error.message}`)
+  }
   const entries = new Map()
   let offset = 0
   while (offset + 512 <= archive.length) {
@@ -145,7 +165,7 @@ export function readTarGz(buffer) {
     if (!name) break
     const prefix = readTarString(header, 345, 155)
     const size = Number.parseInt(readTarString(header, 124, 12), 8) || 0
-    const type = String.fromCharCode(header[156] || 48)
+    const type = String.fromCodePoint(header[156] || 48)
     const dataStart = offset + 512
     if (type === '0' || type === '\u0000') {
       entries.set(prefix ? `${prefix}/${name}` : name, archive.subarray(dataStart, dataStart + size))
@@ -180,10 +200,11 @@ function tarballFiles(entries, label) {
   }
 }
 
-function directoryFiles(root) {
-  const resolvedRoot = path.resolve(root)
+export function directoryFiles(root) {
+  const resolvedRoot = realpathSync(path.resolve(root))
   const resolveInside = (relativePath) => {
-    const absolute = path.resolve(resolvedRoot, relativePath)
+    // realpath first, so a symlink inside the checkout cannot point a read outside it.
+    const absolute = realpathSync(path.resolve(resolvedRoot, relativePath))
     if (absolute !== resolvedRoot && !absolute.startsWith(`${resolvedRoot}${path.sep}`)) {
       throw new Error(`${relativePath} resolves outside ${resolvedRoot}.`)
     }
@@ -246,9 +267,9 @@ export function readClientRuntimeExports(files, packageJson, packageName) {
 
 function lastIntegerBefore(text) {
   let end = text.length
-  while (end > 0 && !/[0-9]/.test(text[end - 1])) end -= 1
+  while (end > 0 && !isDigit(text[end - 1])) end -= 1
   let start = end
-  while (start > 0 && /[0-9]/.test(text[start - 1])) start -= 1
+  while (start > 0 && isDigit(text[start - 1])) start -= 1
   if (start === end) return null
   return Number(text.slice(start, end))
 }
@@ -436,14 +457,45 @@ export function verifyClaims({ packageName, surface, clientExports, rxClaims, in
   ]
 }
 
-async function fetchPublishedPackage(packageName, version) {
+/** Rejects anything that is not an https URL on the npm registry. */
+export function registryUrl(candidate, label) {
+  const url = new URL(candidate)
+  if (url.protocol !== 'https:' || url.host !== new URL(registry).host) {
+    throw new Error(`${label} resolves outside ${registry}, so the check refuses to download it`)
+  }
+  return url.href
+}
+
+/** A version the registry could have published, checked before it goes into a URL. */
+export function assertVersion(value, label) {
+  const allowed = ['.', '-', '+']
+  const valid =
+    typeof value === 'string' &&
+    value.length > 0 &&
+    isDigit(value[0]) &&
+    [...value].every((character) => isDigit(character) || isLetter(character) || allowed.includes(character))
+  if (!valid) throw new Error(`${label} has no usable version: ${String(value)}`)
+  return value
+}
+
+export async function fetchPublishedPackage(packageName, version, fetchImpl = fetch) {
   const label = `${packageName}@${version}`
-  const metadataResponse = await fetch(`${registry}/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`)
+  const signal = AbortSignal.timeout(fetchTimeoutMs)
+  const metadataUrl = registryUrl(`${registry}/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`, label)
+  const metadataResponse = await fetchImpl(metadataUrl, { signal })
   if (!metadataResponse.ok) {
     throw new Error(`the npm registry returned HTTP ${metadataResponse.status} for ${label}`)
   }
   const metadata = await metadataResponse.json()
-  const tarballResponse = await fetch(metadata.dist.tarball)
+  const resolvedVersion = assertVersion(metadata.version, label)
+  // The tarball URL is built from the registry origin, the package name and the validated
+  // version, never read out of the manifest: a rewritten manifest cannot move the download.
+  const bareName = packageName.slice(packageName.lastIndexOf('/') + 1)
+  const tarballUrl = registryUrl(
+    `${registry}/${encodeURIComponent(packageName)}/-/${encodeURIComponent(`${bareName}-${resolvedVersion}`)}.tgz`,
+    label
+  )
+  const tarballResponse = await fetchImpl(tarballUrl, { signal })
   if (!tarballResponse.ok) {
     throw new Error(`the npm registry returned HTTP ${tarballResponse.status} for the ${label} tarball`)
   }
@@ -504,8 +556,10 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error) => {
+  try {
+    await main()
+  } catch (error) {
     console.error(`API surface check could not run: ${error.message}`)
     process.exitCode = 1
-  })
+  }
 }
