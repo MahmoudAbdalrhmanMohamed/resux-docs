@@ -130,7 +130,7 @@ Prefer named handlers for complex logic and clearer compile errors.
 
 ## Browser-only component work
 
-`onMounted()` runs on the first browser resume of that scope, and a scope resumes when something on the page makes it resume: a click, a navigation, or a client enhancement activating on it. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
+`onMounted()` runs on the first browser resume of that scope, and a scope resumes when a delegated event reaches the page, a click most often, or, on a page that opted into `resumeAtLoad`, when the window's `load` event fires. A navigation is not one of those triggers: it replaces the page's scopes, and the first interaction with the new page resumes them. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
 
 A page can opt into resuming at load instead. Set `resumeAtLoad` in its page meta:
 
@@ -140,7 +140,7 @@ definePageMeta({ resumeAtLoad: true })
 </script>
 ```
 
-The page root then carries `data-rx-resume-at-load="true"`, and when the window's `load` event fires the browser resumes every scope the page server-rendered, so `onMounted()` runs at load and the state it writes appears without an interaction. That is what a cart read from `localStorage`, a stored theme, or any other browser-only value needs.
+The page root then carries `data-rx-resume-at-load="true"`, and when the window's `load` event fires the browser resumes every scope the page server-rendered, so `onMounted()` runs at load and the state it writes appears without an interaction. If the document has already finished loading when the bootstrap runs, it resumes immediately instead of waiting for an event that has already fired. That switch is for a cart read from `localStorage`, a stored theme, or any other browser-only value.
 
 It is a cost, not a free switch. The page's client code for every scope on it is fetched and executed at load whether or not the reader touches anything, which is the work the interaction trigger exists to defer, and it runs after `load`, so the first paint is still the server's and the browser value replaces it once it resolves. Opt in on the pages whose first paint depends on browser state, not on every page.
 
