@@ -48,6 +48,12 @@ jobs:
       - name: Check framework documentation parity
         run: npm run check:framework-parity
 
+      - name: Test the API surface check
+        run: npm run test:api-surface
+
+      - name: Check API surface claims against the published package
+        run: npm run check:api-surface
+
       - name: Build documentation
         run: npm run build
 
