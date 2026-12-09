@@ -1,8 +1,8 @@
 # Project Status: Stable 1.x
 
-Resux 1.x is the current **stable** line. The current release is **1.4.12**. The 0.5 line stays installable by exact version (`resuxjs@0.5.0`).
+Resux 1.x is the current **stable** line. The current release is **1.8.7**. The 0.5 line stays installable by exact version (`resuxjs@0.5.0`).
 
-The 1.x line is published under the `latest` npm tag. Resux follows Semantic Versioning, and changes are documented in the changelog. `1.0.0` has the same code as `1.0.0-rc.2`. Compared with `0.5.0` it adds the opt-in `resuxjs/theme` module, plain object and array bodies for `$fetch` and `useFetch` (sent as JSON), and a fix for a build error with newer Rolldown versions. Later releases in the line are `1.1.0` (attribute fallthrough on component tags and server route fixes), `1.2.0` (`v-for` over a number literal, array `v-model` on checkboxes, select and class fixes) and `1.2.1` (void elements in server rendering and stronger Halal Core keyword matching) and `1.2.2` (Halal Core no longer skips its guards in test environments, a wider build scan scope and an optional model second opinion). Releases after `1.2.2`, up to the current `1.4.12`, are listed in the changelog.
+The 1.x line is published under the `latest` npm tag. Resux follows Semantic Versioning, and changes are documented in the changelog. `1.0.0` has the same code as `1.0.0-rc.2`. Compared with `0.5.0` it adds the opt-in `resuxjs/theme` module, plain object and array bodies for `$fetch` and `useFetch` (sent as JSON), and a fix for a build error with newer Rolldown versions. Later releases in the line are `1.1.0` (attribute fallthrough on component tags and server route fixes), `1.2.0` (`v-for` over a number literal, array `v-model` on checkboxes, select and class fixes) and `1.2.1` (void elements in server rendering and stronger Halal Core keyword matching) and `1.2.2` (Halal Core no longer skips its guards in test environments, a wider build scan scope and an optional model second opinion). Releases after `1.2.2`, up to the current `1.8.7`, are listed in the changelog.
 
 ## Release channels
 
@@ -27,7 +27,7 @@ npm run dev
 For a repeatable setup, pin the exact release:
 
 ```sh
-npx create-resuxjs@1.4.12 my-app
+npx create-resuxjs@1.8.7 my-app
 ```
 
 ## Where to use Resux 1.x

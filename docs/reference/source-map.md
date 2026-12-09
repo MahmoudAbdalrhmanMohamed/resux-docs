@@ -59,7 +59,7 @@ The exact export map in the framework `package.json` is authoritative. The docs 
 
 ## Current source version vs npm version
 
-The framework source `package.json` should be checked whenever docs are updated. The source package currently reports `1.6.0`.
+The framework source `package.json` should be checked whenever docs are updated. Read its `version` field instead of a number quoted here: any literal goes stale with the next release.
 
 Do not assume that npm's `latest` tag always points to the same commit as repository `main`. A feature can be:
 

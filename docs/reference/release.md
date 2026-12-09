@@ -11,7 +11,7 @@ Resux currently uses two npm channels:
 | Stable 1.x line | `latest` | New and existing projects |
 | Prereleases | `next` | Testing upcoming releases before they become stable |
 
-The stable line is currently `resuxjs@1.4.12` (Node.js `>=22.19.0`). Older lines stay installable by exact version, for example `resuxjs@0.5.0`, `resuxjs@0.4.0` (Node.js `>=20.19.0`) or `resuxjs@0.3.11`.
+The stable line is currently `resuxjs@1.8.7` (Node.js `>=22.19.0`). Older lines stay installable by exact version, for example `resuxjs@0.5.0`, `resuxjs@0.4.0` (Node.js `>=20.19.0`) or `resuxjs@0.3.11`.
 
 The 0.4 line started as a public beta with `0.4.0-beta.1` and reached stable with **`0.4.0`**. The 0.4 betas added the v1 font engine (`fontless` + `fontaine`), the modular v1 icon system, native View Transitions API support, route CSS preloading before DOM swap, critical `<meta>` tag ordering and reactive head descriptors, hero video page-ready poster persistence, `.env.local` / `.env` loading across the CLI and Halal Core, reactivity collection instrumentation with ref unwrapping, head `<meta>` deduplication, template refs in resumable client handlers, camelCase `<Transition>` / `<TransitionGroup>` SSR support, `<ClientEnhance>` injection hardening, and Vercel Node runtime clamping. `0.4.0` is the first stable release of the line. On top of the betas it adds a client runtime parity and hardening pass (collections, refs, watchers and the scheduler, readonly views, i18n, package cache keys, and development-time serializability checks), compiler fixes for `rx` directive attribute values and arrow function parameters, deploy option scoping, and a build-time secret scan of public `runtimeConfig` that now covers nested objects at any depth.
 
@@ -32,7 +32,7 @@ npm install resuxjs@next
 Pin the exact version when you need a repeatable environment:
 
 ```sh
-npm install resuxjs@1.4.12
+npm install resuxjs@1.8.7
 ```
 
 Prereleases do not replace `latest`; versions with a prerelease suffix are published under `next`.
@@ -46,8 +46,8 @@ The framework's `.github/workflows/npm-publish.yml` workflow starts when a **Git
 The release tag must match the package version exactly. For example:
 
 ```txt
-package version: 1.4.12
-release tag:     v1.4.12
+package version: <version>
+release tag:     v<version>
 npm dist-tag:    latest
 ```
 
