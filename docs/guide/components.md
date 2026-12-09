@@ -132,13 +132,25 @@ Prefer named handlers for complex logic and clearer compile errors.
 
 `onMounted()` runs on the first browser resume of that scope, and a scope resumes when something on the page makes it resume: a click, a navigation, or a client enhancement activating on it. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
 
-There is no switch that resumes a page at load. What does run at load is a client enhancement activated from markup with `data-trigger="page-load"` or `data-trigger="immediate"`:
+A page can opt into resuming at load instead. Set `resumeAtLoad` in its page meta:
+
+```vue
+<script setup>
+definePageMeta({ resumeAtLoad: true })
+</script>
+```
+
+The page root then carries `data-rx-resume-at-load="true"`, and when the window's `load` event fires the browser resumes every scope the page server-rendered, so `onMounted()` runs at load and the state it writes appears without an interaction. That is what a cart read from `localStorage`, a stored theme, or any other browser-only value needs.
+
+It is a cost, not a free switch. The page's client code for every scope on it is fetched and executed at load whether or not the reader touches anything, which is the work the interaction trigger exists to defer, and it runs after `load`, so the first paint is still the server's and the browser value replaces it once it resolves. Opt in on the pages whose first paint depends on browser state, not on every page.
+
+What else runs at load is a client enhancement activated from markup with `data-trigger="page-load"` or `data-trigger="immediate"`:
 
 ```html
 <section data-resux-enhancement="body-resize-observer" data-trigger="page-load"></section>
 ```
 
-That enhancement runs on load, but activating it does not resume the page's own scope, so `onMounted()` in the page still waits for an interaction. Put work that must run at load in the enhancement itself. A cleanup function returned from an `onMounted()` callback is not registered for disposal, so use a client enhancement when the work owns observers, event listeners, or external instances.
+That enhancement runs on load, but activating it does not resume the page's own scope, so `onMounted()` in the page still waits for an interaction unless the page opted into `resumeAtLoad`. Put work that must run at load in the enhancement itself. A cleanup function returned from an `onMounted()` callback is not registered for disposal, so use a client enhancement when the work owns observers, event listeners, or external instances.
 
 ```ts
 // enhancements/body-resize-observer.client.ts (the .client.ts suffix is required)
