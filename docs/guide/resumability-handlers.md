@@ -108,15 +108,15 @@ Patches are computed when the handler settles: the dispatcher awaits the handler
 async function load() {
   const items = await $fetch('/api/items')
   list.value = items                                   // patched: the handler is still pending
-  setTimeout(() => { list.value = [] }, 0)             // not patched: the handler has settled
+  setTimeout(() => { list.value = [] }, 0)             // also patched, on the next task
 }
 ```
 
-Write state from a handler that awaits the work it depends on, not from a timer, an interval, or a socket callback. Resux does not currently schedule a patch for a write that happens outside a handler, so state changed that way reaches the DOM only after the next handler runs.
+Write state from a handler that awaits the work it depends on where you can: the ordering is simpler to reason about. A write that lands outside a handler is not lost. Each scope watches the refs and reactive objects it renders, so a write patches the scopes that render that value, once per task, and several writes in the same tick patch once. The patch is queued as a task rather than a microtask so that it lands after the event that resumed the scope has been handled, which is what keeps a write from a handler from being overwritten by a patch that read the state from before it.
 
 ## Lifecycle hooks
 
-`onMounted` runs on the client when the scope resumes. Today a page's scopes resume on the first interaction, not at page load, so a mounted callback runs at that moment and any state it writes appears from that interaction on.
+`onMounted` runs on the client when the scope resumes. A page's scopes resume on the first interaction, not at page load, unless the page opts into `resumeAtLoad` in its page meta (`definePageMeta({ resumeAtLoad: true })`), which resumes every scope on the page when the window's `load` event fires.
 
 ```ts
 const cart = ref<string[]>([])
@@ -126,7 +126,7 @@ onMounted(() => {
 })
 ```
 
-That page renders an empty cart until the visitor interacts with it, because the write happens when the scope resumes and nothing renders before that. State the first paint depends on has to come from the server: render it during SSR, or read it from the request in the page's server-side data with `useRequestHeaders()`, which returns the incoming request headers, cookies included, on the server and an empty object on a client render.
+That page renders an empty cart until the visitor interacts with it, because the write happens when the scope resumes and nothing renders before that. State the first paint depends on has to come from the server: render it during SSR, or read it from the request in the page's server-side data with `useRequestHeaders()`, which returns the incoming request headers, cookies included, on the server and an empty object on a client render. A page that needs browser state it cannot get from the server can opt into `resumeAtLoad`, which resumes its scopes at load instead of on the first interaction; the trade is described in [Browser-only component work](/guide/components#browser-only-component-work).
 
 ## Global state
 
