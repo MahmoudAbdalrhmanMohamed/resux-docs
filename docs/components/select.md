@@ -56,10 +56,10 @@ The keyboard is the browser's native select behavior: Arrow Up/Down move through
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string | number` | `''` | No | Selected option value. |
-| `options` | `(string | { label: string; value: string | number })[]` | `[]` | No | Available options. |
+| `options` | `(string | { label: string; value: string | number; disabled?: boolean })[]` | `[]` | No | Available options. |
 | `placeholder` | `string` | `'Select an option'` | No | Renders a disabled, hidden empty `<option>` that is selected when no option matches. |
 | `disabled` | `boolean` | `false` | No | Sets the native `disabled` attribute on the `<select>` and `data-disabled="true"` on the wrapper. |
-| `unstyled` | `boolean` | `false` | No | Omits most Resux classes. |
+| `unstyled` | `boolean` | `false` | No | Omits every Resux class, and with them the wrapper and the arrow: only the `<select>` renders. |
 
 ## Events
 
