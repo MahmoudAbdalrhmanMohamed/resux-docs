@@ -263,7 +263,7 @@ Current UI primitives intentionally have different capability levels. For exampl
 - `RxAutoAnimate` is a one-time mount animation, not a mutation/layout animation engine,
 - `RxReveal` animates on mount; it does not itself observe viewport visibility,
 - `RxModal` is a small overlay primitive and does not imply a complete focus-trap/dialog system,
-- `RxDropdown`/`RxSelect` should not be assumed to implement every production ARIA interaction pattern.
+- `RxDropdown` should not be assumed to implement every production ARIA interaction pattern; `RxSelect` renders a native `<select>` and inherits the browser's own.
 
 Read each component page rather than inferring behavior from the component name.
 
