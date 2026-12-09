@@ -4,23 +4,13 @@
 // carry the same absolute asset URLs as the originals, because the site is built with a base path.
 //
 // Run from the repository root after `vitepress build docs`, which is what `npm run build` does.
-import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { htmlFiles } from "./lib/html-pages.mjs";
 import path from "node:path";
 
 const dist = path.resolve(process.argv[2] ?? "docs/.vitepress/dist");
 // A 404 page is served by the host for missing paths; it has no canonical URL to answer.
 const SKIP = new Set(["404.html"]);
-
-async function* htmlFiles(directory) {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      yield* htmlFiles(full);
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
-      yield full;
-    }
-  }
-}
 
 // The skip above is only correct while the host's 404 page exists. If it ever stops being emitted, this step
 // would quietly stop covering it, so say so loudly instead.

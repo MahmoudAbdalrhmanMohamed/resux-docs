@@ -5,7 +5,8 @@
 // The second half is the part that keeps the two forms honest: `<name>/index.html` is a copy of `<name>.html`, and
 // two copies drift unless something notices. Every pair is compared byte for byte here, so a future change that
 // rewrites one form and not the other fails CI instead of shipping two different pages under one URL.
-import { access, readdir, readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
+import { htmlFiles } from "./lib/html-pages.mjs";
 import path from "node:path";
 
 const dist = path.resolve(process.argv[2] ?? "docs/.vitepress/dist");
@@ -31,17 +32,6 @@ for (const page of SAMPLE) {
     } catch {
       problems += 1;
       console.error(`[trailing-slash] missing ${path.relative(dist, file).split(path.sep).join("/")}`);
-    }
-  }
-}
-
-async function* htmlFiles(directory) {
-  for (const entry of await readdir(directory, { withFileTypes: true })) {
-    const full = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      yield* htmlFiles(full);
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
-      yield full;
     }
   }
 }
