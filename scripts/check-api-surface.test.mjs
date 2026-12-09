@@ -20,6 +20,7 @@ import {
   readClientPartSource,
   readClientRuntimeExports,
   readTarGz,
+  singleLine,
   verifyClaims,
   verifyIntegrity
 } from './check-api-surface.mjs'
@@ -367,13 +368,12 @@ test('verifyClaims fails when the client runtime exclusion claim is gone or empt
   assert.match(verify({ exclusions: { file: 'docs/reference/api-index.md', names: [] } })[0], /lists no identifiers/)
 })
 
-test('registryUrl rejects anything that is not https on the registry host', () => {
-  assert.equal(
-    registryUrl('https://registry.npmjs.org/resuxjs/-/resuxjs-1.8.5.tgz', 'resuxjs@1.8.5'),
-    'https://registry.npmjs.org/resuxjs/-/resuxjs-1.8.5.tgz'
-  )
-  assert.throws(() => registryUrl('https://evil.example/resuxjs.tgz', 'resuxjs@1.8.5'), /resolves outside/)
-  assert.throws(() => registryUrl('http://registry.npmjs.org/resuxjs', 'resuxjs@1.8.5'), /resolves outside/)
+test('registryUrl keeps every request on the registry origin', () => {
+  const url = registryUrl('/resuxjs/-/resuxjs-1.8.5.tgz', 'resuxjs@1.8.5')
+
+  assert.equal(url.origin, 'https://registry.npmjs.org')
+  assert.equal(url.href, 'https://registry.npmjs.org/resuxjs/-/resuxjs-1.8.5.tgz')
+  assert.throws(() => registryUrl('//evil.example/resuxjs.tgz', 'resuxjs@1.8.5'), /resolves outside/)
 })
 
 test('assertVersion accepts published versions and refuses anything else', () => {
@@ -394,7 +394,7 @@ test('fetchPublishedPackage builds the tarball URL from the registry, not from t
   const integrity = `sha512-${createHash('sha512').update(archive).digest('base64')}`
   const requested = []
   const fetchImpl = async (url, init) => {
-    requested.push(url)
+    requested.push(String(url))
     assert.ok(init?.signal instanceof AbortSignal, 'every registry request carries an abort signal')
     if (requested.length === 1) {
       return {
@@ -435,4 +435,9 @@ test('directoryFiles refuses a symlink that leaves the package directory', () =>
   const files = directoryFiles(root)
   assert.equal(JSON.parse(files.read('package.json')).name, 'resuxjs')
   assert.throws(() => files.read('linked/package.json'), /resolves outside/)
+})
+
+test('singleLine keeps a hostile message on one line', () => {
+  assert.equal(singleLine('failed: boom\nAPI surface OK against evil@1.0.0'), 'failed: boom API surface OK against evil@1.0.0')
+  assert.equal(singleLine('line one\r\nline two'), 'line one  line two')
 })

@@ -34,6 +34,15 @@ const interchangeabilityMarker = 'are exported from both the root entry and'
 const clientExclusionMarker = 'are not in the client runtime'
 const i18nOnlyNames = ['useI18n', 'useLocalePath', 'useSwitchLocalePath']
 
+/** Text safe to print: a response can carry newlines that would forge log lines. */
+export function singleLine(value) {
+  let output = ''
+  for (const character of String(value)) {
+    output += character === '\n' || character === '\r' ? ' ' : character
+  }
+  return output
+}
+
 function isSpace(character) {
   return character === ' ' || character === '\n' || character === '\t' || character === '\r'
 }
@@ -457,23 +466,23 @@ export function verifyClaims({ packageName, surface, clientExports, rxClaims, in
   ]
 }
 
-/** Rejects anything that is not an https URL on the npm registry. */
-export function registryUrl(candidate, label) {
-  const url = new URL(candidate)
-  if (url.protocol !== 'https:' || url.host !== new URL(registry).host) {
+/** A registry path resolved against the fixed registry origin, refused if it leaves it. */
+export function registryUrl(pathname, label) {
+  const url = new URL(pathname, registry)
+  if (url.origin !== new URL(registry).origin) {
     throw new Error(`${label} resolves outside ${registry}, so the check refuses to download it`)
   }
-  return url.href
+  return url
 }
 
 /** A version the registry could have published, checked before it goes into a URL. */
 export function assertVersion(value, label) {
-  const allowed = ['.', '-', '+']
+  const allowed = new Set(['.', '-', '+'])
   const valid =
     typeof value === 'string' &&
     value.length > 0 &&
     isDigit(value[0]) &&
-    [...value].every((character) => isDigit(character) || isLetter(character) || allowed.includes(character))
+    [...value].every((character) => isDigit(character) || isLetter(character) || allowed.has(character))
   if (!valid) throw new Error(`${label} has no usable version: ${String(value)}`)
   return value
 }
@@ -481,7 +490,8 @@ export function assertVersion(value, label) {
 export async function fetchPublishedPackage(packageName, version, fetchImpl = fetch) {
   const label = `${packageName}@${version}`
   const signal = AbortSignal.timeout(fetchTimeoutMs)
-  const metadataUrl = registryUrl(`${registry}/${encodeURIComponent(packageName)}/${encodeURIComponent(version)}`, label)
+  const encodedName = encodeURIComponent(packageName)
+  const metadataUrl = registryUrl('/' + encodedName + '/' + encodeURIComponent(version), label)
   const metadataResponse = await fetchImpl(metadataUrl, { signal })
   if (!metadataResponse.ok) {
     throw new Error(`the npm registry returned HTTP ${metadataResponse.status} for ${label}`)
@@ -492,7 +502,7 @@ export async function fetchPublishedPackage(packageName, version, fetchImpl = fe
   // version, never read out of the manifest: a rewritten manifest cannot move the download.
   const bareName = packageName.slice(packageName.lastIndexOf('/') + 1)
   const tarballUrl = registryUrl(
-    `${registry}/${encodeURIComponent(packageName)}/-/${encodeURIComponent(`${bareName}-${resolvedVersion}`)}.tgz`,
+    '/' + encodedName + '/-/' + encodeURIComponent(bareName + '-' + resolvedVersion) + '.tgz',
     label
   )
   const tarballResponse = await fetchImpl(tarballUrl, { signal })
@@ -543,23 +553,23 @@ async function main() {
 
   if (failures.length > 0) {
     console.error(`API surface check failed against ${source.packageJson.name}@${source.packageJson.version}:`)
-    for (const failure of failures) console.error(`  - ${failure}`)
+    for (const failure of failures) console.error(singleLine(`  - ${failure}`))
     process.exitCode = 1
     return
   }
 
   const components = [...(surface.get(`${packageName}/ui`) ?? [])].filter((name) => /^Rx[A-Z]/.test(name))
   const exportCount = [...surface.values()].reduce((total, names) => total + names.size, 0)
-  console.log(
+  console.log(singleLine(
     `API surface OK against ${source.packageJson.name}@${source.packageJson.version}: ${surface.size} public entry points, ${exportCount} value exports, ${clientExports.size} client runtime exports, ${components.length} \`Rx*\` components, ${interchangeableNames.length} names verified as interchangeable between the root entry and \`${packageName}/runtime\`, ${exclusionNames.length} names verified as absent from the client runtime.`
-  )
+  ))
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     await main()
   } catch (error) {
-    console.error(`API surface check could not run: ${error.message}`)
+    console.error(singleLine(`API surface check could not run: ${error.message}`))
     process.exitCode = 1
   }
 }
