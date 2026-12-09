@@ -46,8 +46,8 @@ The framework's `.github/workflows/npm-publish.yml` workflow starts when a **Git
 The release tag must match the package version exactly. For example:
 
 ```txt
-package version: 1.4.12
-release tag:     v1.4.12
+package version: <version>
+release tag:     v<version>
 npm dist-tag:    latest
 ```
 
