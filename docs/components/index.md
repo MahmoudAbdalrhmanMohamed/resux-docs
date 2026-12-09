@@ -183,7 +183,7 @@ When `defaultStyles` is enabled, the UI module injects its built-in primitive CS
 The key distinction is ownership:
 
 - **Resux template primitives** such as `ResuxImg`, `ResuxPicture`, and `ResuxVideo` are handled by the Resux renderer and can preserve Resux's resumable/progressive model.
-- **`resuxjs/ui` components** are Vue components. Their server-renderable markup may appear during SSR, but their Vue state, emitted events, mount hooks, and motion behavior need the Vue runtime boundary that owns them.
+- **`resuxjs/ui` components** are Vue components. An island's container and its fallback children are server-rendered; the component's own markup is not, and Vue renders it into that container in the browser. Their Vue state, emitted events, mount hooks, and motion behavior need the Vue runtime boundary that owns them.
 - Non-interactive UI components such as Card, Badge, Divider, Kbd, Skeleton, and Avatar have little client behavior themselves, but using them through a Vue island still incurs that island's Vue runtime cost.
 - Interactive components such as Select, Switch, Popover, Dropdown, Tabs, Accordion, Tooltip, Modal, Input, and Textarea rely on Vue event/state behavior for interaction.
 

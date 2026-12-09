@@ -88,9 +88,9 @@ The server renders the island container and whatever children the island is give
 </VueIsland>
 ```
 
-That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs children to reach its slot has to take them as props for now. `trigger="interaction"` already requires children to be present, because the container needs something to show until the visitor interacts.
+That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs that content inside its slot has no route to it today: island props must be JSON-compatible, so markup cannot be passed that way either. `trigger="interaction"` already requires children, because the first interaction needs a reachable target.
 
-The practical consequence is that an island costs its subtree its server-rendered content: the container is empty of the island's markup until Vue boots. Keep islands to the interactive part of a page, and keep the content that has to be in the HTML outside them.
+The practical consequence is that an island costs its subtree its server-rendered content: the container is empty of the island's markup until Vue boots. On an island page about 136 KB gzip of island JavaScript, the Vue chunk plus the Resux client runtime, downloads before anything appears in the container. That is the wait the fallback children fill, and the reason anything that has to be in the HTML belongs outside the island.
 
 ## Boundaries
 

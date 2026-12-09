@@ -64,7 +64,7 @@ For a production disclosure that must follow the ARIA Accordion pattern, add/tes
 
 ## SSR / resumability / hydration
 
-SSR output reflects the initial `open` value. Toggling is local Vue state and requires the Vue runtime boundary. Because the component does not synchronize external prop changes, parent state cannot control it after setup through the documented API.
+The island's container and its fallback children are server-rendered; the accordion's own markup is not, so the initial `open` value is applied when Vue renders in the browser. Toggling is local Vue state and requires the island runtime. Because the component does not synchronize external prop changes, parent state cannot control it after setup through the documented API.
 
 ## Related
 

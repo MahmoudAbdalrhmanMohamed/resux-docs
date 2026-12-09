@@ -73,7 +73,7 @@ Native textarea keyboard and screen-reader semantics are preserved. Provide a vi
 
 ## SSR / resumability / hydration
 
-The server can render the textarea through Vue SSR, while `v-model` synchronization requires the Vue runtime boundary. For a plain HTML form that does not need reactive Vue state, a native Resux template `<textarea>` is cheaper.
+The island's container and its fallback children are server-rendered; the textarea's own markup is not. Vue renders it into the container in the browser, and `v-model` synchronization needs the Vue runtime from that first render. For a plain HTML form that does not need reactive Vue state, a native Resux template `<textarea>` is cheaper.
 
 ## Complete example
 

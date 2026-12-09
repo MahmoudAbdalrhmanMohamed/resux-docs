@@ -93,7 +93,7 @@ Styled markup uses `rx-select`, `rx-select-trigger`, `rx-select-arrow`, `rx-sele
 
 ## SSR / resumability / hydration
 
-SSR can output the initial custom-select markup, but open/close state, keyboard handling, and option selection are Vue runtime behavior. The component therefore needs a Vue island/runtime boundary.
+The island's container and its fallback children are server-rendered; the custom-select markup is not. Vue renders it in the browser, and open/close state, keyboard handling, and option selection are Vue runtime behavior. The component therefore needs a Vue island/runtime boundary.
 
 ## Complete example
 

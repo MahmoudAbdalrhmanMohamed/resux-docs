@@ -70,7 +70,7 @@ Use it for simple non-critical toggled content only when those limitations are a
 
 ## SSR / resumability / hydration
 
-If `open` is true during SSR, content can be in the server output. Toggling requires Vue event handling. The popover is therefore a Vue-island interaction rather than a resumable Resux template primitive.
+The island's container and its fallback children are server-rendered; the popover's own markup is not. When `open` is true at first render, Vue paints the content in the browser. Toggling requires Vue event handling. The popover is therefore a Vue-island interaction rather than a resumable Resux template primitive.
 
 ## Related
 

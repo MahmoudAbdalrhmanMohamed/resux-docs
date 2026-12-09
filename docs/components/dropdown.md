@@ -73,7 +73,7 @@ Do not represent `RxDropdown` as a complete keyboard-accessible application menu
 
 ## SSR / resumability / hydration
 
-Open state and action callbacks require the Vue runtime boundary. Initial closed markup can be SSR-rendered, but the dropdown is not a zero-hydration Resux control.
+The island's container and its fallback children are server-rendered; the dropdown's own markup is not. Open state and action callbacks require the island runtime, so the dropdown is not a zero-hydration Resux control.
 
 ## Related
 

@@ -80,7 +80,7 @@ Native date-input semantics and browser keyboard/calendar behavior are preserved
 
 ## SSR / resumability / hydration
 
-Initial markup/value can be server-rendered in the Vue island. `v-model` synchronization requires Vue runtime JavaScript. If a native date field can submit directly with an HTML form, using a plain Resux template input avoids the Vue island cost.
+The island's container and its fallback children are server-rendered; the picker's own markup and initial value are not. Vue renders them in the browser, and `v-model` synchronization requires the island runtime. If a native date field can submit directly with an HTML form, using a plain Resux template input avoids the Vue island cost.
 
 ## When not to use
 

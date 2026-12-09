@@ -182,7 +182,7 @@ The visual border/background does not supply semantics by itself.
 
 ## SSR / resumability / hydration
 
-`RxCard` has no internal reactive state, custom events, or mount behavior. Its markup can be server-rendered inside a Vue island and adds very little component-specific client work.
+`RxCard` has no internal reactive state, custom events, or mount behavior. The island's container and its fallback children are server-rendered; the card's own markup is not, so it appears when Vue renders it in the browser, and it adds very little component-specific client work.
 
 However, the package boundary still matters: `RxCard` is a Vue `defineComponent()` export from `resuxjs/ui`. If the rest of the page is normal Resux, using a native semantic container can avoid creating a Vue runtime boundary solely for a surface style.
 
