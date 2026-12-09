@@ -166,9 +166,22 @@ The runtime environment file or secret injection must include `RESUX_HALAL_REPOR
 
 ### Vercel container builds
 
-A Vercel container build cannot produce a report the deployment verifier accepts. The generated `Dockerfile` reads the signing secret from a BuildKit secret, and buildah, which Vercel's container builder uses, injects project environment variables into the running container rather than into the image build, so the secret never reaches `npm run build`. The build then writes an unauthenticated checksum report, and `resux deploy` refuses it.
+Vercel's container builder (buildah, as of December 2026) injects project environment variables into the running container rather than into the image build. A `Dockerfile` that reads the signing secret from a BuildKit secret, like the one generated above, therefore never sees it during `npm run build`. That is Vercel's behaviour rather than Resux's, and it is worth re-checking when Vercel changes how container builds receive environment variables.
 
-Build with Vercel's Node builder instead, using the build command `npm run prepare && npm run build:vercel`: `prepare` generates the project's deployment files and `build:vercel` builds with the Vercel preset. Give the project the signing secret as a build-time environment variable so the build can sign the report, and set the same value in the runtime environment.
+The consequence in Resux terms: the build writes an unauthenticated checksum report, and `resux deploy` refuses that report, so a container build on Vercel does not produce an artifact the deployment verifier accepts.
+
+Build with Vercel's Node builder instead, where the build step runs with the project's environment variables. Pin the target in `resux.config.ts`:
+
+```ts
+export default defineResuxConfig({
+  deploy: {
+    target: 'vercel',
+    nitroPreset: 'vercel'
+  }
+})
+```
+
+or set `NITRO_PRESET=vercel` for the build. Give the project `RESUX_HALAL_REPORT_SIGNING_SECRET` as a build-time environment variable so the build can sign the report, and set the same value in the runtime environment.
 
 ## Nitro integration
 
@@ -216,7 +229,9 @@ npm run build
 
 The production server or deployment verifier must receive the same secret at runtime. A plain `sha256:` checksum is sufficient for local integrity checks but is not accepted as production authentication.
 
-Since 1.8.5 a build made without the secret no longer produces an artifact the server refuses. It writes a `sha256:` checksum report, and `resux start` and `resux preview` serve it with a warning that the report is not authenticated, while a report modified after the build is rejected. `resux deploy` still refuses it, because deployment verification requires authentication. A blocked verdict, an expired report, a checksum mismatch and a missing report are fatal at start in every configuration.
+Since 1.8.5 a build made without the secret no longer produces an artifact the server refuses. It writes a `sha256:` checksum report, and `resux start` and `resux preview` serve it with a warning that the report is not authenticated, while a report modified after the build is rejected. `resux deploy` still refuses it, because deployment verification requires authentication.
+
+A blocked verdict, an expired report and a checksum mismatch are fatal at start in every configuration. A missing report is fatal too, unless the artifact carries `halal-report.unscanned.json`, the record a compiler-API build writes when it scanned nothing, and neither `RESUX_HALAL_REPORT_SIGNING_SECRET` nor `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED` is set.
 
 When a signed human approval is needed, also provide a separate review secret:
 
