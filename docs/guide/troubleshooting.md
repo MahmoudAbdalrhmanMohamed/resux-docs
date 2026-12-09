@@ -114,6 +114,29 @@ Do not hand-edit `.resux` output.
 
 Check terminal build errors, then use `--trace-build`. Restart only after resolving syntax or watcher exclusions. Generated and dependency directories are intentionally ignored by the source watcher.
 
+## Developing against a local build
+
+To build an app against a local checkout of the framework, install the checkout as a real directory:
+
+```sh
+npm install --install-links /path/to/resux
+```
+
+or pack it and install the tarball:
+
+```sh
+npm pack /path/to/resux
+npm install ./resuxjs-<version>.tgz
+```
+
+Do not use `npm link` or a hand-made symlink for `node_modules/resuxjs`. With a symlink the Nitro step inlines the framework runtime instead of keeping it external, and that inlining is what breaks. On a 1.9 GB machine the build died with exit 137 after node's RSS passed 1.2 GB, and the log showed esbuild transforming `dist/runtime/index.js` (`"import.meta" is not available in the configured target environment ("es2019" + 1 override)`). On a machine with more memory the same build may finish instead, slowly, and produce a server bundle carrying its own copy of the framework runtime. "It may work on a bigger box" is a real possibility, not a safe assumption.
+
+Why it happens: the generated server entry imports `resuxjs/runtime` by bare specifier, and Nitro externalizes a package only when the resolved absolute path sits inside a `node_modules` directory. A symlinked package resolves to the checkout's own `dist/`, which has no `node_modules` segment, so Nitro bundles the runtime into the server output. Setting `externals.external` for `resuxjs` does not change that, and Nitro 2.14 has no `preserveSymlinks` option.
+
+`npm install --install-links <path>` and the tarball install both copy real files under `node_modules`, so the runtime stays external and the build behaves like a registry install.
+
+Measured on 1.8.7 with nitropack 2.14.0 and a minimal app: a registry install, `--install-links`, and a tarball install each built in about 8 s with a 173 KB server entry and served the page; the symlinked install failed on every attempt.
+
 ## Route does not match
 
 ```sh
