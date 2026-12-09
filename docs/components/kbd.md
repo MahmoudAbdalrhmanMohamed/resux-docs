@@ -157,7 +157,7 @@ Example:
 
 ## SSR / resumability / hydration
 
-`RxKbd` itself has **no client state, mount hook, or custom interaction**. Its output can be server-rendered as a simple `<kbd>`.
+`RxKbd` itself has **no client state, mount hook, or custom interaction**. The island's container and its fallback children are server-rendered; the `<kbd>` output is not, and Vue renders it in the browser.
 
 However, `RxKbd` is still defined in `resuxjs/ui`, which is the Vue UI package. If you introduce a Vue island solely to render this static primitive, the island is a much larger runtime decision than the component itself.
 

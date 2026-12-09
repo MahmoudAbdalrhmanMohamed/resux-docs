@@ -347,10 +347,10 @@ Vue UI components can participate in server rendering where the surrounding inte
 This distinction is useful:
 
 ```text
-SSR-compatible ≠ resumable Resux primitive
+Vue component ≠ resumable Resux primitive
 ```
 
-A server-rendered Vue button can appear in HTML, but its Vue event/state semantics still require the Vue runtime boundary that owns it.
+A Vue component in an island is not in the HTML. The container and the fallback children are, and Vue renders the component into the container in the browser, where its event and state semantics need the runtime boundary that owns it.
 
 ## Runtime cost
 

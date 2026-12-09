@@ -163,7 +163,7 @@ A badge such as `New` or `Beta` may be understandable visually next to a heading
 
 ## SSR / resumability / hydration
 
-The badge implementation has no client state, emitted events, or mount-time behavior. Its markup can therefore be server-rendered very cheaply **inside an existing Vue boundary**.
+The badge implementation has no client state, emitted events, or mount-time behavior. The island's container and its fallback children are server-rendered; the badge's own markup is not, so it appears when Vue renders it in the browser, and it adds very little client work.
 
 But `RxBadge` still comes from `resuxjs/ui`, whose components are Vue `defineComponent()` components. If a normal Resux page only needs a static status label, native markup can avoid introducing Vue solely for presentation:
 

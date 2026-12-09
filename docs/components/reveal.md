@@ -119,7 +119,7 @@ Your own CSS/transitions and other third-party animations remain your responsibi
 
 ## SSR behavior
 
-The wrapper and content can be server-rendered. The Web Animation only starts in the browser after Vue mount.
+The island's container and its fallback children are server-rendered; the wrapper and its content are not, so they appear when Vue mounts in the browser. The Web Animation only starts after that mount.
 
 That means important content should not depend on the animation in order to exist:
 
