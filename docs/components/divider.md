@@ -151,7 +151,7 @@ Do not attach click/keyboard behavior to the divider line. Use buttons, disclosu
 
 ## SSR / resumability / hydration
 
-`RxDivider` has no interactive state or client lifecycle requirement of its own. Its output can be server-rendered inside an existing Vue boundary.
+`RxDivider` has no interactive state or client lifecycle requirement of its own. The island's container and its fallback children are server-rendered; the divider's own markup is not, and Vue renders it in the browser.
 
 However, it is still a component from the Vue-based `resuxjs/ui` package. A normal Resux page that only needs a visual separator can use native markup instead of introducing Vue:
 

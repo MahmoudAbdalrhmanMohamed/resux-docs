@@ -109,14 +109,14 @@ That behavior improves accessibility, but your surrounding Vue/application anima
 
 ## SSR behavior
 
-The wrapper/content can be server-rendered. The animation itself cannot run during SSR because the Web Animations API is a browser feature.
+The island's container and its fallback children are server-rendered; the wrapper and its content are not. They appear when Vue mounts in the browser. The animation itself cannot run during SSR because the Web Animations API is a browser feature.
 
 So the lifecycle is:
 
 ```text
-server: render wrapper + content
-browser before Vue mount: content is already visible/present
-browser after Vue mount: optional one-time scale animation
+server: render container + fallback children
+browser before Vue mount: fallback children visible
+browser after Vue mount: component renders, optional one-time scale animation
 ```
 
 Do not hide critical content waiting for the animation unless your own CSS/application deliberately does so.

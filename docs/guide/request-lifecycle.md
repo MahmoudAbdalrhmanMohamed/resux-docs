@@ -537,7 +537,7 @@ Resux SSR/page
        └─ Vue-owned subtree/runtime
 ```
 
-The island may SSR and then hydrate/mount according to the island integration, while the surrounding page remains owned by Resux.
+The island's container and the fallback children it is given are server-rendered. The island's own markup is not: at boot Vue mounts into the container and replaces those children with the island's first render. That has two consequences worth knowing before you use one. The container is empty of the island's content until the Vue runtime has loaded, so an island whose first paint matters is trading server-rendered content for Vue's model. And children passed to an island are fallback-only: they are display content until Vue boots, they never reach the island's `<slot />`, and `trigger="interaction"` already requires children to be present. The surrounding page remains owned by Resux throughout.
 
 This is why “the project uses Vue” and “the whole page hydrates as Vue” are not the same statement.
 

@@ -250,7 +250,7 @@ Do not claim full keyboard/focus/screen-reader behavior without source/tests dem
 
 ## SSR / hydration cost
 
-Component markup may be rendered through Vue SSR, but interaction/state/mount hooks require the Vue runtime boundary. The cost is the island/subtree, not an imaginary Resux zero-JS component contract.
+Component markup is not rendered on the server today. A Vue island reaches the page as its container plus the fallback children it was given, and Vue renders the component into that container in the browser, replacing those children. Interaction, state and mount hooks all require the Vue runtime boundary, and so does the markup itself. The cost is the island subtree, not an imaginary Resux zero-JS component contract.
 
 For built-in resumable media, see [Images and Media](/media/).
 

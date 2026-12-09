@@ -80,7 +80,7 @@ For production dialogs—especially forms, destructive confirmations, and anythi
 
 ## SSR / resumability / hydration
 
-If `open` is true at SSR time, modal markup can be present in Vue SSR output. All closing behavior and open-state synchronization require the Vue island/runtime. This is not a resumable Resux overlay primitive.
+The island's container and its fallback children are server-rendered; the modal's own markup is not. When `open` is true at first render, Vue paints the modal in the browser. All closing behavior and open-state synchronization require the island runtime. This is not a resumable Resux overlay primitive.
 
 ## Complete controlled example
 

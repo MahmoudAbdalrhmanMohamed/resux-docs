@@ -142,7 +142,7 @@ Do not use the `disabled` prop when you only want a visual disabled style—the 
 
 ## SSR / resumability / hydration
 
-The button markup can be server-rendered by Vue, but `RxButton` belongs to `resuxjs/ui`, so event listeners such as `@click` need the Vue island/runtime that owns the component. It is not a zero-JavaScript Resux event primitive.
+The island's container and its fallback children are server-rendered; the button's own markup is not. `RxButton` belongs to `resuxjs/ui`, so Vue renders it in the browser, and event listeners such as `@click` need the island runtime that owns the component. It is not a zero-JavaScript Resux event primitive.
 
 For a navigation action that does not require Vue state, prefer an ordinary Resux link/template pattern rather than hydrating a button only to navigate.
 

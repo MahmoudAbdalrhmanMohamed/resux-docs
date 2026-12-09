@@ -99,7 +99,7 @@ The native input preserves standard semantics and keyboard behavior. Application
 
 ## SSR / resumability / hydration
 
-The input can be included in Vue SSR output, but `v-model` is Vue-owned runtime behavior. A user can see the server-rendered control before Vue starts, but synchronization back to Vue state requires the Vue island/runtime.
+The island's container and its fallback children are server-rendered; the input's own markup is not, so there is no control on the page until Vue has rendered it. `v-model` is Vue-owned runtime behavior: the user sees the control as soon as Vue mounts, and synchronization back to Vue state needs the island runtime.
 
 For forms that can submit through normal HTML without Vue state, consider a native Resux template form to preserve the lowest runtime cost.
 

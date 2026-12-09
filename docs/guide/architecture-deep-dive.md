@@ -372,7 +372,7 @@ A deployment adapter is not merely a hosting tutorial. It determines build/outpu
 | Serialize route state | No | Yes | Read/resume |
 | Route middleware | Generate manifests | Server middleware path | Client middleware path where configured |
 | Reactive DOM update | Generate bindings | Render initial value | Update affected bindings |
-| Vue island | Bundle island | May SSR island markup | Vue owns/hydrates island boundary |
+| Vue island | Bundle island | Renders the island container and its fallback children; the island's own markup is client-only | Vue mounts into the container and replaces the children |
 | Image transform | Generate/configure routes | Transform/cache endpoint may run | Browser requests resulting URL |
 | Client enhancement | Generate manifest | Register metadata | Runs at its trigger |
 

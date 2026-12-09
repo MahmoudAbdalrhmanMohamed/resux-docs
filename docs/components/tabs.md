@@ -71,7 +71,7 @@ The buttons retain native button semantics, but the current implementation does 
 
 ## SSR / resumability / hydration
 
-Initial active classes can be SSR-rendered. Selection and parent panel switching require Vue runtime JavaScript.
+The island's container and its fallback children are server-rendered; the tab markup is not. Vue renders the initial active state in the browser, and selection and parent panel switching require the island runtime.
 
 ## Complete example with explicit panel semantics
 
