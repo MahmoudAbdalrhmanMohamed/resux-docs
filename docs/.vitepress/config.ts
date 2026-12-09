@@ -31,6 +31,7 @@ const architectureGuide = [
   { text: 'Rendering Lifecycle', link: '/guide/rendering-lifecycle' },
   { text: 'Resumability Deep Dive', link: '/guide/resumability-deep-dive' },
   { text: 'Resumability and Handlers', link: '/guide/resumability-handlers' },
+  { text: 'Snapshot at Load', link: '/guide/snapshot-at-load' },
   { text: 'Code to Browser', link: '/guide/code-to-browser' },
   { text: 'Execution Contexts', link: '/guide/execution-contexts' },
   { text: 'Debugging Mental Model', link: '/guide/debugging-mental-model' }
