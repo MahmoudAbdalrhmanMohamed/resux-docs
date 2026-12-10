@@ -91,7 +91,7 @@ Two signature modes exist:
 export RESUX_HALAL_REPORT_SIGNING_SECRET="replace-with-a-long-random-private-secret"
 ```
 
-To require authenticated reports even when no secret is present at runtime, set `halalAI.requireAuthenticated: true` in the policy or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED=true` in the environment. A build with either setting fails when `RESUX_HALAL_REPORT_SIGNING_SECRET` is missing, and so does any build that resolves a deployment target, whether or not either setting is on. At runtime the production server reads only the environment: `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED=true` or a configured `RESUX_HALAL_REPORT_SIGNING_SECRET` makes it reject a report that is not authenticated. The policy setting is not read there, so keep the secret in the runtime environment.
+To require authenticated reports even when no secret is present at runtime, set `halalAI.requireAuthenticated: true` in the policy or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED=true` in the environment. A build with either setting fails when `RESUX_HALAL_REPORT_SIGNING_SECRET` is missing, and so does any halal build that resolves a deployment target, whether or not either setting is on. At runtime the production server reads only the environment: `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED=true` or a configured `RESUX_HALAL_REPORT_SIGNING_SECRET` makes it reject a report that is not authenticated. The policy setting is not read there, so keep the secret in the runtime environment.
 
 Keep the same secret available wherever the production report is verified. Store it in CI/deployment secrets, never in source control or client runtime configuration.
 

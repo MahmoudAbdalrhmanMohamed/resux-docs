@@ -224,7 +224,7 @@ npm run build
 npm run start
 ```
 
-A local build with no secret writes a report with an unauthenticated `sha256:` checksum, and `npm run start` serves it with a warning that the report is not authenticated. A build that resolves a deployment target fails instead, naming the secret and the target: a provider that set one of its own variables, `deploy.target` in the config, or a `NITRO_PRESET` that names a provider. With report authentication enabled (`policy.halalAI.requireAuthenticated` or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED`), even a local build exits 1 rather than writing an unauthenticated report. Set the secret before you build for a deployment, and keep the same value for start, because `resux deploy` refuses an unauthenticated report.
+A local build with no secret writes a report with an unauthenticated `sha256:` checksum, and `npm run start` serves it with a warning that the report is not authenticated. A halal build that resolves a deployment target fails instead, naming the secret and the target: a provider that set one of its own variables, `deploy.target` in the config, or a `NITRO_PRESET` that names a provider. With report authentication enabled (`policy.halalAI.requireAuthenticated` or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED`), even a local build exits 1 rather than writing an unauthenticated report. Set the secret before you build for a deployment, and keep the same value for start, because `resux deploy` refuses an unauthenticated report.
 
 Typical build output includes:
 
