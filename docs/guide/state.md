@@ -62,6 +62,35 @@ The key identifies the value **inside the current component scope**. Another com
 
 Do not use `useState` merely because a value is reactive. For normal local UI state that does not require named serialization, `ref` or `reactive` is clearer.
 
+### Returning state from a composable
+
+A composable can return a `useState` ref, and that is the ordinary way to share state logic between components:
+
+```ts
+// composables/useStudio.ts
+import { useState } from 'resuxjs/runtime'
+
+export function useStudio() {
+  return useState('studio', () => ({ open: true, label: 'Studio' }))
+}
+```
+
+```vue
+<script setup>
+import { useStudio } from '../composables/useStudio'
+
+const studio = useStudio()
+</script>
+
+<template>
+  <p>{{ studio.value.label }}</p>
+</template>
+```
+
+Read that ref through `.value` in the template, the same way you would read any other ref. The compiler decides which setup locals to unwrap by looking at the **name of the initializer**: a local assigned directly from `useState`, `useGlobalState`, `ref`, `computed`, `toRef`, `defineModel` or `useError` is a ref as far as the template is concerned, and a local assigned from a call to your own composable is not, because the compiler cannot see through the call. Reading a member off it directly (`{{ studio.label }}`) therefore reads the property off the ref object, finds nothing, and renders an empty element with no error.
+
+For a composable author the rule is: return the ref and tell callers to read it through `.value`, or return a plain object built from the ref's value if callers should use it directly. The full list the compiler classifies is `TEMPLATE_REF_FACTORY_NAMES` in `src/compiler/index.ts`; it is guarded by a test that calls each name and fails when one does not return a ref, so a name on that list always means a ref.
+
 ## App-wide global state
 
 Use `useGlobalState` when layouts, pages, or separate components intentionally need one shared serialized value:
