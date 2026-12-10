@@ -150,7 +150,7 @@ docker run --rm \
   resux-app
 ```
 
-The build signs the Halal report, so it needs the same secret the runtime gets. The generated `Dockerfile` reads it from a BuildKit secret, which keeps it out of the image and its history. Write the secret to a file that is not committed, pass it for the build, then delete it:
+To sign the Halal report, the build needs the same secret the runtime gets. The generated `Dockerfile` mounts it as a BuildKit secret, and the mount is optional: a build without it still runs, unsigned, as described below. Write the secret to a file that is not committed, pass it for the build, then delete it:
 
 ```sh
 printf '%s' "$RESUX_HALAL_REPORT_SIGNING_SECRET" > .halal-secret
@@ -161,6 +161,8 @@ rm .halal-secret
 A build without that secret succeeds only while report authentication is not enabled: with `policy.halalAI.requireAuthenticated` or `RESUX_HALAL_REPORT_REQUIRE_AUTHENTICATED` on, the build exits 1 before it writes a report. Otherwise it writes a report with an unauthenticated `sha256:` checksum; `resux start` and `resux preview` serve that artifact, and since 1.8.5 they warn that the report is not authenticated. A report whose contents no longer match its checksum is rejected. An unkeyed checksum cannot detect an edit that recomputes it, so it shows the file is intact, not that anyone signed it. What that report cannot do is prove who wrote it, and `resux deploy` still refuses it for that reason. Set the secret in the build and in the runtime before you deploy.
 
 The generated `Dockerfile` runs `npm run build` and `npm run start`, so the project needs both scripts in its `package.json`. A scaffolded app already has them; a hand-written one that only calls `resux` directly fails at the first `RUN` until you add them.
+
+The runtime stage copies the built app with `--chown=node:node`, then runs `RUN chown node:node /app`, then `USER node`, using the `node` user that `node:24-alpine` already provides. The copy's chown already covers everything inside the tree, including the halal guard at `.resux-nitro/plugins/resux-halal-guard.ts`. The second step covers the app directory itself: `WORKDIR` creates `/app` owned by root and `COPY --chown` does not chown the destination directory, so without it the framework's write of its temporary config next to `resux.config.ts` fails with `EACCES`, and the halalAI policy silently falls back to its defaults. If you replace the generated `Dockerfile` with your own, keep all three: `USER node` is what stops it running as root, and the two chowns cover different writes.
 
 The runtime environment file or secret injection must include `RESUX_HALAL_REPORT_SIGNING_SECRET`. Do not copy development `.env` files or source-control credentials into the image. Use BuildKit/runtime secrets where appropriate.
 
