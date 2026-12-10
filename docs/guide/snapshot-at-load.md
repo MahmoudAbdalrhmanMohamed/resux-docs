@@ -32,7 +32,7 @@ export default defineResuxConfig({
 })
 ```
 
-App entries and page entries are merged, and a page entry wins over an app entry with the same target. That is how a badge that lives in a layout gets declared once.
+App entries and page entries are merged, and a page entry wins over an app entry with the same target. That is how a badge that lives in a layout gets declared once. Two entries that share a `path` but name different `key`s collide: both write the same path, and the last one seeded wins.
 
 ## What it will not do
 
@@ -48,9 +48,15 @@ Two cases are reported, naming the target, because both fail silently otherwise:
 
 There is a third report: a target that does not end in an id cannot be resolved against the output, so it is reported as unchecked rather than passed over. A compound selector keeps its trailing id (`span#badge`, `#panel #badge`) and is checked; the rest of the selector is not verified.
 
-**Inside an island.** The island hydrates its own container from the props it resumed with, so a value written into that markup is replaced at hydration. In development the browser logs a hydration mismatch; in production there is no console message at all, and the visitor just sees the value flicker back. Do not declare a snapshot for that value: render it from the island's own resumed state.
+**Inside an island.** The island hydrates its own container from the props it resumed with, so a value written into that markup is replaced at hydration. In development the browser logs a hydration mismatch; in production there is no console message at all, and the visitor just sees the value flicker back. Do not declare a snapshot for that value: render it from the island's own resumed state. What the declaration does get is the report: a target inside a server-rendered island container, or the container itself, is named at build time for prerendered routes and at request time for server-rendered pages. What it does not get is a seeded value, and there is no setting that makes it one. A target beside an island is ordinary static markup, is not reported, and seeds as usual.
 
 **On a node the runtime patches.** A text binding such as `data-rx-text` is written by the runtime from the state it resumed with, so a snapshot there is overwritten when the page resumes. This is the common case for a badge whose number comes from a store: the node looks like plain markup, but the runtime owns it. Do not declare a snapshot for it either. Render it from the state the page resumes with, and accept that it shows the server's value until the runtime runs, which is the trade the marker makes everywhere else.
+
+**Where the value lives decides whether the seed lands.** The seed writes the declared path only where the state the page resumes with already carries it. When the value is the page's own scope state, as `useState('count', () => 1)` makes it, the payload carries it, the seed writes the stored value into it, and the boot resumes from the stored value: with 5 stored, the badge reads 5 at first paint, the payload state is 5, and one click reads 6. When the value is a plain `ref` the component owns, the ref is not serialized, the scope state is empty, the seed has nothing to write, and the runtime's own value patches over the stored one at the next update: 5 at first paint, 2 after a click. Nothing warns about that shape, in development or in production, because an empty scope state is read as nothing to judge rather than as a path that is missing.
+
+The program only seeds a node the runtime patches, which it finds by the `data-rx-text` or `data-rx-text-host` marker. On a plain static node there is no marker, so the stored value is written and stays, which is the case this feature is for.
+
+**A binding whose expression is not the declared path.** The runtime patches the node from the binding's expression, so the next patch reverts the seeded value, and nothing can detect the mismatch: the declaration and the binding are two strings that are never compared.
 
 **A plugin cannot seed it either.** `useGlobalState()` is only available while a Resux component setup runs, so a client plugin that calls it throws, and the boot with it. For a persisted value a component renders, seed it in that component's own setup, guarded so the server does not read storage, and the first client render already has the value. When that component is an island, the value also has to reach the server render, or the seed happens after hydration and the page logs the mismatch described above; `resumeAtLoad` is the flag for that case.
 

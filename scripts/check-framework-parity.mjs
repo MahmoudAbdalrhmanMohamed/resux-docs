@@ -42,6 +42,7 @@ const expectedDestinations = new Map([
   [`${packageName}/runtime/reactivity`, 'docs/reference/reactivity.md'],
   [`${packageName}/runtime/resume`, 'docs/reference/runtime.md'],
   [`${packageName}/runtime/resume-csp`, 'docs/guide/security-caching.md'],
+  [`${packageName}/runtime/snapshot-csp`, 'docs/guide/snapshot-at-load.md'],
   [`${packageName}/runtime/streaming`, 'docs/reference/runtime.md'],
   [`${packageName}/reactivity`, 'docs/reference/reactivity.md'],
   [`${packageName}/compiler`, 'docs/reference/compiler.md'],
