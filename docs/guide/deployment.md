@@ -150,7 +150,7 @@ docker run --rm \
   resux-app
 ```
 
-The build signs the Halal report, so it needs the same secret the runtime gets. The generated `Dockerfile` reads it from a BuildKit secret, which keeps it out of the image and its history. Write the secret to a file that is not committed, pass it for the build, then delete it:
+To sign the Halal report, the build needs the same secret the runtime gets. The generated `Dockerfile` mounts it as a BuildKit secret, and the mount is optional: a build without it still runs, unsigned, as described below. Write the secret to a file that is not committed, pass it for the build, then delete it:
 
 ```sh
 printf '%s' "$RESUX_HALAL_REPORT_SIGNING_SECRET" > .halal-secret
@@ -162,7 +162,7 @@ A build without that secret succeeds only while report authentication is not ena
 
 The generated `Dockerfile` runs `npm run build` and `npm run start`, so the project needs both scripts in its `package.json`. A scaffolded app already has them; a hand-written one that only calls `resux` directly fails at the first `RUN` until you add them.
 
-The runtime stage copies the built app with `--chown=node:node` and then runs as the `node` user that `node:24-alpine` already provides, so the server never runs as root and owns the files it may need to write at boot. If you replace the generated `Dockerfile` with your own, keep both halves: a `COPY --chown=node:node` (or an equivalent `RUN chown -R node:node`) and `USER node`. Without the chown the container starts and then fails on its first write; without `USER node` it runs as root.
+The runtime stage copies the built app with `--chown=node:node`, then runs `RUN chown node:node /app`, then `USER node`, using the `node` user that `node:24-alpine` already provides. The second step matters because `WORKDIR` creates `/app` owned by root and `COPY --chown` does not chown the destination directory itself, so without it the framework's writes into the app root fail with `EACCES`. If you replace the generated `Dockerfile` with your own, keep both the chown and `USER node`: without them the container runs as root, and without the chown of `/app` itself the boot fails when it needs to rewrite the halal guard.
 
 The runtime environment file or secret injection must include `RESUX_HALAL_REPORT_SIGNING_SECRET`. Do not copy development `.env` files or source-control credentials into the image. Use BuildKit/runtime secrets where appropriate.
 
