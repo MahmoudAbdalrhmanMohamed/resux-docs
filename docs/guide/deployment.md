@@ -162,6 +162,8 @@ A build without that secret succeeds only while report authentication is not ena
 
 The generated `Dockerfile` runs `npm run build` and `npm run start`, so the project needs both scripts in its `package.json`. A scaffolded app already has them; a hand-written one that only calls `resux` directly fails at the first `RUN` until you add them.
 
+The runtime stage copies the built app with `--chown=node:node` and then runs as the `node` user that `node:24-alpine` already provides, so the server never runs as root and owns the files it may need to write at boot. If you replace the generated `Dockerfile` with your own, keep both halves: a `COPY --chown=node:node` (or an equivalent `RUN chown -R node:node`) and `USER node`. Without the chown the container starts and then fails on its first write; without `USER node` it runs as root.
+
 The runtime environment file or secret injection must include `RESUX_HALAL_REPORT_SIGNING_SECRET`. Do not copy development `.env` files or source-control credentials into the image. Use BuildKit/runtime secrets where appropriate.
 
 ### Vercel container builds

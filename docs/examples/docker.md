@@ -40,6 +40,8 @@ docker run --rm \
   resux-app
 ```
 
+The image runs as the `node` user and the app is copied with `--chown=node:node`, so the process owns the files it writes at boot. If you edit the `Dockerfile`, keep both: without the chown the container fails on its first write, and without `USER node` it runs as root.
+
 The final `-e` reads the value from the host environment without placing a literal secret in the command.
 
 ## Health check
