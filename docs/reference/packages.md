@@ -31,6 +31,7 @@ Resux requires a modern Node.js runtime. Check the `engines` field of the instal
 | `resuxjs/runtime/reactivity` | Lightweight runtime entry to the standalone Resux reactivity API |
 | `resuxjs/runtime/resume` | Lazy resumable-handler registry and resume bootstrap helpers |
 | `resuxjs/runtime/resume-csp` | `getResumeBootstrapCspHashes()`: SHA-256 CSP hashes of the resume bootstrap, for a strict CSP without `'unsafe-inline'` for scripts. `getBuiltinStyleCspHash()` (1.4.12): the hash of the built-in style block, for `style-src`; `getVideoStyleCspHash()` (1.8.2): the hash of the media player's stylesheet, which only a page that renders a `ResuxVideo` carries; `getInlineScriptCspHash(source)` (1.5.0): the `'sha256-...'` source of an inline head script your app adds |
+| `resuxjs/runtime/snapshot-csp` | `getSnapshotCspHash()` (1.10.0): the `'sha256-...'` source of the snapshot program, the inline script that writes declared persisted values before first paint, for a strict CSP without `'unsafe-inline'` for scripts |
 | `resuxjs/runtime/streaming` | HTML streaming decisions, iterators, and Web ReadableStream helpers |
 | `resuxjs/reactivity` | Focused Resux-native reactivity APIs |
 | `resuxjs/compiler` | Compiler and project-build APIs for tooling; Node/build-time only |
@@ -138,6 +139,7 @@ Use focused runtime subpaths when an integration needs one low-level capability 
 - `resuxjs/runtime/reactivity` — the standalone Resux reactivity API exposed through a runtime-focused path.
 - `resuxjs/runtime/resume` — resumable-handler registry/loading and resume bootstrap utilities.
 - `resuxjs/runtime/resume-csp` — `getResumeBootstrapCspHashes()` and `getInlineScriptCspHash()` for strict CSP setups (see [Security and caching](/guide/security-caching)).
+- `resuxjs/runtime/snapshot-csp` — `getSnapshotCspHash()` for a page that declares a snapshot, so a strict CSP allows the program that writes the stored value before first paint (see [Snapshot at Load](/guide/snapshot-at-load)).
 - `resuxjs/runtime/streaming` — response streaming decisions plus HTML async-iterator and `ReadableStream` helpers.
 
 These are advanced/runtime integration APIs. Application code should prefer higher-level framework APIs unless it specifically needs the lower-level contract.

@@ -185,6 +185,18 @@ When the policy is only a response header, as with the `resux:security` module, 
 
 This was measured in Chrome against a built app with `default-src 'self'; script-src 'self'` plus the bootstrap hashes and the snippet's hash, and no `'unsafe-inline'`: zero violations, the snippet ran, and the page still resumed on the first click. The same app without the snippet's hash reported the block and the snippet did not run.
 
+### The snapshot program by hash
+
+A page that declares a snapshot emits a small inline program that writes the stored value before first paint, and it is not a module or deferred: it has to run as the body is parsed to be worth anything. The program text is identical on every page, so one hash covers every page that emits it. `getSnapshotCspHash()` returns it:
+
+```ts
+import { getSnapshotCspHash } from 'resuxjs/runtime/snapshot-csp'
+
+const snapshotHash = getSnapshotCspHash() // 'sha256-...'
+```
+
+Add it to `script-src`. A page that declares nothing emits neither the program nor its JSON block, so the hash is only needed by an app that declares a snapshot somewhere. The block also carries the page's nonce when one is set, which is what a nonce-based policy uses instead. [Snapshot at Load](/guide/snapshot-at-load) covers what the program does.
+
 ### Allowing more
 
 Start from the baseline and add only what your app uses:
