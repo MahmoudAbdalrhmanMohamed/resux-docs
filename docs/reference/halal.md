@@ -89,6 +89,10 @@ interface ResuxHalalPolicy {
 }
 ```
 
+A policy that cannot be loaded fails the build. `resux build` resolves the policy before it writes the compiled config, so a broken `resux.config.ts` or `resux.halal.config.ts` stops the build instead of shipping a site that scans on the defaults. At runtime the policy is loaded per scan and a load failure refuses rather than passes: a scanned request body gets a 451 with `halal_config_error`, and a scanned response is withheld with the same reason. The server still boots; the refusal is per request, and the next request retries the config.
+
+`stricterRules`, `additionalBlockedCategories` and `internalTeamNotes` are declared in the policy type but no rule reads them, so validation rejects them: setting one is a build error naming the field. Use `halalAI.categories` to set a category action.
+
 ### `defineResuxHalalPolicy()`
 
 ```ts
