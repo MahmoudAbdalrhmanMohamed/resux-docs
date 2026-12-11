@@ -15,7 +15,7 @@ Resux can generate either width-descriptor (`w`) or density-descriptor (`x`) `sr
 />
 ```
 
-When explicit `widths` are available, Resux builds URLs for those positive candidates and emits width descriptors. Candidate width is capped by the source/input `width` when one is supplied and by the implementation's 8192px transform bound.
+When explicit `widths` are available, Resux builds URLs for those positive candidates and emits width descriptors. Candidate width is capped by the `width` prop when one is supplied and by the implementation's 8192px transform bound.
 
 When both base `width` and `height` exist, candidate heights preserve the declared aspect ratio.
 
@@ -37,7 +37,7 @@ This is pragmatic candidate generation, not a browser layout parser. Keep `sizes
 
 ## Density srcset
 
-If no width-candidate path is produced and an intrinsic `width` exists, Resux uses densities (configured or defaulting to `[1, 2]`):
+If no width-candidate path is produced and a `width` is set, Resux uses densities (configured or defaulting to `[1, 2]`):
 
 ```vue
 <ResuxImg
@@ -50,6 +50,10 @@ If no width-candidate path is produced and an intrinsic `width` exists, Resux us
 ```
 
 The generated transforms scale width and height by each density and emit `1x`, `2x`, and `3x` descriptors.
+
+`width` is the **display width** in CSS pixels, not the pixel width of the source file. It becomes the element's `width` attribute, so the browser can reserve the right space before the image loads, and it is the `1x` transform width.
+
+That matters for the density descriptors. Resux does not know how large the source file is, so it labels the candidates it is asked for, and the endpoint serves what the file actually has. A source narrower than `width` times a candidate's density is answered at its own size rather than upscaled: a 1122-pixel source with `width="1122"` and the default densities produces a `2x` URL whose body is still 1122 pixels wide. A DPR-2 browser picks that `2x` candidate and gets `1x` pixels. To get a sharp image at high density, give the source at least `width` times the largest density you emit, or lower `width` to the size the image really renders at.
 
 ## `ResuxPicture`
 
