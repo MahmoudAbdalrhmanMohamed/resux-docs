@@ -105,7 +105,16 @@ const contentSecurityPolicy =
 
 Styles have a hash too, from 1.4.12 (see [Styles by hash](#styles-by-hash)).
 
-`getResumeBootstrapCspHashes()` returns two `'sha256-...'` sources: one for pages with deferred targets and one for pages without. This also works for static and prerendered output.
+`getResumeBootstrapCspHashes()` returns four `'sha256-...'` sources, because the bootstrap text is not the same on every page:
+
+- one for a page with deferred targets and one for a page without, and
+- the same two again for a page that sets `resumeAtLoad`, whose bootstrap carries an extra block.
+
+An app with no page that sets `resumeAtLoad` only ever emits the first two, so joining the whole array into the policy is the safe choice: the extra sources are unused, and a policy that lists an unused hash is not a violation. This also works for static and prerendered output.
+
+From 1.11.0 the bootstrap carries a block that cancels a same-page link click before the browser starts a navigation, which changed the text and so every hash above. A policy pinned against 1.10.x therefore stops matching. Recompute the hashes at build time from the installed version, and do not copy the values out of this page or out of a blog post.
+
+From 1.11.0 the build also refuses a policy whose pinned hash it does not emit for the bootstrap or for the built-in style block, and the error names the hashes that build does emit. That turns a silent break, where the browser blocks the inline script and the page never resumes while the build stays green, into a build failure you can act on.
 
 ### Baseline policy
 
