@@ -279,6 +279,21 @@ export default {
 
 This is the deterministic keyword layer only. Handler results returned as a raw `Response` object are not scanned.
 
+### What `halalAI.runtimeScan: false` turns off
+
+The flag turns off the runtime response layer, and that is all it turns off. Its meaning, in the same terms the code uses:
+
+- With the flag set to `false`, `scanResponse` returns `allow` with no decision attached, before any body is read or hashed. Every rendered page and server-handler result is served as it is, nothing is logged, and nothing is added to the verdict cache. There is no record anywhere that a given response was not inspected.
+- With the flag left out, or set to `true`, the layer runs as described above.
+
+What the flag does not change:
+
+- The build-time scan. `resux build` inspects the project and produces its verdict exactly as before, and the build still fails on content it flags.
+- Request bodies. `readHalalBody` loads the policy for its own rules and does not read this flag, so a flagged request body is still withheld with 451.
+- The halal report and its signature. The report describes the build, not the runtime.
+
+So a project that sets the flag keeps its build guarantee and loses the runtime one: content that only appears while the server runs, such as a database row or an external API payload, is no longer inspected on its way out.
+
 ## Optional AI-assisted classification
 
 The default evaluator is local-first. Optional remote AI classification must be explicitly configured.
