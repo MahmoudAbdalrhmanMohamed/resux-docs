@@ -185,6 +185,15 @@ function evaluateRules(
 
 Use `scanProject()` + `evaluateRules()` when you need the same local scanner/rule engine programmatically without running a guard that may terminate the process.
 
+### When the scanner cannot read or analyze something
+
+The scanner never passes a project it could not read, and it says which way each failure went. The rule is the same everywhere:
+
+- **Something the scanner cannot read stops the build, and the error names the path.** That covers a file it cannot read, a folder it cannot list (every file inside it would go unscanned), an entry that disappears between being listed and being read, a file whose first bytes cannot be read, a file whose text cannot be prepared for the scan, a scan directory or project root that is not there, and a project `package.json` that cannot be read, is not valid JSON, or does not hold a JSON object. A broken file, a wrong path or a broken manifest is a broken build setup, and the build says so instead of scanning around it.
+- **A file the scanner can read but cannot analyze becomes a review finding naming the file.** The constant folder and the dynamic-construct check report this way, including for input too deeply nested for the parser. The built-output pass reports analyzer failures the same way: its findings arrive separately from the text it splits into project and dependency chunks, and they reach the verdict. So does an installed dependency whose own `package.json` cannot be read: that one is a third-party install rather than a broken project, so it does not stop the build, but the package is no longer judged by its name alone without a person seeing it.
+
+Two things are not failures, and they are the only cases where nothing is reported: a project with no `package.json` has no dependencies to judge, and a project that has not been built has nothing in its output to scan. A dependency that is simply not installed is skipped, which is different from one installed with a manifest the scanner cannot read.
+
 ## Lifecycle enforcement
 
 ```ts
