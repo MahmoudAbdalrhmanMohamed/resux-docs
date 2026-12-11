@@ -38,6 +38,8 @@ A method suffix in a server file name, such as `server/api/hello.get.ts`, serves
 
 Exports from `composables/`, `utils/` and `shared/` are auto-imported into pages, components, layouts, the app shell and the error page, whether a name is used in the script or only in the template, and they also feed package analysis. A name that collides with a built-in composable keeps the built-in; import the project export explicitly to use it. `server/utils/` exports are imported into server handlers and server middleware.
 
+The framework's own names are different: an explicit `import { useFetch } from 'resuxjs'` (or `useAsyncData`, or any other runtime composable) works inside a plain `.ts` composable, and a bare global does not. The compiler injects those names into a component's setup scope, and a composable is not one, so a composable has to import what it uses.
+
 ## Mode suffixes
 
 - `.client.ts`
