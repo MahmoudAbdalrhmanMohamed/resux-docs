@@ -112,9 +112,22 @@ Styles have a hash too, from 1.4.12 (see [Styles by hash](#styles-by-hash)).
 
 An app with no page that sets `resumeAtLoad` only ever emits the first two, so joining the whole array into the policy is the safe choice: the extra sources are unused, and a policy that lists an unused hash is not a violation. This also works for static and prerendered output.
 
-From 1.11.0 the bootstrap carries a block that cancels a same-page link click before the browser starts a navigation, which changed the text and so every hash above. A policy pinned against 1.10.x therefore stops matching. Recompute the hashes at build time from the installed version, and do not copy the values out of this page or out of a blog post.
+From 1.11.0 the bootstrap carries a block that cancels a same-page link click before the browser starts a navigation, which changed the text and so every hash above. A policy pinned against 1.10.x therefore stops matching. Recompute the hashes at build time from the installed version, and do not copy the values out of this page or out of a blog post. [What a stale hash costs](#what-a-stale-hash-costs) is the next section, and it is the reason this matters.
 
 From 1.11.0 the build also refuses a policy whose pinned hash it does not emit for the bootstrap or for the built-in style block, and the error names the hashes that build does emit. That turns a silent break, where the browser blocks the inline script and the page never resumes while the build stays green, into a build failure you can act on.
+
+### What a stale hash costs
+
+A hash that does not match the text this build emits costs more than a console warning. The browser blocks the inline bootstrap and nothing else happens: the page still arrives with its server-rendered HTML, but it never resumes, so none of it becomes interactive.
+
+Concretely, on a page whose policy is stale:
+
+- no event handler runs, because the runtime that would attach them never started;
+- a `ResuxLink`, or anything that would call `router.push`, does a full document load instead of a client-side navigation;
+- a form that should submit through the router does a full document load too;
+- nothing the runtime mounts on resume appears, and persisted state the bootstrap would have written before first paint is missing.
+
+The page does not throw, and before 1.11.0 the build did not fail either: the only sign was a Content-Security-Policy violation in the browser console, which nobody reads on a page that looks fine. That is why the hash has to be computed at build time from the installed version rather than copied, and why 1.11.0 fails the build when a pinned hash is not one it emits.
 
 ### Baseline policy
 
