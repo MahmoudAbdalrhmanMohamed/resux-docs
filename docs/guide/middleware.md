@@ -27,7 +27,9 @@ definePageMeta({ middleware: ['auth'] })
 middleware/log.global.ts
 ```
 
-Global middleware runs for every page navigation.
+Global route middleware runs for a page navigation that matches a page. A path that matches no page answers 404 without reaching it: there is no navigation to guard, and running middleware in front of every unmatched URL would put arbitrary work there.
+
+For a redirect that has to cover paths with no page, use route rules or server middleware instead.
 
 ## Route middleware modes
 
