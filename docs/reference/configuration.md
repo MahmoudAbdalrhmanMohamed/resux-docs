@@ -191,6 +191,13 @@ Supported Resux target names:
 
 When `target` is `auto`, Resux can infer deployment behavior from explicit environment variables, provider variables, files such as `vercel.json` or `netlify.toml`, and package scripts. Pin the target when deterministic CI output is more important than automatic detection.
 
+The target decides what your code may use, so it is worth choosing before writing server code:
+
+- `node`, `vercel` and `netlify` run a Node server, so server handlers, filesystem access and Node built-ins are available.
+- `cloudflare` runs the server in a worker, where Node built-ins and the filesystem are not.
+- `static` has no server at all. Only prerendered pages and their payload files are written, a page with dynamic params is not prerendered unless you list it yourself, and a handler has nowhere to run.
+- `auto` infers one of these from environment variables and provider files, so a project that sets none of them keeps the Node default.
+
 See [Deployment](/guide/deployment).
 
 ## `packages`
@@ -208,6 +215,12 @@ packages: {
   }
 }
 ```
+
+What the mode means for the code you write, not only for the build:
+
+- With `lazy: true`, a static import stops giving you the package. Call it through `useLazyPackage(name)`, which loads it on first use.
+- With a package in `clientOnly`, a static import is stubbed on the server and yields no value in the browser either. Read it with `useClientPackage(name)`. The build names the file and the package when it sees a static import of one.
+- With a package in `serverOnly`, there is no client call form at all: `useLazyPackage` and `useClientPackage` reject for it, and the code that uses it has to run on the server.
 
 Read [Third-party Package Integration](/guide/package-integration) before marking packages client-only or server-only.
 
@@ -237,6 +250,8 @@ Use `useResuxImage()` or built-in media components to consume the settings. See 
 
 `video` is available for framework and module video configuration. Runtime video transformation supports MP4/WebM and requires `ffmpeg` when a transform is requested. Keep provider-specific settings documented with the module or application integration that consumes them.
 
+It configures the endpoint that `<ResuxVideo>` and its `qualities` use, so the block does nothing on its own: a video element without a quality list never asks for a transform. A build on a machine with no ffmpeg warns for every file that declares qualities, because those qualities would answer `501` at runtime.
+
 ## i18n
 
 ```ts
@@ -259,6 +274,12 @@ i18n: {
 ```
 
 Enable the corresponding module and read [i18n & Localization](/guide/i18n).
+
+Localized paths are real routes: setting a `strategy` changes the paths your pages answer on, and a page that was at `/about` is at `/en/about` or stays at `/about` depending on the strategy and the default locale. Check your links and your existing URLs before switching it on.
+
+## `snapshot`
+
+`snapshot` declares values that should be present in the first HTML rather than filled in after hydration. It has its own page - [Snapshot at load](/guide/snapshot-at-load) - because the rules about islands and hydration matter more than the field list.
 
 ## A production-oriented example
 
