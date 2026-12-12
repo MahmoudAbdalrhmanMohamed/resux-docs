@@ -265,8 +265,8 @@ The server scans its own responses at request time with the same keyword rules t
 - Rendered HTML pages and server-handler results (strings and JSON objects) are checked before they are sent.
 - A response that matches a blocked or review-required pattern is withheld: the client receives status 451 and a safe body that never echoes the flagged content, and the server logs the route and matched categories.
 - A response with a warning is served and logged.
-- Verdicts are cached by content hash (up to 1000 unique bodies), so a repeated response is essentially free. The first scan of a unique body costs on the order of 1-3 ms per KB. Measured on a 950,135-character server-rendered page: 2.4 s in 1.4.12, 6.2 s in 1.4.11.
-- A body longer than 500,000 characters (256,000 before 1.4.12) cannot be fully inspected within a bounded time and is refused with status 451. Fail-closed keeps uninspected content from passing.
+- Verdicts are cached by content hash (up to 1000 unique bodies), so a repeated response is essentially free: a body scanned once is answered from the cache in about a millisecond. The first scan of a unique body on `resuxjs` 1.11.1 took a median of 14 ms for a 50 KB HTML body and 82 ms for a 400 KB one, over three runs each on one machine in one Node process, with clean bodies that match nothing. That is about 0.2 to 0.3 ms per KB. Measure your own pages before budgeting for them: the cost follows the rule set and the text, not the byte count alone.
+- A body longer than 500,000 characters (256,000 before 1.4.12) is refused with status 451 rather than partially scanned: the scan is bounded, and uninspected content does not pass. A 950 KB body is therefore refused, not scanned, so its cost is the refusal and not a scan time.
 
 ```ts
 export default {
