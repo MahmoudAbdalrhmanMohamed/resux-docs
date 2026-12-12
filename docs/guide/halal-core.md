@@ -283,7 +283,9 @@ This is the deterministic keyword layer only. Handler results returned as a raw 
 
 The flag turns off the runtime response layer, and that is all it turns off. Its meaning, in the same terms the code uses:
 
-- With the flag set to `false`, `scanResponse` returns `allow` with no decision attached, before any body is read or hashed. Every rendered page and server-handler result is served as it is, nothing is logged, and nothing is added to the verdict cache. There is no record anywhere that a given response was not inspected.
+- With the flag set to `false`, `scanResponse` returns the outcome `unscanned`. That is not a pass: `unscanned` means nothing was evaluated, and the verdict carries a null decision to say so. The body is not read, not hashed and not cached. A response nobody scanned is not a halal response, and code that reads `unscanned` as `allow` is the bypass the flag would otherwise create.
+- Every response that leaves this way carries `x-resux-halal: unscanned` in its headers - rendered HTML pages and server-handler results alike - so a proxy, an uptime check or a test can tell an unscanned response from a cleared one.
+- The build says so once, when it reads the policy, naming what the flag stops: a database row, an API payload or a query string echoed into a page is not checked, and those responses go out marked unscanned rather than cleared. The server says so once per process, naming the first route that went out unscanned, rather than once per request.
 - With the flag left out, or set to `true`, the layer runs as described above.
 
 What the flag does not change:
@@ -292,7 +294,7 @@ What the flag does not change:
 - Request bodies. `readHalalBody` loads the policy for its own rules and does not read this flag, so a flagged request body is still withheld with 451.
 - The halal report and its signature. The report describes the build, not the runtime.
 
-So a project that sets the flag keeps its build guarantee and loses the runtime one: content that only appears while the server runs, such as a database row or an external API payload, is no longer inspected on its way out.
+So a project that sets the flag keeps its build guarantee and loses the runtime one, visibly: the build warns, the server warns, and every response it affects is labelled. If a deployment needs those responses cleared, remove the flag, or run the scan in a proxy in front of the server.
 
 ## Optional AI-assisted classification
 
