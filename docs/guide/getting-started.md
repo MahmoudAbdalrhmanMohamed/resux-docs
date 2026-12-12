@@ -18,7 +18,7 @@ node --version
 
 Resux currently has two npm channels:
 
-- `latest`: stable releases (currently 1.8.x)
+- `latest`: stable releases; the current one is named below
 - `next`: prereleases of upcoming versions
 
 The current stable release is **1.11.1**. Check `npm view resuxjs version` before you pin a version; this line goes stale between releases.
