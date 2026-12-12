@@ -59,7 +59,17 @@ Related APIs:
 
 ## Server error responses
 
-Server handlers may return a `Response`, a string, JSON-compatible data, `false`, a redirect result, or an abort result. Unhandled errors produce development diagnostics and a safer production response.
+Server handlers may return a `Response`, a string, JSON-compatible data, `false`, a redirect result, or an abort result. An unhandled error is rendered as the error page, with these rules about what it says:
+
+- A 4xx keeps the message the page or handler wrote. `createError({ statusCode: 404, message: 'No product 9' })` was written for the visitor, so the visitor sees it.
+- A 5xx does not. The message an unexpected error was thrown with can carry a secret, an internal path or a dependency's internals, so a server error in production shows its reason phrase and not its message. The `statusMessage` a page sets on purpose still reaches the page, and the status code's reason phrase is the fallback.
+- `RESUX_DEBUG_ERRORS=1` (`true`, `yes` and `on` work too) keeps a 5xx message in the response. Development always keeps it. The stack is attached in development only, whatever this variable says.
+- A request whose `accept` header prefers `application/json` over `text/html` gets a JSON body instead of the error page: `{ "statusCode", "statusMessage" }`, plus `message` when the response keeps one, with `cache-control: no-store`. A `fetch` to a page route that fails is then something the caller can parse rather than HTML.
+
+```sh
+# Keep the thrown message on a 5xx in a production build, while diagnosing.
+RESUX_DEBUG_ERRORS=1 node .output/server/index.mjs
+```
 
 ## Public files
 
