@@ -113,7 +113,7 @@ Use `data-trigger="page-load"` on the enhancement for an above-the-fold slider, 
 
 With the layout CSS, under `script-src 'self'` and `style-src 'self'` plus the built-in style hash (no `'unsafe-inline'`), the slider started with 0 CSP violations and Prev and Next changed the slide. With `dir="rtl"` on the page the slides run right to left and Next still works. These numbers come from one machine and one browser; measure your own page before relying on them.
 
-**Known gap in the starter:** the `package-compatibility` starter's `/package-tests/swiper` page uses empty `data-rx-prev` and `data-rx-next` elements with no size, so its Prev and Next buttons are not visible in 1.4.12.
+**The starter's controls:** the `package-compatibility` starter's `/package-tests/swiper` page renders its Prev and Next as `<button type="button">` elements carrying Swiper's own `swiper-button-prev` and `swiper-button-next` classes. Those classes are what gives the control its size and draws the arrow, and the enhancement imports `swiper/css/navigation` alongside the other Swiper styles, so the controls are visible and focusable with no extra CSS. Before this, they were empty elements with no size and could not be seen.
 
 ## Google Maps
 
