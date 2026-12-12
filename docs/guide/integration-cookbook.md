@@ -17,7 +17,7 @@ The same rule applies to every integration: **render useful HTML first, then loa
 Those three browser-only tools are not interchangeable, and picking the wrong one is a silent failure rather than an error:
 
 - `packages.mode[name] = 'clientOnly'` keeps the package out of the server build. It is what makes a browser-only SDK safe to depend on at all.
-- `useClientPackage(name)` is how a component or a client enhancement reads that package's values. A static import of a `clientOnly` package is stubbed on the server and yields no value there, so the helper is how you read the package, and the build says so when it sees the import:
+- `useClientPackage(name)` is how a component or a client enhancement reads that package's values. A static import of a `clientOnly` package is stubbed on the server, and it yields no value in the browser either, so the helper is how you read the package, and the build says so when it sees the import:
 
   ```text
   [resux] Warning: pages/index.vue statically imports "rx-needs-window", listed in packages.clientOnly. A static import is stubbed on the server and yields no value there. Read the package with useClientPackage instead.
