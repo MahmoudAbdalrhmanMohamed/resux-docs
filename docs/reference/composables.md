@@ -231,18 +231,37 @@ The returned object has the type [`ResuxRouter`](./runtime.md#resuxrouter).
 
 ### `navigateTo(to, options?)`
 
-Use in middleware or server-aware navigation flows, not in a page's setup:
+Use in middleware or server-aware navigation flows, not in a page's setup. A route middleware gets it for free, but a server route does not: `defineEventHandler` and `createError` come from Nitro's own auto-imports, which every server handler receives, while the Resux composables are auto-imported in the app build only, so in `server/api/*` the name is undefined until you import it.
 
 ```ts
-return navigateTo('/login', { statusCode: 302 })
+// server/api/go.get.ts
+import { navigateTo } from 'resuxjs/runtime'
+
+export default defineEventHandler(() => {
+  return navigateTo('/login', { statusCode: 302 })
+})
+```
+
+In middleware, the same call needs no import:
+
+```ts
+export default defineResuxRouteMiddleware((to) => {
+  if (to.path.startsWith('/admin')) {
+    return navigateTo('/login', { statusCode: 302 })
+  }
+})
 ```
 
 ### `abortNavigation(message?, options?)`
 
-Use in middleware or server-aware navigation flows, not in a page's setup:
+Use in middleware or server-aware navigation flows, not in a page's setup. It is auto-imported in middleware for the same reason as `navigateTo`, and for the same reason a server route has to import it:
 
 ```ts
-return abortNavigation('Not allowed', { statusCode: 403 })
+import { abortNavigation } from 'resuxjs/runtime'
+
+export default defineEventHandler(() => {
+  return abortNavigation('Not allowed', { statusCode: 403 })
+})
 ```
 
 ### `useViewTransition()`
