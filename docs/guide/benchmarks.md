@@ -8,7 +8,7 @@ These are measurements of a freshly generated Resux app on one machine, on one d
 | --- | --- |
 | Date | 2026-12-02 |
 | Resux | `resuxjs` 1.4.8 from npm |
-| App | `npx create-resuxjs@1.4.8 app`, then `resux build` and `resux start` (node-server output) |
+| App | `npx create-resuxjs@1.4.8 app --yes --no-install`, then `npm install resuxjs@1.4.8` in it, then `resux build` and `resux start` (node-server output) |
 | Machine | Linux 6.1, 2 vCPU (virtualized Intel Xeon), about 2 GB RAM |
 | Node.js | v22.23.5 |
 | Browser | Google Chrome 157.0.8103.78 (headless, no cache) |
@@ -16,6 +16,8 @@ These are measurements of a freshly generated Resux app on one machine, on one d
 | Server env | `RESUX_HALAL_REPORT_SIGNING_SECRET` set, no other tuning |
 
 The load client runs on the same two CPUs as the server, so the server did not have the machine to itself.
+
+The second `npm install` is not optional. `create-resuxjs` scaffolds from the framework package it resolves rather than from its own version, so `npx create-resuxjs@1.4.8 app` writes a `package.json` that depends on the current release, not on 1.4.8. Pinning `resuxjs@1.4.8` in the app afterwards is what makes the app the version these numbers describe.
 
 ## Variants
 
@@ -29,7 +31,7 @@ Pages measured: `/` (the scaffold home page: a counter button, a Vue island and 
 
 JavaScript requests made by the browser, counted from the network events, with no cache.
 
-| Variant | Page | JS requests on load | JS transfer on load | JS requests after first click |
+| Variant | Page | JS requests on load | JS transfer on load (uncompressed) | JS requests after first click |
 | --- | --- | --- | --- | --- |
 | Scaffold as generated | `/` | 6 | 381,361 bytes | 1 (the click handler, 11,964 bytes) |
 | Scaffold as generated | `/about` | 5 | 168,224 bytes | no button on the page |
@@ -41,7 +43,7 @@ Both tables were measured on 2026-12-02 with `resuxjs` 1.4.8. An earlier version
 
 `/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. In the scaffold as generated, `/about` has no interactive code but still loads the client runtime (two files) and three plugin modules. On `/` the Vue island adds its own module. The minimal template loads nothing until the first click, and then loads the client runtime and the handler.
 
-The transfer size is the bytes on the wire for the script responses of that page load. The handler fetched after the click is a separate request and is not included in that number here.
+The transfer size is the uncompressed byte count of the script responses for that page load: the files were fetched with `Accept-Encoding: identity`, so the column is what those files weigh, not what a compressing server sends, which is roughly a third of it for this content. A compressed figure is not given here because the numbers above were not collected with compression on. The handler fetched after the click is a separate request and is not included in that number here.
 
 ## Results: server throughput
 
