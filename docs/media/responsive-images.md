@@ -132,6 +132,8 @@ For an image preload, Resux can include:
 
 That lets the browser discover the responsive priority image from head output without waiting for client JavaScript.
 
+A priority picture preloads its first `<source>`, in document order, and that choice is static: a source with `media` conditions is not matched against the viewport at build time, so the preload can name a file some visitors will not use.
+
 ## Choosing `sizes`
 
 Use `sizes` to describe the image's **rendered layout width**, not the physical source width. For example:
