@@ -68,3 +68,7 @@ resux inspect seo --json
 ## Localized layouts
 
 Layouts do not need separate copies for each locale. Use i18n helpers and the current route locale inside the same component.
+
+A layout outlives a client navigation, so `useRoute()` is the one value it cannot follow: the route is a snapshot of the
+setup it was read in ([composables](../reference/composables.md)). Read `route.path` in the page that navigates, and
+take the current locale from `useI18n()`, whose `locale` is a `Readonly<Ref<string>>` and does update.

@@ -213,6 +213,12 @@ route.origin
 route.userAgent
 ```
 
+The route is the route for the setup it was read in. It is a value, not a reactive object: it does not move when the
+page navigates. A page is rebuilt from a fresh payload on every navigation, so a page always reads the route it is
+showing. A layout is kept in place across a client navigation ([routing](../guide/routing.md)), so a route read in a
+layout still holds the path the layout was first rendered with. Read `route.path` in the page, and for the current
+locale use `useI18n()`'s `locale`, which is a `Readonly<Ref<string>>` ([i18n](./i18n.md)), rather than `route.path`.
+
 ### `useRouter()`
 
 ```ts
