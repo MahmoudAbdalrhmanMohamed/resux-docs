@@ -175,6 +175,32 @@ Policy configuration may make enforcement stricter. Core blocking behavior is no
 
 When loading `resux.config.ts` or `resux.halal.config.ts`, Halal Core and the Resux CLI automatically load `.env.local` and `.env` from the application root (`.env.local` takes precedence over `.env`, existing process environment variables are never overwritten, `export ` prefixes and unquoted `#` inline comments are stripped, and `VITE_*` variables are left to Vite's mode-aware `.env.<mode>` resolution). Temporary transpiled config files are resolved in the project root and cleaned up immediately without creating `.resux/server` prematurely.
 
+## Per-category actions
+
+A project can give a category its own action. The engine reads `halalAI.categories`, a map from category name to one of four actions, and falls back to the built-in default for any category the map does not name.
+
+```ts
+// resux.halal.config.ts
+import { defineResuxHalalPolicy } from 'resuxjs/halal'
+
+export default defineResuxHalalPolicy({
+  projectName: 'Family Marketplace',
+  halalAI: {
+    categories: {
+      gambling: 'block',   // the default for this one, written out
+      violence: 'review'   // a human reads it instead of the build failing
+    }
+  }
+})
+```
+
+- `block` fails the build.
+- `review` turns the finding into `review_required`, which a signed review approval can clear.
+- `warn` reports the finding and lets the build pass.
+- `allow` drops the finding for that category.
+
+The category names are the ones the report lists (`gambling`, `ribaFinance`, `alcohol`, `adultContent`, `violence`, `haram_business`, and the rest). A name that matches no rule simply never applies, so a misspelled category changes nothing: check the category in a report before relying on it. Categories cannot be used to weaken the core blocking rules, and `halalAI.enabled: false` is rejected outright.
+
 ## What the build scanner reads
 
 The source scan reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `package-lock.json`, and, outside the source folders, `dist`, `build` and anything listed in `.gitignore`. Inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` and `shared` the scanner ignores neither `.gitignore` nor folders named `build` or `dist`, because the build bundles those files.

@@ -88,6 +88,12 @@ interface ResuxHalalPolicy {
 }
 ```
 
+### Fields the policy type declares but the scan does not read
+
+`stricterRules` and `internalTeamNotes` are in `ResuxHalalPolicy` and no rule reads them, so setting either one fails the build with `Unsupported configuration field` rather than quietly doing nothing. They stay in the type until they are either implemented or removed. For per-category behaviour, use [`halalAI.categories`](/guide/halal-core#per-category-actions), which the engine does read.
+
+`additionalBlockedCategories` used to be listed here and has been removed from the type for the same reason: a list of category names blocks nothing when a name is misspelled, while `halalAI.categories` gives a category an action that either matches or does not. Setting it still fails the build, and the error points at that replacement.
+
 ### `defineResuxHalalPolicy()`
 
 ```ts
