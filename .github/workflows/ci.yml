@@ -1,9 +1,10 @@
 name: Documentation CI
 
 on:
+  # A push to main used to skip every check this workflow runs, so the only thing standing between a direct push and
+  # the published site was the deploy job: navigation coverage, framework parity, the API surface claims, the build and
+  # the URL forms were never evaluated for the commit that shipped. Main now runs the same jobs a pull request does.
   push:
-    branches-ignore:
-      - main
   pull_request:
     branches:
       - main
@@ -41,6 +42,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Test the CI trigger configuration
+        run: npm run test:ci-triggers
 
       - name: Check documentation navigation coverage
         run: npm run check:navigation

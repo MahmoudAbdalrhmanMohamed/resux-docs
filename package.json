@@ -11,7 +11,8 @@
     "check:trailing-slash": "node scripts/check-trailing-slash-pages.mjs",
     "check:framework-parity": "node scripts/check-framework-parity.mjs .framework/resux",
     "check:api-surface": "node scripts/check-api-surface.mjs",
-    "test:api-surface": "node --test scripts/check-api-surface.test.mjs"
+    "test:api-surface": "node --test scripts/check-api-surface.test.mjs",
+    "test:ci-triggers": "node --test scripts/check-ci-triggers.test.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
