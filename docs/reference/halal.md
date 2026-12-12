@@ -82,7 +82,6 @@ interface ResuxHalalPolicy {
   description?: string
   reviewContact?: ReviewContact
   stricterRules?: StricterRules
-  additionalBlockedCategories?: string[]
   evidence?: ReviewEvidence[]
   internalTeamNotes?: string
   halalAI?: HalalAIConfig
