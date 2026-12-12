@@ -199,7 +199,7 @@ The package also publishes focused runtime subpaths for integrations that do not
 | Import | Primary surface |
 | --- | --- |
 | `resuxjs/runtime/core` | Browser enhancement scheduling and trigger types |
-| `resuxjs/runtime/router` | Three exports: `isLocalClientNavigation`, `normalizeClientPath` and `navigateClient` - same-origin navigation classification, URL normalization, and a client navigation call. Route CSS preloading and View Transitions are not exported here; they run inside the runtime when it swaps a route, and the composable form of the transition is `useViewTransition` from `resuxjs` or `resuxjs/runtime` |
+| `resuxjs/runtime/router` | Three exports: `isLocalClientNavigation`, `normalizeClientPath` and `navigateClient` - same-origin navigation classification, URL normalization, and a client navigation call. Route CSS preloading and View Transitions are not exported here; they run inside the runtime when it swaps a route, and the composable form of the transition is exported from `resuxjs` and `resuxjs/runtime`, not from this subpath |
 | `resuxjs/runtime/reactivity` | Runtime-focused re-export of standalone Resux reactivity |
 | `resuxjs/runtime/resume` | Lazy resumable-handler registry/loading and resume bootstrap utilities |
 | `resuxjs/runtime/streaming` | Streaming eligibility, async HTML streaming, buffering, and Web `ReadableStream` creation |
