@@ -27,6 +27,20 @@ export default defineResuxConfig({
 })
 ```
 
+The same options can be written under a top-level `icons` key instead of in the tuple, which is the shape the changelog uses:
+
+```ts
+// resux.config.ts
+export default defineResuxConfig({
+  modules: ['resuxjs/icons'],
+  icons: {
+    collections: ['lucide', 'ph', 'mdi'],
+  },
+})
+```
+
+Both forms work and the tuple wins where they collide. A collection named in `collections` is a promise the build keeps: before any template compiles it fetches the icons that collection serves, and an icon in a configured collection that cannot be resolved fails the build, naming the collection and the `@iconify-json` package that would have resolved it offline. An icon from a collection nobody configured keeps the old behaviour, a placeholder with a warning.
+
 ## Options reference
 
 | Option | Type | Default | Description |
