@@ -82,6 +82,19 @@ export interface ResuxFontFamilyInput {
 | `faces` | `ResuxFontFaceInput[]` | `undefined` | Specific `@font-face` definitions for multi-weight/style local fonts. |
 | `strategy` | `'eager' \| 'preload' \| 'lazy'` | inherits module | Loading strategy override for this family. |
 
+### Italic faces and preload
+
+An italic or oblique face is not preloaded by default, even in a family whose strategy is `preload`. The browser only fetches an italic face when italic text renders, so preloading it puts a file most pages never ask for on the critical path. Set `preload: true` on the face, or on the family, when a page shows italic text above the fold:
+
+```ts
+faces: [
+  { src: '/fonts/ideal-regular.woff2', weight: 400 },
+  { src: '/fonts/ideal-italic.woff2', weight: 400, style: 'italic', preload: true }
+]
+```
+
+The `@font-face` rule is emitted either way, so italic text still renders from the local file.
+
 ## Semantic Named Weights
 
 Resux accepts standard CSS numeric weights or any of the following semantic aliases:
