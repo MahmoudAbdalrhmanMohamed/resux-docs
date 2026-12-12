@@ -73,7 +73,7 @@ export interface ResuxFontFamilyInput {
 | --- | --- | --- | --- |
 | `name` | `string` | *(required)* | Name of the font family. |
 | `provider` | `'google' \| 'local' \| 'remote'` | `'google'` | Provider determining font resolution. |
-| `weights` | `Array<number \| string \| ResuxFontWeightName>` | `[]` | List of weights to include. Accepts numeric values (`400`), ranges (`'100..900'`), or semantic names (`'bold'`). |
+| `weights` | `Array<number \| string \| ResuxFontWeightName>` | *(unset: the variable range)* | Weights to include. Accepts numeric values (`400`), ranges (`'100..900'`), or semantic names (`'bold'`). Leave it out and a Google family is requested as one variable face over its weight range. |
 | `display` | `ResuxFontDisplay` | `'swap'` | CSS `font-display` value. |
 | `fallbacks` | `string[]` | `[]` | List of fallback fonts. Resux invokes `fontaine` to calculate and emit zero-CLS fallback metrics (`size-adjust`, `ascent-override`, `descent-override`). |
 | `variable` | `string` | `undefined` | CSS custom property to define (e.g. `'--font-inter'`). |
@@ -81,6 +81,18 @@ export interface ResuxFontFamilyInput {
 | `src` | `string \| ResuxFontSourceInput \| ...` | `undefined` | File path or URL for local or remote font files. |
 | `faces` | `ResuxFontFaceInput[]` | `undefined` | Specific `@font-face` definitions for multi-weight/style local fonts. |
 | `strategy` | `'eager' \| 'preload' \| 'lazy'` | inherits module | Loading strategy override for this family. |
+
+### Leaving `weights` out
+
+A family requested without weights asks Google for its variable weight range, so every weight the page uses is the
+weight it renders at. Naming weights pins a discrete set instead, and a set can only serve the weights it names: a
+request for a weight between two of them is snapped by the browser to the nearest face, which changes text width by up
+to about 1.5% and renders a weight you did not ask for. At a weight the set does declare, the static face and the
+variable face measure identically.
+
+A family that does not serve a variable range keeps a single default face. The range is confirmed at build time, and
+the build warns when it cannot confirm it, when a configured family's weights do not cover a weight the app asks for,
+and when a family configures no weights while the app asks for more than one.
 
 ### Italic faces and preload
 
