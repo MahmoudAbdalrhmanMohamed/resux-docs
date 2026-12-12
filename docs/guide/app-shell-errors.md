@@ -63,7 +63,7 @@ Server handlers may return a `Response`, a string, JSON-compatible data, `false`
 
 - A 4xx keeps the message the page or handler wrote. `createError({ statusCode: 404, message: 'No product 9' })` was written for the visitor, so the visitor sees it.
 - A 5xx does not. The message an unexpected error was thrown with can carry a secret, an internal path or a dependency's internals, so a server error in production shows its reason phrase and not its message. The `statusMessage` a page sets on purpose still reaches the page, and the status code's reason phrase is the fallback.
-- `RESUX_DEBUG_ERRORS=1` (`true`, `yes` and `on` work too) keeps a 5xx message in the response. Development always keeps it. The stack is attached in development only, whatever this variable says.
+- `RESUX_DEBUG_ERRORS=1` (`true`, `yes` and `on` work too) keeps a 5xx message in the response but not its stack, which is attached in development only, whatever this variable says: the switch is named for errors, and it shows the reason, not the trace.
 - A request whose `accept` header prefers `application/json` over `text/html` gets a JSON body instead of the error page: `{ "statusCode", "statusMessage" }`, plus `message` when the response keeps one, with `cache-control: no-store`. A `fetch` to a page route that fails is then something the caller can parse rather than HTML.
 
 ```sh
