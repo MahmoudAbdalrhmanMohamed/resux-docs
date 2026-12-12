@@ -65,7 +65,7 @@ interface HalalAIConfig {
   scanDependencies?: boolean
   /** Final pass over the built `.output`. On by default; hits are review-required. */
   scanBuiltOutput?: boolean
-  /** Scan rendered pages and server-handler results at request time. On by default. */
+  /** Scan rendered pages and server-handler results at request time. Always on: `false` is refused at config load. */
   runtimeScan?: boolean
   /** A response longer than this is refused with 451 instead of passing uninspected. Default 500000. */
   runtimeScanMaxCharacters?: number

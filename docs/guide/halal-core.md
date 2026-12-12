@@ -272,28 +272,26 @@ The server scans its own responses at request time with the same keyword rules t
 ```ts
 export default {
   halalAI: {
-    runtimeScan: true,                // default; false turns response scanning off
     runtimeScanMaxCharacters: 500000, // default; bodies beyond this are refused
   },
 };
 ```
 
+The scan cannot be turned off. `halalAI.runtimeScan: false` is rejected at config load, because this is the only layer that reads content which exists only while the server runs, and nothing else inspects that content on its way to the browser. The ceiling is the supported way to serve a larger body.
+
 This is the deterministic keyword layer only. Handler results returned as a raw `Response` object are not scanned.
 
-### What `halalAI.runtimeScan: false` turns off
+### Why the scan cannot be turned off
 
-The flag turns off the runtime response layer, and that is all it turns off. Its meaning, in the same terms the code uses:
+`halalAI.runtimeScan: false` was documented and never took effect in a deployment: the server read its policy from the working directory, so a project's `halalAI` block was ignored and the scan ran on the defaults either way. A switch that promises a bypass and delivers a silent one is worse than no switch, so it is now refused at config load with a message that says the scan is the only layer reading request-time content and that `halalAI.runtimeScanMaxCharacters` is the way to serve a larger body.
 
-- With the flag set to `false`, `scanResponse` returns `allow` with no decision attached, before any body is read or hashed. Every rendered page and server-handler result is served as it is, nothing is logged, and nothing is added to the verdict cache. There is no record anywhere that a given response was not inspected.
-- With the flag left out, or set to `true`, the layer runs as described above.
+What the ceiling changes, and what it does not:
 
-What the flag does not change:
+- Raising it lets the scan read a larger body. It does not remove the scan: a body still has to pass the same rules.
+- A body over the ceiling is refused, never served uninspected.
+- Request bodies (`readHalalBody`) are governed by their own path and are withheld with 451 when they are flagged.
 
-- The build-time scan. `resux build` inspects the project and produces its verdict exactly as before, and the build still fails on content it flags.
-- Request bodies. `readHalalBody` loads the policy for its own rules and does not read this flag, so a flagged request body is still withheld with 451.
-- The halal report and its signature. The report describes the build, not the runtime.
-
-So a project that sets the flag keeps its build guarantee and loses the runtime one: content that only appears while the server runs, such as a database row or an external API payload, is no longer inspected on its way out.
+A policy that reaches the server is the one the build shipped. A deployment resolves it from the compiled config in its own build output, not from the directory the host started the process in, so the settings above hold wherever the server runs.
 
 ## Optional AI-assisted classification
 
