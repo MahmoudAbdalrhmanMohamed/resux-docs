@@ -27,6 +27,18 @@ export default defineResuxConfig({
 })
 ```
 
+### Build cache
+
+A collection named in `collections` is resolved at build time, and what the build fetches is kept in `<buildDir>/icons-cache`, keyed by collection and name. A build that already fetched an icon reads it from there instead of asking the network again; the build log says how many were fetched and how many came from the cache, and where the directory is.
+
+To fetch everything again, delete that directory:
+
+```bash
+rm -rf .resux/icons-cache
+```
+
+There is no other switch. A missing, unreadable or corrupt entry is treated as a miss, and a cache that cannot be written makes the build slower rather than failing it.
+
 ## Options reference
 
 | Option | Type | Default | Description |
