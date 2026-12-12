@@ -80,7 +80,7 @@ Do not pass functions, live refs, class instances, DOM nodes, open connections, 
 
 ## What the server renders
 
-The server renders the island container and whatever children the island is given, and nothing else. The island's own markup is rendered by Vue in the browser, into that container, replacing the children on the first render.
+The server renders the island itself, into the page, and the browser picks that markup up rather than replacing it.
 
 ```vue
 <VueIsland name="ReviewEditor" :props="{ draft: id }">
@@ -88,9 +88,15 @@ The server renders the island container and whatever children the island is give
 </VueIsland>
 ```
 
-That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs that content inside its slot has no route to it today: island props must be JSON-compatible, so markup cannot be passed that way either. `trigger="interaction"` already requires children, because the first interaction needs a reachable target.
+What is in the HTML:
 
-The practical consequence is that an island costs its subtree its server-rendered content: the container is empty of the island's markup until Vue boots. On an island page about 136 KB gzip of island JavaScript, the Vue chunk plus the Resux client runtime, downloads before anything appears in the container. That is the wait the fallback children fill, and the reason anything that has to be in the HTML belongs outside the island.
+- The container, carrying `data-rx-vue-ssr`, holds the island component's own server-rendered markup. A page does not ship an empty container for an island it could render.
+- The children you passed are not the island's content and never reach its `<slot />`. They sit beside the container inside an inert `<template data-rx-vue-fallback>`, which the browser removes after the island mounts.
+- The container is the same element before and after mount, so it is a stable hook for your own CSS and scripts. It gains `data-rx-vue-status="mounted"` once the island is live.
+
+Three cases keep the older shape, where the container ships with the fallback children and no island markup: an island with `trigger="interaction"`, an island marked client-only, and an island whose server render throws. Those are the cases where the server either cannot or must not render the island, and the fallback children are what the visitor sees until the runtime arrives. `trigger="interaction"` already requires children, because the first interaction needs a reachable target.
+
+The consequence for weight is narrower than it used to be: an island page still downloads its island JavaScript - on one measured page about 136 KB gzip of Vue chunk plus the Resux client runtime - but the content is already in the HTML, so that download is what makes the island interactive rather than what makes it appear. Anything that has to be in the HTML is fine inside the island; what an island cannot give you is content inside its slot that only the children were carrying.
 
 ## Island styles
 
