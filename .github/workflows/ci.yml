@@ -54,6 +54,12 @@ jobs:
       - name: Check API surface claims against the published package
         run: npm run check:api-surface
 
+      - name: Test the API table check
+        run: npm run test:doc-api-tables
+
+      - name: Check the names in the API tables against the published package
+        run: npm run check:doc-api-tables
+
       - name: Build documentation
         run: npm run build
 

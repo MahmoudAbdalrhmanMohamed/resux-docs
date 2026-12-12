@@ -1,0 +1,7 @@
+{
+  "note": "Names the docs may write in a table cell without the entry exporting them. Every entry needs a reason, so this cannot quietly become a dumping ground.",
+  "names": {
+    "RxAutoAnimate": "A component the docs name as a built-in; the check reads components separately through api-index.md",
+    "ResuxVideo": "A component, not an export; components are verified through the Rx* claims in api-index.md"
+  }
+}
