@@ -15,7 +15,7 @@ type ResuxPackageMode =
 | Mode | Use it when |
 | --- | --- |
 | `ssr` | The package is safe to import and execute during server rendering |
-| `clientOnly` | The package requires `window`, `document`, canvas, browser storage, or another browser API |
+| `clientOnly` | The package requires `window`, `document`, canvas, browser storage, or another browser API. It is kept out of the server build, and a component reads its values through `useClientPackage` - a static import gives the component a server-side stub with no value |
 | `serverOnly` | The package contains secrets, filesystem access, database clients, or Node-only behavior |
 | `progressive` | HTML should render first and the package should enhance a specific element later |
 
@@ -45,7 +45,7 @@ export default defineResuxConfig({
 | Field | Description |
 | --- | --- |
 | `lazy` | Enable lazy package loading globally or for selected package names |
-| `clientOnly` | Packages that must never execute during SSR |
+| `clientOnly` | Packages that must never execute during SSR. A component that needs one calls `useClientPackage`; a static import is stubbed on the server |
 | `serverOnly` | Packages that must never enter client output |
 | `mode` | Per-package execution mode |
 | `css` | Global or per-package CSS imports |

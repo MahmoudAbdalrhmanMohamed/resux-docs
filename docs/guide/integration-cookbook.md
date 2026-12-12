@@ -10,9 +10,15 @@ The same rule applies to every integration: **render useful HTML first, then loa
 | --- | --- | --- |
 | SSR-safe library | parsing, validation, date/utility functions | `packages.mode[name] = 'ssr'`, normal imports |
 | Progressive DOM enhancement | carousels, charts, players, editors | `progressive`, `defineClientEnhancement`, `useClientEnhancement` |
-| Browser-only SDK | maps, camera, payment elements | `clientOnly`, `useClientPackage`, `.client` plugin |
+| Browser-only SDK | maps, camera, payment elements | `clientOnly` mode, `useClientPackage` to read it, a `.client` plugin to run it once |
 | Vue component tree | complex Vue wrappers and stateful widgets | `<VueIsland>` + explicit component imports |
 | Server-only SDK | private auth/admin clients, database/service secrets | `serverOnly`, server handlers/APIs |
+
+Those three browser-only tools are not interchangeable, and picking the wrong one is a silent failure rather than an error:
+
+- `packages.mode[name] = 'clientOnly'` keeps the package out of the server build. It is what makes a browser-only SDK safe to depend on at all.
+- `useClientPackage(name)` is how a component or a client enhancement reads that package's values. A component that imports a `clientOnly` package statically gets a stub on the server and no value from it, so the helper is the supported way to call one.
+- A `.client` plugin is for code that has to run once in the browser at startup, not for reading a package from a component.
 
 Recommended project structure:
 

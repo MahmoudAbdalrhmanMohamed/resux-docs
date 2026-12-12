@@ -122,7 +122,7 @@ Resux calls enhancement cleanup during navigation or explicit disposal.
 - `runtimeConfig.public` is serialized.
 - Plugin and middleware suffixes control server/client participation.
 - `serverOnly` packages must never be imported by browser sources.
-- `clientOnly` packages should not be executed during SSR.
+- `clientOnly` packages do not execute during SSR: the server build carries a stub, so a component that needs the package's values calls `useClientPackage` rather than importing it.
 - `progressive` packages should activate through an adapter or enhancement trigger.
 
 Use [Third-party Packages](/guide/package-integration) and [Plugins](/guide/plugins) for concrete patterns.
