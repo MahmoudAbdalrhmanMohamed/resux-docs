@@ -29,6 +29,8 @@ Avoid rendering the page twice by placing both `<ResuxPage />` and a layout that
 
 `error.vue` can render not-found and server errors. It may read the current error through `useError()`.
 
+The error page renders inside `app.vue` and the layout, the same way a page does, so it should be the content only: a shell, a header or a footer in `error.vue` renders a second one inside the layout's, which is how a page ends up with two site headers.
+
 ```vue
 <script setup lang="ts">
 const error = useError()
