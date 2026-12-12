@@ -195,6 +195,8 @@ Use the static target only for routes proven to be build-stable.
 Halal Core is automated policy tooling, not an official religious or legal decision.
 
 - false positives and false negatives are possible
+- a rendered page or server-handler result over 500,000 characters is refused with `451` rather than passing uninspected. The body says so (`content_too_large_to_scan`) and names the key that raises the ceiling, `halalAI.runtimeScanMaxCharacters`; a route that legitimately serves larger bodies has to set it deliberately
+- the runtime scan reads rendered pages and server-handler results, not a handler result returned as a raw `Response` object
 - `review_required` currently uses a manual file exchange
 - no automatic email, upload, or GitHub issue is created by the framework
 - HMAC signatures authenticate the configured key holder, not the reviewer’s qualifications

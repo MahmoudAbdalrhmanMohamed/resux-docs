@@ -183,7 +183,7 @@ The source scan reads project text files, including `public/` and `assets/`. It 
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 100 MB fails the build rather than being partly scanned.
 - Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
 
-Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. Use the runtime guard for dynamic content.
+Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. A value that only exists at request time is not seen by this pass at all; it is seen on the way out, by [the runtime response scan](#runtime-response-scanning).
 
 ## The second pass over the built output
 
@@ -200,7 +200,7 @@ The keyword rules match normalized text, so common ways of hiding a blocked word
 
 From 1.4.8 the scanner also works out words that code builds from literals, without running the code. It reads the code as a syntax tree and computes pure string, number and array operations on literal values and on variables declared once with `const`: concatenation and template strings, `atob` and `Buffer.from` with base64 or hex, `String.fromCharCode` (including spread and `.map`), `.split().reverse().join()`, `.replace()`, `.slice()`, case changes and `decodeURIComponent`. The computed text is then checked by the same rules as plain text, so `atob("Y2FzaW5v")` fails the build like `casino`. This covers `.ts .js .mjs .cjs .mts .cts .jsx .tsx` files and the script and template parts of `.vue`, `.astro`, `.svelte`, `.html` and `.htm` files. It is bounded: very large or deeply nested expressions are skipped, not guessed.
 
-The scanner cannot see a value that exists only at run time, such as one read from an environment variable, a request or a database. The optional AI second opinion and the runtime guard are the layers that can review those.
+The scanner cannot see a value that exists only at run time, such as one read from an environment variable, a request or a database. The optional AI second opinion and [the runtime response scan](#runtime-response-scanning) are the layers that can review those.
 
 `baccarat` is judged by context. The perfume "Baccarat Rouge 540" and baccarat crystal do not block a build when a fragrance or crystal word is next to the term and the text has no gambling signal. A bare `baccarat`, or any gambling signal in the same text, still blocks. Every other gambling word stays a hard block.
 
@@ -263,10 +263,11 @@ A model can be wrong, and the text it reads can try to steer it. That is why it 
 The server scans its own responses at request time with the same keyword rules the build uses. It is on by default.
 
 - Rendered HTML pages and server-handler results (strings and JSON objects) are checked before they are sent.
-- A response that matches a blocked or review-required pattern is withheld: the client receives status 451 and a safe body that never echoes the flagged content, and the server logs the route and matched categories.
+- A response that matches a blocked or review-required pattern is withheld: the client receives status 451 and a safe body that never echoes the flagged content, and the server logs the route and matched categories. The body carries `content_withheld`.
 - A response with a warning is served and logged.
 - Verdicts are cached by content hash (up to 1000 unique bodies), so a repeated response is essentially free. The first scan of a unique body costs on the order of 1-3 ms per KB. Measured on a 950,135-character server-rendered page: 2.4 s in 1.4.12, 6.2 s in 1.4.11.
-- A body longer than 500,000 characters (256,000 before 1.4.12) cannot be fully inspected within a bounded time and is refused with status 451. Fail-closed keeps uninspected content from passing.
+- A body longer than 500,000 characters (256,000 before 1.4.12) cannot be fully inspected within a bounded time and is refused with status 451. Fail-closed keeps uninspected content from passing. That refusal is not a finding about the content: the body carries `content_too_large_to_scan`, names the body's size, the limit and `halalAI.runtimeScanMaxCharacters`, and says the content was not judged. An ordinary list endpoint, report export or large table that crosses the ceiling therefore fails closed until the project raises it deliberately.
+- A response withheld because the project's policy could not be loaded carries `halal_config_error` and says the response was not checked.
 
 ```ts
 export default {
