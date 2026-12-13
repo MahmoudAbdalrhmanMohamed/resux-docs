@@ -79,7 +79,7 @@ Choose `alt` based on meaning:
 
 ## SSR / resumability / hydration
 
-Avatar rendering is non-interactive. The island's container and its fallback children are server-rendered; the avatar's own markup is not, and there is no avatar-specific client behavior once Vue renders it. Do not create a Vue island only to render a static avatar when native Resux markup is enough.
+Avatar rendering is non-interactive. The island is server-rendered from the same props the browser mounts it with, so the avatar's markup is in the HTML, and there is no avatar-specific client behavior once Vue hydrates it. Do not create a Vue island only to render a static avatar when native Resux markup is enough.
 
 ## Related
 

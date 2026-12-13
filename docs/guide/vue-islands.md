@@ -80,7 +80,7 @@ Do not pass functions, live refs, class instances, DOM nodes, open connections, 
 
 ## What the server renders
 
-The server renders the island container and whatever children the island is given, and nothing else. The island's own markup is rendered by Vue in the browser, into that container, replacing the children on the first render.
+The server renders the island container, the island's own markup from the same props the browser mounts with, and whatever children the island is given. The browser hydrates that markup instead of rebuilding it. An island marked `client-only`, one with `trigger="interaction"`, and a build with no server renderer are served the older way: container and fallback children only, with the island's markup rendered by Vue in the browser.
 
 ```vue
 <VueIsland name="ReviewEditor" :props="{ draft: id }">
@@ -90,7 +90,7 @@ The server renders the island container and whatever children the island is give
 
 That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs that content inside its slot has no route to it today: island props must be JSON-compatible, so markup cannot be passed that way either. `trigger="interaction"` already requires children, because the first interaction needs a reachable target.
 
-The practical consequence is that an island costs its subtree its server-rendered content: the container is empty of the island's markup until Vue boots. On an island page about 136 KB gzip of island JavaScript, the Vue chunk plus the Resux client runtime, downloads before anything appears in the container. That is the wait the fallback children fill, and the reason anything that has to be in the HTML belongs outside the island.
+The practical consequence is that an island's content is in the HTML but its interactivity is not: nothing in the island responds until the Vue runtime boots. On an island page about 136 KB gzip of island JavaScript, the Vue chunk plus the Resux client runtime, downloads before the island becomes interactive. A `client-only` island or a `trigger="interaction"` island pays that wait for its content as well, which is why anything that has to be in the HTML on first paint belongs outside those.
 
 ## Island styles
 

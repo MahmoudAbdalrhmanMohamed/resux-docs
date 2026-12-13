@@ -99,7 +99,7 @@ The native input preserves standard semantics and keyboard behavior. Application
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the input's own markup is not, so there is no control on the page until Vue has rendered it. `v-model` is Vue-owned runtime behavior: the user sees the control as soon as Vue mounts, and synchronization back to Vue state needs the island runtime.
+The island is server-rendered from the same props the browser mounts it with, so the input is on the page in the HTML, before any JavaScript runs. `v-model` is Vue-owned runtime behavior: synchronization back to Vue state needs the island runtime.
 
 For forms that can submit through normal HTML without Vue state, consider a native Resux template form to preserve the lowest runtime cost.
 
