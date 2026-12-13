@@ -53,6 +53,10 @@ A common `app.vue` structure is:
 
 The app shell is global. A layout is page-selectable. The page is the matched route component.
 
+## The route inside a layout
+
+A layout stays mounted while pages change underneath it, and the route object `useRoute()` returns does not move, so inside a layout it is the route the layout was set up with rather than the page you are on now. Read `useResuxApp().route` in a layout handler when it needs the current path, and let `<ResuxLink>` mark the current link instead of comparing paths yourself: the router re-marks it after a client navigation that keeps the layout in place ([Active links](./routing.md#active-links)).
+
 ## Layout state
 
 A layout is a normal Resux component and can use state, async data, head helpers, and resumable handlers. Keep state keys stable and serializable.

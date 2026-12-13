@@ -213,6 +213,8 @@ route.origin
 route.userAgent
 ```
 
+`useRoute()` returns the route as it was when that component's setup ran, as a plain object rather than a reactive one. It does not move when the app navigates: a reference you keep, or a layout that stays mounted while pages change underneath it, still reports the path it was set up with, so read `useRoute()` in the component that renders the new page, or `useResuxApp().route` at the moment you need it in code that outlives the navigation.
+
 ### `useRouter()`
 
 ```ts
