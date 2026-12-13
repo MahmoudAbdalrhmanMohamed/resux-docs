@@ -71,4 +71,4 @@ resux inspect seo --json
 
 ## Localized layouts
 
-Layouts do not need separate copies for each locale. The locale is not a route value: `useI18n().locale` is a `Readonly<Ref<string>>` that follows a client navigation, while `route.path` in a layout can still be the page the layout was set up on. Read the locale from `useI18n()` ([i18n](../reference/i18n.md)) rather than parsing `route.path`.
+Layouts do not need separate copies for each locale. Read the locale from `useI18n()` ([i18n](../reference/i18n.md)), not off the layout's route object: `useI18n().locale` is a `Readonly<Ref<string>>` that follows a client navigation, while `route.path` in a layout can still be the page the layout was set up on.
