@@ -129,3 +129,4 @@ resux.addServerHandler({
 - Avoid returning private errors or secrets.
 - Set explicit cache policy for user-specific responses.
 - Apply rate limiting at middleware, reverse proxy, or hosting layer.
+- Know what the Halal runtime scan does to a response. Every rendered page and server-handler result is scanned at request time, on by default. A body that matches a blocked or review-required rule comes back as `451` with `content_withheld`; a body over the 500,000-character scan limit comes back as `451` with `content_too_large_to_scan`, which says the body was not inspected rather than implying anything about the content. A route that legitimately serves larger bodies raises the ceiling deliberately with `halalAI.runtimeScanMaxCharacters` in `resux.halal.config.ts`. A handler result returned as a raw `Response` object is not scanned. See [Halal Core](/guide/halal-core#runtime-response-scanning).
