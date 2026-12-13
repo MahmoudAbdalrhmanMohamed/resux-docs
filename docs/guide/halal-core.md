@@ -173,15 +173,19 @@ export default defineResuxHalalPolicy({
 
 Policy configuration may make enforcement stricter. Core blocking behavior is not intended to be disabled through project configuration.
 
+`halalAI` and `projectType` are read from `resux.halal.config.ts`, and only from there. A policy set in `resux.config.ts` is ignored: the scan runs on the defaults, so a setting such as `halalAI.runtimeScanMaxCharacters` would do nothing while looking like it was applied. The build warns when it sees one in `resux.config.ts` and names `resux.halal.config.ts` as the file to move it to.
+
 When loading `resux.config.ts` or `resux.halal.config.ts`, Halal Core and the Resux CLI automatically load `.env.local` and `.env` from the application root (`.env.local` takes precedence over `.env`, existing process environment variables are never overwritten, `export ` prefixes and unquoted `#` inline comments are stripped, and `VITE_*` variables are left to Vite's mode-aware `.env.<mode>` resolution). Temporary transpiled config files are resolved in the project root and cleaned up immediately without creating `.resux/server` prematurely.
 
 ## What the build scanner reads
 
-The source scan reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `package-lock.json`, and, outside the source folders, `dist`, `build` and anything listed in `.gitignore`. Inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` and `shared` the scanner ignores neither `.gitignore` nor folders named `build` or `dist`, because the build bundles those files.
+The source scan reads project text files, including `public/` and `assets/`. It skips `node_modules`, `.git`, `.github`, `.output`, `.nitro`, `.resux`, `package-lock.json`, and, outside the source folders, `dist`, `build` and anything listed in `.gitignore`. It also skips the build directories a project configures, wherever they are: the `buildDir` in `resux.config.ts`, the `buildDir` in `nitro.config.ts` (which is a separate setting and defaults to `.output`), and any top-level directory that has the shape of a build output - `server/index.mjs`, `server/chunks`, `prerender/index.mjs` or `public/__resux`. A build directory under a name this guide does not list is excluded by that shape, not by its name. Inside `pages`, `components`, `layouts`, `server`, `plugins`, `middleware`, `islands`, `composables`, `utils` and `shared` the scanner ignores neither `.gitignore` nor folders named `build` or `dist`, because the build bundles those files.
 
 - File types: `.ts .js .mjs .cjs .mts .cts .jsx .tsx .vue .astro .svelte .html .htm .json .md .txt .css .scss .sass .less .svg .xml .yml .yaml .csv .toml .webmanifest`. Images, fonts and other binary files are not read.
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 100 MB fails the build rather than being partly scanned.
 - Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
+
+Every finding names the file's path relative to the project root, so a hit in a build directory that should have been excluded is visible as such instead of reading as a bare filename.
 
 Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. A value that only exists at request time is not seen by this pass at all; it is seen on the way out, by [the runtime response scan](#runtime-response-scanning).
 
