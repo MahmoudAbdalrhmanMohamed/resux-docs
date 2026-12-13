@@ -79,7 +79,7 @@ Before starting, `RxMotion` checks `isReducedMotion()`. When `matchMedia('(prefe
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the motion wrapper's own markup is not, and no browser animation runs on the server. The animation is a Vue `onMounted` effect and therefore requires the island runtime and the browser Web Animations API. Content remains present even when animation cannot run.
+The island is server-rendered from the same props the browser mounts it with, so the motion wrapper's markup is in the HTML, and no browser animation runs on the server. The animation is a Vue `onMounted` effect and therefore requires the island runtime and the browser Web Animations API. Content remains present even when animation cannot run.
 
 ## When to use
 
