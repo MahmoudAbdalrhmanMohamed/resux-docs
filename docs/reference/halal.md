@@ -50,12 +50,6 @@ interface ReviewEvidence {
   description: string
 }
 
-interface StricterRules {
-  blockAiChatWithoutModeration?: boolean
-  blockUnmoderatedUserUploads?: boolean
-  [key: string]: boolean | undefined
-}
-
 interface HalalAIConfig {
   enabled?: boolean
   strict?: boolean
@@ -66,7 +60,13 @@ interface HalalAIConfig {
   scanContent?: boolean
   scanExternalLinks?: boolean
   scanRuntimeConfig?: boolean
+  scanDynamicCode?: boolean
+  scanSegmentedStems?: boolean
   scanDependencies?: boolean
+  /** Final pass over the built `.output`. On by default; hits are review-required. */
+  scanBuiltOutput?: boolean
+  /** A response longer than this is refused with 451 instead of passing uninspected. Default 500000. */
+  runtimeScanMaxCharacters?: number
   categories?: Record<string, 'block' | 'warn' | 'review' | 'allow'>
   secondOpinion?: {
     enabled?: boolean
@@ -81,10 +81,7 @@ interface ResuxHalalPolicy {
   projectType?: string
   description?: string
   reviewContact?: ReviewContact
-  stricterRules?: StricterRules
-  additionalBlockedCategories?: string[]
   evidence?: ReviewEvidence[]
-  internalTeamNotes?: string
   halalAI?: HalalAIConfig
 }
 ```
@@ -120,6 +117,10 @@ function validatePolicyConfig(
 ```
 
 Rejected top-level bypass fields currently include `enabled`, `mode`, `ignoreCoreRules`, `allowBlockedCategories`, `disableHarmDetection`, `removeDefaultRules`, and `halalGuard`. `halalAI.enabled: false` is also rejected by the current validator. No environment variable, including `NODE_ENV=test` and `VITEST`, skips the lifecycle guards.
+
+`halalAI.runtimeScan` is not a policy key: the runtime scan cannot be turned off, and a config that sets it to `false` is refused at load. Use `runtimeScanMaxCharacters` to serve a larger body.
+
+Three fields were removed from the policy type in 1.11.0 because no rule read them: `stricterRules` (and the two switches it named, `blockAiChatWithoutModeration` and `blockUnmoderatedUserUploads`), `additionalBlockedCategories`, and `internalTeamNotes`. A policy that still sets one is refused with `Unsupported configuration field "<field>". It is declared in the policy type but no rule reads it, so setting it would not change the scan.` Per-category actions belong in `halalAI.categories`, which the scan does read: `categories: { gambling: 'allow' }` and so on. `stricterRules` and `internalTeamNotes` have no replacement.
 
 `halalAI.secondOpinion` is optional and off by default. It can only move a `warning` result to `review_required`. See [Halal Core](/guide/halal-core#build-time-model-second-opinion-optional).
 

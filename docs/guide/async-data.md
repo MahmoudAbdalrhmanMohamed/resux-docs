@@ -86,6 +86,8 @@ const record = await useAsyncData(`record:${route.params.id}`, ({ signal }) =>
 
 Errors are serialized into a minimal `{ name, message }` shape. Do not depend on server stacks or private error properties reaching the browser.
 
+A response is also refused, not serialized, when it is too large for the Halal runtime scan: a rendered page or handler result over 500,000 characters (the default) returns `451` with `content_too_large_to_scan`, and the body says it was not inspected. That is a size ceiling, not a finding about the data. A route that legitimately returns a large list or export raises it with `halalAI.runtimeScanMaxCharacters` in `resux.halal.config.ts`. See [Halal Core](/guide/halal-core#runtime-response-scanning).
+
 For fatal page errors:
 
 ```ts
