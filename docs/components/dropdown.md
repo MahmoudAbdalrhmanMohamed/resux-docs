@@ -73,7 +73,7 @@ Do not represent `RxDropdown` as a complete keyboard-accessible application menu
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the dropdown's own markup is not. Open state and action callbacks require the island runtime, so the dropdown is not a zero-hydration Resux control.
+The island is server-rendered from the same props the browser mounts it with, so the dropdown's markup is in the HTML. Open state and action callbacks require the island runtime, so the dropdown is not a zero-hydration Resux control.
 
 ## Related
 

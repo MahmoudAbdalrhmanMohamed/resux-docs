@@ -71,7 +71,7 @@ The buttons retain native button semantics, but the current implementation does 
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the tab markup is not. Vue renders the initial active state in the browser, and selection and parent panel switching require the island runtime.
+The island is server-rendered from the same props the browser mounts it with, so the tab markup and the initial active state are in the HTML. Selection and parent panel switching require the island runtime.
 
 ## Complete example with explicit panel semantics
 

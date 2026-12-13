@@ -84,7 +84,7 @@ Meaning must not rely on the variant color alone.
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the alert's own markup is not. Static alert content appears when Vue renders it in the browser, and dismiss handling needs the island runtime and parent state. If the alert is not dismissible and is static, a normal semantic Resux block may avoid the Vue runtime cost.
+The island is server-rendered from the same props the browser mounts it with, so static alert content is in the HTML. Dismiss handling needs the island runtime and parent state. If the alert is not dismissible and is static, a normal semantic Resux block may avoid the Vue runtime cost.
 
 ## Related
 

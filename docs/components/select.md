@@ -90,7 +90,7 @@ Styled markup uses `rx-select` on the wrapper, `rx-select-native` on the select,
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the select markup is not. Vue renders it in the browser, and option selection is Vue runtime behavior. The component therefore needs a Vue island/runtime boundary.
+The island is server-rendered from the same props the browser mounts it with, so the select markup is in the HTML and the browser hydrates it instead of rebuilding it. Option selection is Vue runtime behavior. The component therefore needs a Vue island/runtime boundary.
 
 ## Complete example
 

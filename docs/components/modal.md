@@ -80,7 +80,7 @@ For production dialogs—especially forms, destructive confirmations, and anythi
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the modal's own markup is not. When `open` is true at first render, Vue paints the modal in the browser. All closing behavior and open-state synchronization require the island runtime. This is not a resumable Resux overlay primitive.
+The island is server-rendered from the same props the browser mounts it with, so a modal that is `open` at first render is in the HTML rather than painted later. All closing behavior and open-state synchronization require the island runtime. This is not a resumable Resux overlay primitive.
 
 ## Complete controlled example
 

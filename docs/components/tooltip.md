@@ -66,7 +66,7 @@ Therefore:
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the tooltip's own markup is not. The wrapper and default slot render when Vue mounts, and visibility is Vue state driven by pointer events, so it requires the island runtime.
+The island is server-rendered from the same props the browser mounts it with, so the wrapper and its default slot are in the HTML. Visibility is Vue state driven by pointer events, so it requires the island runtime.
 
 ## Related
 

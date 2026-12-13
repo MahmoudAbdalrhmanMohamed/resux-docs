@@ -86,7 +86,7 @@ Do not communicate state only through thumb position/color; keep the accessible 
 
 ## SSR / resumability / hydration
 
-The island's container and its fallback children are server-rendered; the switch's own markup is not, and the initial checked state is applied when Vue renders in the browser. Toggling and `v-model` updates require the island runtime. For server-submitted forms, remember that this component is a button and does not automatically create a named form value like a native checkbox.
+The island is server-rendered from the same props the browser mounts it with, so the switch's markup and its initial checked state are in the HTML. Toggling and `v-model` updates require the island runtime. For server-submitted forms, remember that this component is a button and does not automatically create a named form value like a native checkbox.
 
 ## Complete example
 
