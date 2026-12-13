@@ -18,10 +18,10 @@ node --version
 
 Resux currently has two npm channels:
 
-- `latest`: stable releases (currently 1.8.x)
+- `latest`: stable releases (currently %%RESUX_VERSION_LINE%%)
 - `next`: prereleases of upcoming versions
 
-The current stable release is **1.8.7**. Check `npm view resuxjs version` before you pin a version; this line goes stale between releases.
+The current stable release is **%%RESUX_VERSION%%**. This number is read from the npm registry when this site is built, so it is the version `npm install resuxjs` gives you today; `npm view resuxjs version` prints the same one.
 
 ## Create an application
 
@@ -42,7 +42,7 @@ Check `npm view create-resuxjs dist-tags` for what the tags point at today.
 If you want a repeatable setup, pin the exact release:
 
 ```sh
-npx create-resuxjs@1.8.7 my-app
+npx create-resuxjs@%%CREATE_RESUX_VERSION%% my-app
 ```
 
 Then start the project:

@@ -3,6 +3,14 @@ name: Deploy docs to GitHub Pages
 on:
   push:
     branches: [main]
+  # The pages print the version npm serves, and that number is read when this build runs. A build that
+  # only ever runs on a docs push would leave a release naming the previous version until somebody
+  # happened to touch the docs: the same silent staleness, with better plumbing. The daily rebuild
+  # makes the number correct within a day of any release, and workflow_dispatch is the manual kick
+  # after a release that should not wait a day. GitHub disables scheduled workflows after 60 days
+  # without repository activity, so a long quiet stretch turns this off until it is re-enabled.
+  schedule:
+    - cron: '43 3 * * *'
   workflow_dispatch:
 
 permissions:

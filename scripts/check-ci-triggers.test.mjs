@@ -8,17 +8,16 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const workflowPath = path.join(
+const workflows = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
   "..",
   ".github",
   "workflows",
-  "ci.yml",
 );
 
 /** The lines of a workflow file, whatever line ending the checkout gave it. */
-function workflowLines() {
-  return readFileSync(workflowPath, "utf8").split(/\r\n|\r|\n/);
+function workflowLines(name = "ci.yml") {
+  return readFileSync(path.join(workflows, name), "utf8").split(/\r\n|\r|\n/);
 }
 
 /** The indented lines under a key, up to the next line at the same or a shallower indent. */
@@ -67,4 +66,19 @@ test("the pull-request trigger and the parity check are still there", () => {
 
 test("finds the workflow, so an empty read cannot pass for a correct one", () => {
   assert.ok(workflowLines().length > 30);
+});
+
+// The deployed pages print the version npm serves, and that number is read when the deploy build runs.
+// With only a push trigger, publishing a release leaves the site naming the previous version until
+// somebody happens to push a docs commit. The daily schedule is what makes the number self-heal; the
+// manual trigger is what lets a release be reflected the same day. Deleting either restores exactly
+// the staleness this workflow was given a schedule to prevent, so it is held here rather than in a
+// comment nobody reads.
+test("the deploy workflow rebuilds without a push", () => {
+  const lines = workflowLines("deploy.yml");
+  const source = lines.join("\n");
+  assert.notEqual(blockUnder(lines, "schedule", 2), null, "the deploy workflow has no schedule trigger");
+  assert.match(source, /^\s*- cron: /m, "the deploy schedule has no cron expression");
+  assert.ok(lines.includes("  workflow_dispatch:"), "the deploy workflow has no manual trigger");
+  assert.match(source, /branches: \[main\]/, "the deploy workflow no longer deploys main on push");
 });

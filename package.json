@@ -12,7 +12,9 @@
     "check:framework-parity": "node scripts/check-framework-parity.mjs .framework/resux",
     "check:api-surface": "node scripts/check-api-surface.mjs",
     "test:api-surface": "node --test scripts/check-api-surface.test.mjs",
-    "test:ci-triggers": "node --test scripts/check-ci-triggers.test.mjs"
+    "test:ci-triggers": "node --test scripts/check-ci-triggers.test.mjs",
+    "check:published-versions": "node scripts/check-published-versions.mjs",
+    "test:published-versions": "node --test scripts/published-versions.test.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"

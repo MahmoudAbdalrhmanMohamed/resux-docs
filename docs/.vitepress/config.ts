@@ -1,4 +1,6 @@
 import { defineConfig } from 'vitepress'
+import { loadPublishedVersions } from './published-versions.mjs'
+import { versionTokenValues, versionTokens } from './version-tokens.mjs'
 
 const startHere = [
   { text: 'Documentation Home', link: '/' },
@@ -198,6 +200,10 @@ const globalSidebar = [
   }
 ]
 
+// The published version is read from the npm registry once, before the config is built, so pages can
+// name the release without carrying the number themselves.
+const publishedVersions = versionTokenValues(await loadPublishedVersions())
+
 export default defineConfig({
   title: 'Resux',
   description: 'Professional, source-aligned documentation for the Resux resumable web framework.',
@@ -293,6 +299,9 @@ export default defineConfig({
   },
   markdown: {
     theme: { light: 'github-light', dark: 'github-dark' },
-    lineNumbers: true
+    lineNumbers: true,
+    config: (md) => {
+      md.use(versionTokens, publishedVersions)
+    }
   }
 })

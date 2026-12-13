@@ -55,11 +55,17 @@ jobs:
       - name: Test the API surface check
         run: npm run test:api-surface
 
+      - name: Test the published-version source
+        run: npm run test:published-versions
+
       - name: Check API surface claims against the published package
         run: npm run check:api-surface
 
       - name: Build documentation
         run: npm run build
+
+      - name: Check the built pages name the published release
+        run: npm run check:published-versions
 
       - name: Check both URL forms of a sample of pages
         run: npm run check:trailing-slash
