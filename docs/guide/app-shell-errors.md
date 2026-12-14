@@ -61,6 +61,8 @@ Related APIs:
 
 Server handlers may return a `Response`, a string, JSON-compatible data, `false`, a redirect result, or an abort result. Unhandled errors produce development diagnostics and a safer production response.
 
+A 5xx message is not shown to the visitor. The error page and the plain-text body both carry the status reason phrase instead - `Internal Server Error` - so a thrown message that happens to hold a secret, an internal path or a dependency's internals cannot reach the page. That covers a message the app passed to `showError` too: a string carries no status of its own, so it lands on 500 and is withheld like any other server error. An app that wants the visitor to read its message gives it a 4xx status, which renders it.
+
 ## Public files
 
 Files under `public/` are served from `/`:
