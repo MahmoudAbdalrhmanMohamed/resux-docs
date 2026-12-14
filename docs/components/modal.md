@@ -39,7 +39,7 @@ The current component closes when:
 - the backdrop itself is clicked;
 - the built-in `×` button is clicked.
 
-Content clicks stop propagation so they do not close through the backdrop handler.
+Content clicks stop propagation so they do not close through the backdrop handler. A click listener you pass on the tag runs once for either click: a click inside the content does not close the modal, and a click on the backdrop closes it in the same click.
 
 It does **not** currently close on Escape.
 

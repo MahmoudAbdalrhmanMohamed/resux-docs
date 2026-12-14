@@ -45,6 +45,8 @@ const bio = ref('')
 | --- | --- | --- |
 | `update:modelValue` | `string` | Emitted with `HTMLTextAreaElement.value` from the native input event. |
 
+A listener you put on the tag runs after the component has updated its model, so it sees the value the user chose rather than the previous one.
+
 ## Slots
 
 No slots. The value is controlled through `modelValue`, not textarea child text.

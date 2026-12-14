@@ -66,6 +66,8 @@ Undeclared attributes are forwarded to the `<input>`, so native date constraints
 | --- | --- | --- |
 | `update:modelValue` | `string` | Native date input value, normally `YYYY-MM-DD` or empty. |
 
+A listener you put on the tag runs after the component has updated its model, so it sees the value the user chose rather than the previous one.
+
 ## Slots
 
 No slots.

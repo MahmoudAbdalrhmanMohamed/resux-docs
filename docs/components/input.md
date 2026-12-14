@@ -77,6 +77,8 @@ The declared `modelValue` prop accepts `string | number`, but the current input 
 
 Other native listeners such as `@change`, `@focus`, and `@blur` can be passed as attributes/listeners.
 
+A listener you put on the tag runs after the component has updated its model, so it sees the value the user chose rather than the previous one.
+
 ## Slots
 
 `RxInput` renders a void `<input>` element and has no slots.
