@@ -66,7 +66,22 @@ This makes runtime cost and execution context visible.
 
 Vue islands are useful for complex Vue widgets, but they add the Vue client runtime for that island and may not share every Resux lifecycle or serialization behavior automatically.
 
+An island is a real Vue component and hydrates in the browser. That is the boundary working as designed rather than a gap in resumability: everything outside the island resumes, and the island is the only Vue runtime the framework itself mounts. A Vue boundary you create yourself, in a client plugin, a client enhancement, or a package read through `useClientPackage`, is yours to own.
+
 Test island props, emitted events, routing behavior, CSS, and cleanup across client navigation.
+
+## UI components and accessibility
+
+The `resuxjs/ui` package ships visual primitives, not accessible widgets. None of the components adds the ARIA or keyboard contract that the pattern it looks like implies. No component in `resuxjs/ui` adds a `keydown` or `keyup` handler, and nothing in the package sets a `tabindex`. The framework does listen for `keydown`, but only as a resumability trigger: an interaction-triggered island or handler wakes on `pointerdown`, `keydown` or `focusin`, and the inline resume runtime captures the `keydown` to replay it once the handler has loaded. No UI component handles a key.
+
+- `Modal`: no `role="dialog"`, no `aria-modal`, no focus trap and no Escape handler. The backdrop closes it on click, and a click inside the content does not.
+- `Tabs`: no `role="tablist"`, `role="tab"` or `role="tabpanel"`, no `aria-selected`, and no arrow-key movement between tabs. The tabs are ordinary buttons.
+- `Accordion`: the header is a `<button>`, and it carries no `aria-expanded` and no `aria-controls`.
+- `Popover`: no `aria-expanded` on the trigger, no close on an outside click, and no Escape handler.
+- `Tooltip`: no `role="tooltip"` and no `aria-describedby` on the trigger, and it opens on mouse enter only, so keyboard focus does not show it.
+- `Dropdown`: the trigger is a `div` with a click handler and the items are `li` elements with click handlers, with no `menu` or `menuitem` role, no roving focus and no keyboard activation.
+
+Add the behaviour your product needs around the component, or use your own markup inside a Vue island. Read the page for the component you are using before you rely on it; each one states the limits that apply to it.
 
 ## Serializable state only
 
