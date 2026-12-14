@@ -67,6 +67,8 @@ The keyboard is the browser's native select behavior: Arrow Up/Down move through
 | --- | --- | --- |
 | `update:modelValue` | `string | number` | Emitted on the select's native `change` event with the chosen option's value. |
 
+A listener you put on the tag runs after the component has updated its model, so it sees the value the user chose rather than the previous one.
+
 ## Slots
 
 No slots are declared. Labels come from `options`.
