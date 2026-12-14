@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { loadPublishedVersions } from './published-versions.mjs'
+import literalInlineCode from './literal-inline-code.mjs'
 import { versionTokenValues, versionTokens } from './version-tokens.mjs'
 
 const startHere = [
@@ -301,6 +302,7 @@ export default defineConfig({
     theme: { light: 'github-light', dark: 'github-dark' },
     lineNumbers: true,
     config: (md) => {
+      md.use(literalInlineCode)
       md.use(versionTokens, publishedVersions)
     }
   }
