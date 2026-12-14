@@ -23,6 +23,8 @@ export default defineResuxConfig({
 
 Global/module head composition supports arrays such as `meta`, `link`, `script`, `style`, and `noscript`, plus merged HTML/body attributes.
 
+A `noscript` entry takes a string, which becomes its text, or an object with `textContent`, `innerHTML` or `children` for its content and an optional `link` array for the elements to load when scripts are off. A closing `</noscript` inside the content is escaped.
+
 ## `useHead`
 
 ```ts
