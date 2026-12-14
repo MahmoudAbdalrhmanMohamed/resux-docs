@@ -81,6 +81,8 @@ export default defineResuxConfig({
 
 The default Resux provider builds URLs against `/__resux/image`; the special provider name `vercel` defaults to `/_vercel/image`. Provider entries can override the base URL and merge default modifiers.
 
+The same defaults can also be set under `runtimeConfig.public.image`, and the client reads that placement. When both are set the merge is one level deep: a key set in `public.image` replaces the top-level value for that key, a key set only at the top level still applies, a nested object set in both is replaced wholesale by the `public.image` one, and there is no way to unset a top-level key from `public.image`. A `public.image` that is not an object leaves the top-level config in place.
+
 ## Choose the right page
 
 - Learn all `ResuxImg` props and loading/placeholder behavior in [Images](./images.md).
