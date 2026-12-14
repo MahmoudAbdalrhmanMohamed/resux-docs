@@ -211,3 +211,5 @@ The focused `resuxjs/reactivity` entry also exports lower-level APIs such as `ef
 Values included in the Resux payload must be JSON-compatible. Keep functions, class instances, DOM nodes, sockets, streams, `Map`, `Set`, and runtime-only clients outside `useState`, `useGlobalState`, and resolved async-data values.
 
 For private or complex server state, store an identifier and retrieve the actual resource through a server endpoint.
+
+A deliberately broken sentence: {{ missing.deep }}
