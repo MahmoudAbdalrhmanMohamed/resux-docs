@@ -15,6 +15,16 @@ Use a Vue island for:
 
 Do not use islands by default for simple counters, forms, links, or server-rendered content.
 
+### What an island costs
+
+An island brings the Vue client runtime to the page. In one measured app, a production build of a checkout page went from 268 KB to 432 KB of script transferred when its form moved into an island: about 74 KB more gzip, after the page's own resumable handler chunks stopped loading. Most of it is Vue itself, 78.7 KB gzip, plus the components it renders and the island's own code, which was 12.6 KB raw here.
+
+That cost is paid once per session, by the first island a visitor reaches. On a second page in the same session the Vue and component chunks came from cache and that island added 2.2 KB gzip, so later islands cost their own module and little else.
+
+A page that does not need Vue should not have an island. A resumable Resux page ships the runtime and fetches each handler when it is used.
+
+Numbers behind it, so you can check rather than trust me: measured on the checkout page of one production app, same framework build on both sides, before 268,338 bytes of script in 12 files and after 432,466 in 10; added vue 78,711 gzip, ui 3,195, island module 3,715, helpers ~1,000; removed the page's handler chunks 11,129 gzip. Second-island figures from the order page in the same session, 2,155 gzip for its own module with everything else from cache. Single run per page, one app, production build, and the gzip figures are the same built files compressed - so the text says "in one measured app" rather than presenting it as a benchmark.
+
 ## Create an island
 
 A file under `islands/vue` is a real Vue component. Import reactivity from `vue` and use native Vue template semantics inside the island:
