@@ -78,6 +78,18 @@ function createResuxHooks(): ResuxHooks
 | `app:error` | `{ error: unknown }` |
 | `app:error:cleared` | `{ path?: string }` |
 
+### Hooks that are declared but not dispatched in 1.12.0
+
+Five names are declared in the hook types and are not dispatched. Registering one of them does nothing, and it fails silently. The moments themselves exist as DOM events, and those are what to listen for today.
+
+- `page:loading:start`: window event `resux:route-transition` with `detail.state` equal to `"start"`, then `"fetching"`, then `"swapping"`. It does not fire when the loading indicator is disabled.
+- `page:loading:end`: the same event with `detail.state` equal to `"complete"`, or `"error"` and then `"idle"` when the navigation failed. Same caveat.
+- `page:finish`: document event `resux:page:finish` with `detail.root`. It bubbles from the page root, and `resux:page-ready` fires immediately before it with the same detail.
+- `app:error`: window event `resux:app-error` with `detail.error`, dispatched by `showError`. `useError()` returns the same state as a ref and is the cleaner signal. It covers errors raised through `showError`, not arbitrary uncaught errors; those surface as `resux:handler-error` and `resux:navigation-error`.
+- `app:error:cleared`: window event `resux:app-error-cleared` with `detail.error` null, dispatched by `clearError`. The same `useError()` ref covers both directions.
+
+They may be dispatched in a later release. Until then, the events above are the supported way to observe these moments.
+
 ## Dispatch behavior
 
 Hooks run in registration order.
