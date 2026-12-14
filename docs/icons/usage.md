@@ -25,7 +25,10 @@ import { Icon, ResuxIcon } from 'resuxjs/icons'
 
 ### Sizing
 
-Icons default to `1em`, allowing them to match the font size of surrounding text:
+With no size set, an icon does not get one number everywhere. The build-time icon transform applies `defaultSize`,
+which is `1.25rem` unless the project sets it; an icon written in a template and not transformed keeps the `1em` its
+own `<svg>` carries, which is what lets it match the font size of surrounding text. An explicit `size` prop, or the
+module's `defaultSize`, wins over both:
 
 ```vue
 <!-- Matches font size -->
