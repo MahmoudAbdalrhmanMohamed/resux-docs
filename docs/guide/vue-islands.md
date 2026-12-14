@@ -17,13 +17,13 @@ Do not use islands by default for simple counters, forms, links, or server-rende
 
 ### What an island costs
 
-An island brings the Vue client runtime to the page. In one measured app, a production build of a checkout page went from 268 KB to 432 KB of script transferred when its form moved into an island: about 74 KB more gzip, after the page's own resumable handler chunks stopped loading. Most of it is Vue itself, 78.7 KB gzip, plus the components it renders and the island's own code, which was 12.6 KB raw here.
+An island brings the Vue client runtime to the page. Measured on one fixture at framework `19d32bb`, an island page is 256,483 bytes of script raw, 85,997 gzip, in three files: the island's own module at 68,587 raw / 26,762 gzip, the client runtime, and a sub-kilobyte entry. The same fixture's page with a resumable handler and no island is 190,188 raw / 60,412 gzip. So the island's own cost is about 26 KB gzip; the rest is the runtime every Resux page ships.
 
-That cost is paid once per session, by the first island a visitor reaches. On a second page in the same session the Vue and component chunks came from cache and that island added 2.2 KB gzip, so later islands cost their own module and little else.
+That runtime, about 57 KB gzip, is paid once per session, by the first page a visitor loads. A second island adds its own module and little else, because the runtime is already there.
 
 A page that does not need Vue should not have an island. A resumable Resux page ships the runtime and fetches each handler when it is used.
 
-Numbers behind it, so you can check rather than trust me: measured on the checkout page of one production app, same framework build on both sides, before 268,338 bytes of script in 12 files and after 432,466 in 10; added vue 78,711 gzip, ui 3,195, island module 3,715, helpers ~1,000; removed the page's handler chunks 11,129 gzip. Second-island figures from the order page in the same session, 2,155 gzip for its own module with everything else from cache. Single run per page, one app, production build, and the gzip figures are the same built files compressed - so the text says "in one measured app" rather than presenting it as a benchmark.
+Numbers behind it, so you can check rather than trust me: one fixture app, production build, framework at `19d32bb`, gzip from the same built files. Island page 256,483 raw / 85,997 gzip in 3 files; the island's own module 68,587 raw / 26,762 gzip; a page with a resumable handler and no island 190,188 raw / 60,412 gzip. Single run, one fixture - so this is one measurement, not a benchmark.
 
 ## Create an island
 
@@ -44,6 +44,8 @@ const count = ref(props.initial ?? 0)
 ```
 
 Resux discovers islands and creates separate Vite/Vue client entries.
+
+An island's own `<template>` block is compiled at build time, so an island needs no template compiler in the browser. A component in `islands/` that carries a `template:` string warns at build time, because an island build has no template compiler and that component renders nothing; a template string in a module outside `islands/` is not reported.
 
 ## Render an island from Resux
 
@@ -100,7 +102,22 @@ The server renders the island container, the island's own markup from the same p
 
 That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs that content inside its slot has no route to it today: island props must be JSON-compatible, so markup cannot be passed that way either. `trigger="interaction"` already requires children, because the first interaction needs a reachable target.
 
-The practical consequence is that an island's content is in the HTML but its interactivity is not: nothing in the island responds until the Vue runtime boots. On an island page about 136 KB gzip of island JavaScript, the Vue chunk plus the Resux client runtime, downloads before the island becomes interactive. A `client-only` island or a `trigger="interaction"` island pays that wait for its content as well, which is why anything that has to be in the HTML on first paint belongs outside those.
+The practical consequence is that an island's content is in the HTML but its interactivity is not: nothing in the island responds until the Vue runtime boots. An island page downloads about 86 KB gzip of JavaScript in three files - the island's own module with Vue inside it, the Resux client runtime, and a sub-kilobyte entry - before the island becomes interactive. About 26 KB of that is the island's own cost: a page with no island loads the runtime and the entry but not the island module. A `client-only` island or a `trigger="interaction"` island pays that wait for its content as well, which is why anything that has to be in the HTML on first paint belongs outside those.
+
+## When the island loads
+
+`trigger` decides when the island's JavaScript is fetched and mounted. The container is in the HTML from the start; the trigger moves the download, not the markup.
+
+| `trigger` | When the island's module downloads |
+| --- | --- |
+| `immediate` (default) | As soon as the loader sees the container. |
+| `idle` | In `requestIdleCallback`, or after a 32 ms timeout where that is not available. |
+| `visible` | When the container comes into view. An island already on screen at load downloads at once, and so does one in a browser without `IntersectionObserver`. |
+| `page-load` | After the window `load` event. |
+| `interaction` | On the first `click`, `pointerdown`, `touchstart`, `focusin` or `keydown` on the container. All five are listened for in the capture phase and removed once one fires. Requires fallback children, because the first interaction needs a reachable target. |
+| `manual` | Never on its own. Nothing in Resux mounts such an island yet, so treat `manual` as reserved. |
+
+A value Resux does not recognise falls back to `immediate`, the most expensive of the six. The build warns about an unrecognised trigger, and the browser warns once per page per value, so a typo shows up instead of quietly shipping the island on load.
 
 ## Island styles
 
