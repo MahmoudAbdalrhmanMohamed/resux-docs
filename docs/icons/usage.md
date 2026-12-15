@@ -26,9 +26,9 @@ import { Icon, ResuxIcon } from 'resuxjs/icons'
 ### Sizing
 
 With no size set, an icon does not get one number everywhere. The build-time icon transform applies `defaultSize`,
-which is `1.25rem` unless the project sets it; an icon written in a template and not transformed keeps the `1em` its
-own `<svg>` carries, which is what lets it match the font size of surrounding text. An explicit `size` prop, or the
-module's `defaultSize`, wins over both:
+which is `1.25rem` unless the project sets it. An `<Icon>` the transform did not rewrite renders at the component's own
+default, which is the same `1.25rem`; a hand-written inline `<svg>` keeps the `1em` its own attributes carry, which is
+what lets it match the font size of surrounding text. An explicit `size` prop wins over all of them:
 
 ```vue
 <!-- Matches font size -->
