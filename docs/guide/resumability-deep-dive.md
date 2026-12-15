@@ -368,6 +368,10 @@ A page can still execute work eagerly when you ask it to. Examples include:
 
 Resumability gives the framework an architecture for targeted continuation; good performance still depends on choosing reasonable boundaries.
 
+## What counts as client work
+
+Server-rendered pages ship no client JavaScript unless the page has client work: a resumable event handler, a deferred enhancement or island, lazy media, a teleport, client middleware, or a client plugin. A client plugin counts as client work on every page, because a plugin is code that runs when the app starts in the browser and the resume bootstrap cannot run it; a project that wants pages to stay script-free should keep that plugin server-only with a `.server.ts` name, or move the client work into the page that needs it.
+
 ## A detailed interaction trace
 
 Imagine a product page with an “Add to cart” action.
