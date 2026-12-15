@@ -173,7 +173,7 @@ export default defineResuxHalalPolicy({
 
 Policy configuration may make enforcement stricter. Core blocking behavior is not intended to be disabled through project configuration.
 
-`halalAI` and `projectType` are read from `resux.halal.config.ts`, and only from there. A policy set in `resux.config.ts` is ignored: the scan runs on the defaults, so a setting such as `halalAI.runtimeScanMaxCharacters` would do nothing while looking like it was applied. The build warns when it sees one in `resux.config.ts` and names `resux.halal.config.ts` as the file to move it to.
+`halalAI` and `projectType` can be set in either file. The framework reads both keys from `resux.config.ts`, and a `resux.halal.config.ts` takes precedence when one exists: its values are applied over the ones in the main config. Whichever file you use, the build folds the resulting policy into the config it ships, so the deployment enforces it, and neither placement warns.
 
 When loading `resux.config.ts` or `resux.halal.config.ts`, Halal Core and the Resux CLI automatically load `.env.local` and `.env` from the application root (`.env.local` takes precedence over `.env`, existing process environment variables are never overwritten, `export ` prefixes and unquoted `#` inline comments are stripped, and `VITE_*` variables are left to Vite's mode-aware `.env.<mode>` resolution). Temporary transpiled config files are resolved in the project root and cleaned up immediately without creating `.resux/server` prematurely.
 
