@@ -63,6 +63,11 @@ Server handlers may return a `Response`, a string, JSON-compatible data, `false`
 
 A 5xx message is not shown to the visitor. The error page and the plain-text body both carry the status reason phrase instead - `Internal Server Error` - so a thrown message that happens to hold a secret, an internal path or a dependency's internals cannot reach the page. That covers a message the app passed to `showError` too: a string carries no status of its own, so it lands on 500 and is withheld like any other server error. An app that wants the visitor to read its message gives it a 4xx status, which renders it.
 
+A request that names `text/html` in `Accept` gets the framework's error page - the app's own `error.vue`, or the
+framework's page when the app has none - and any other request keeps the body it had before that page existed: one
+line of plain text, or JSON when it asked for `application/json`. That is what a script sending no `Accept` header,
+or `*/*` as curl and `fetch` do, reads instead of markup. The route payload at `/__resux/route` is unaffected.
+
 ## Public files
 
 Files under `public/` are served from `/`:
