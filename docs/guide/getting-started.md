@@ -19,7 +19,7 @@ node --version
 Resux currently has two npm channels:
 
 - `latest`: stable releases (currently %%RESUX_VERSION_LINE%%)
-- `next`: prereleases of upcoming versions
+- `next`: currently tracks `latest` rather than a prerelease channel, so it is not where an unreleased build lives
 
 The current stable release is **%%RESUX_VERSION%%**. This number is read from the npm registry when this site is built, so it is the version `npm install resuxjs` gives you today; `npm view resuxjs version` prints the same one.
 
@@ -31,13 +31,7 @@ For the stable channel (the default):
 npx create-resuxjs@latest my-app
 ```
 
-The `next` tag is not a current prerelease: it still points at `1.0.0-rc.2`, which is older than `latest`. To try a prerelease, pin the exact version rather than using the tag:
-
-```sh
-npx create-resuxjs@<prerelease-version> my-app
-```
-
-Check `npm view create-resuxjs dist-tags` for what the tags point at today.
+Which version each tag points at changes with every release, and this page cannot know it: read the live tags with `npm view create-resuxjs dist-tags` rather than taking a version from here. While `next` tracks `latest`, installing it gives you the stable release, not a preview of the next one.
 
 If you want a repeatable setup, pin the exact release:
 

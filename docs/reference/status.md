@@ -9,7 +9,7 @@ The 1.x line is published under the `latest` npm tag. Resux follows Semantic Ver
 | Channel | Version line | npm tag | Best fit |
 | --- | --- | --- | --- |
 | Stable | 1.x | `latest` | New and existing projects. Older lines stay installable by exact version |
-| Prerelease | Upcoming versions with a prerelease suffix | `next` | Testing upcoming releases before they become stable |
+| `next` | Tracks `latest` while no prerelease is published | `next` | Not a preview channel today: read `npm view resuxjs dist-tags` before relying on it |
 
 0.4 started as a public beta (`0.4.0-beta.1` through `0.4.0-beta.8`). The betas added the v1 font engine (`fontless` + `fontaine`), the modular v1 icon system, native View Transitions API support, route CSS preloading before DOM swap, critical `<meta>` tag ordering and reactive head descriptors, hero video page-ready poster persistence, `.env.local` / `.env` loading across the CLI and Halal Core, reactivity collection instrumentation with ref unwrapping, head `<meta>` deduplication, template refs in resumable client handlers, camelCase `<Transition>` / `<TransitionGroup>` SSR support, `<ClientEnhance>` injection hardening, and Vercel Node runtime clamping. `0.4.0` is the first stable release of the line. On top of the betas it adds a client runtime parity and hardening pass (collections, refs, watchers and the scheduler, readonly views, i18n, package cache keys, and development-time serializability checks), compiler fixes for `rx` directive attribute values and arrow function parameters, deploy option scoping, and a build-time secret scan of public `runtimeConfig` that now covers nested objects at any depth.
 
