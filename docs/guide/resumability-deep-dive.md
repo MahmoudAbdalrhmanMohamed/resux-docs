@@ -110,6 +110,12 @@ The exact generated code is an implementation detail, but conceptually the serve
 
 The server has already executed enough of the component to produce the user-visible result.
 
+## The island's server chunk names vue through the framework
+
+An island that is server-rendered is built into its own server chunk, and the built server imports that chunk at request time from the app root. What the chunk says when it needs vue therefore has to resolve from there, in every install layout.
+
+It names `resuxjs/vue-runtime` and `resuxjs/vue-server-renderer`. Both are public subpaths that re-export the framework's own vue, and both exist for this: a bare `vue` does not resolve from an app root that an isolated installer such as pnpm keeps clear of vue, and an absolute path into the build machine's `node_modules` resolves only on the machine that produced it, which is how a deploy that ships `.resux` without `node_modules` ends up serving the island client-only with nothing in the log but a warning. Naming the framework makes the artifact relocatable and the request-time import resolvable wherever the app is installed.
+
 ## Browser startup is not the second full render
 
 When the HTML arrives, a normal Resux component does not require Vue to mount the component and re-run it as a Vue tree.

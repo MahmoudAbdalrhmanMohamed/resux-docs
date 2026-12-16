@@ -59,6 +59,8 @@ const expectedDestinations = new Map([
   [`${packageName}/seo`, 'docs/reference/seo.md'],
   [`${packageName}/geo`, 'docs/reference/geo.md'],
   [`${packageName}/aeo`, 'docs/reference/aeo.md'],
+  [`${packageName}/vue-runtime`, 'docs/guide/resumability-deep-dive.md'],
+  [`${packageName}/vue-server-renderer`, 'docs/guide/resumability-deep-dive.md'],
   [`${packageName}/nitro-config`, 'docs/reference/file-conventions.md'],
   [`${packageName}/package.json`, 'docs/reference/packages.md']
 ])
