@@ -28,6 +28,7 @@ This page maps each public `resuxjs` package entry point to the documentation th
 | `resuxjs/seo` | [SEO Module](./seo.md) | Sitemap and robots.txt generation, route matching, i18n alternates, single robots writer |
 | `resuxjs/geo` | [AI Crawler Module](./geo.md) | AI crawler policies, the crawler list they are built from, and the build-time delivery report |
 | `resuxjs/aeo` | [Answer Engine Module](./aeo.md) | llms.txt / llms-full.txt generation, site-wide and page-level JSON-LD |
+| `resuxjs/nitro-config` | [File Conventions](./file-conventions.md), [Compiler API](./compiler.md) | `defineNitroConfig` for the generated `nitro.config.ts`, and how that file resolves under a strict installer |
 | `resuxjs/node` | [Node Handler API](./node.md), [Deployment](/guide/deployment) | Production Node request-handler boundary and options |
 | `resuxjs/globals` | [TypeScript and Generated Types](/guide/typescript-generated-types) | Generated app-global declarations |
 | `resuxjs/package.json` | [Package Exports](./packages.md) | Package metadata export |

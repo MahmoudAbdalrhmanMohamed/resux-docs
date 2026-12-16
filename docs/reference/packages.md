@@ -48,6 +48,7 @@ Resux requires a modern Node.js runtime. Check the `engines` field of the instal
 | `resuxjs/seo` | Sitemap and robots.txt generation from the route manifest |
 | `resuxjs/geo` | AI crawler policy for robots.txt and the build-time AI delivery report |
 | `resuxjs/aeo` | `llms.txt` / `llms-full.txt` generation and page-level JSON-LD through `useAeo()` |
+| `resuxjs/nitro-config` | `defineNitroConfig` for the generated `nitro.config.ts`, exported so that file resolves through your own `resuxjs` install instead of reaching for `nitropack` at the app root |
 | `resuxjs/package.json` | Package metadata |
 
 ## Root runtime export

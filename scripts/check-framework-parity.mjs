@@ -59,6 +59,7 @@ const expectedDestinations = new Map([
   [`${packageName}/seo`, 'docs/reference/seo.md'],
   [`${packageName}/geo`, 'docs/reference/geo.md'],
   [`${packageName}/aeo`, 'docs/reference/aeo.md'],
+  [`${packageName}/nitro-config`, 'docs/reference/file-conventions.md'],
   [`${packageName}/package.json`, 'docs/reference/packages.md']
 ])
 

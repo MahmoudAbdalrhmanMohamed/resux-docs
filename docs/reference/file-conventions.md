@@ -69,6 +69,18 @@ The same bracket rules apply to server handler discovery.
 | `types/**/*.d.ts` | app augmentation |
 | `.env.example` | environment variable names |
 
+## The generated `nitro.config.ts`
+
+`resux dev`, `resux build`, `resux preview`, `resux start` and `resux prepare` write `nitro.config.ts` when a project has none, and keep two entries current in one that already exists: the generated plugins list and the `.resux/public` asset entry. The file it writes starts with:
+
+```ts
+import { defineNitroConfig } from "resuxjs/nitro-config";
+```
+
+That subpath is public for a reason. Nitro loads `nitro.config.ts` from the app root, so a bare `nitropack/config` in it has to resolve from the app root, and an isolated installer such as pnpm keeps `nitropack` under the framework's own `node_modules`, where the app root cannot see it. The failure is not a missing package: nitropack's `./config` export carries only the `import` condition, so the CommonJS resolution the config loader uses fails with `ERR_PACKAGE_PATH_NOT_EXPORTED`. Importing `resuxjs/nitro-config` resolves through the `resuxjs` install the app declares, and exports the same `defineNitroConfig` identity function, the one that exists so the config is type-checked.
+
+A `nitro.config.ts` the framework generated in an earlier version is moved onto that subpath on the next build. The rewrite touches only the first line the framework writes: if you changed that import yourself, the line is yours and it is left alone.
+
 ## Assets
 
 - `public/` maps directly to root URLs.
