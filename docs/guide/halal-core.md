@@ -98,6 +98,14 @@ Keep the same secret available wherever the production report is verified. Store
 
 The signature covers the complete report payload. Editing the status, reasons, categories, files, timestamp, or any other signed field invalidates verification.
 
+## Content the scan could not inspect
+
+A file the scan cannot read is not a file that passed. Anything the scanner cannot inspect - a blob whose decoded bytes are not text, a base64 run outside a `data:` URI, a file an analyzer cannot parse, source that builds text at run time - is a `review_required` finding that names the file and the reason. It is not a `blocked` result, because nothing was matched; it is not `allowed`, because nothing was read.
+
+This covers both shapes an uninspected blob arrives in: a `data:` URI that declares itself text and then cannot be decoded, and a long base64 run with no `data:` prefix whose bytes are binary. Both are replaced with a placeholder so the rest of the file is still scanned, and both are recorded.
+
+The consequence is deliberate: a project with a binary blob in a scanned file needs one signed approval, and a project that wants none can keep the file out of the scanned folders or remove the blob. The alternative - treating unreadable content as clean - makes the verdict describe less than the project.
+
 ## `review_required`: what actually happens
 
 `review_required` does **not** currently email you, upload the project, create a GitHub issue, or contact a central Resux service.
