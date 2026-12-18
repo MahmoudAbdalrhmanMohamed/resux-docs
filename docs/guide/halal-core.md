@@ -22,6 +22,7 @@ Scanner safety behavior includes:
 - a symbolic link whose target stays inside the project is followed, and the target is read once however many links reach it; a link that resolves outside the project is recorded in the report as a skip with the reason `symlink`, and the build refuses to inline a module through it
 - traversal is constrained to the application root
 - large text files are read in full, in 100 KB chunks that overlap a little; a file over 100 MB fails the build instead of being partly scanned
+- a file past the 2,000,000-character analysis budget is still read as text, and the strings it builds or assembles at run time are reported for review, naming the file and the budget
 - sensitive-looking values are redacted before optional remote classification
 
 ## Status model
