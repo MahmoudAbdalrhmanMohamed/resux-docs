@@ -100,11 +100,15 @@ The signature covers the complete report payload. Editing the status, reasons, c
 
 ## Content the scan could not inspect
 
-A file the scan cannot read is not a file that passed. Anything the scanner cannot inspect - a blob whose decoded bytes are not text, a base64 run outside a `data:` URI, a file an analyzer cannot parse, source that builds text at run time - is a `review_required` finding that names the file and the reason. It is not a `blocked` result, because nothing was matched; it is not `allowed`, because nothing was read.
+Content the scan could not inspect is not content that passed. Anything the scanner cannot inspect - a blob whose decoded bytes are not text, a long base64 run outside a `data:` URI, a file an analyzer cannot parse, source that builds text at run time - is a `review_required` finding that names the file and the reason. It is not a `blocked` result, because nothing was matched; it is not `allowed`, because nothing was read.
 
 This covers both shapes an uninspected blob arrives in: a `data:` URI that declares itself text and then cannot be decoded, and a long base64 run with no `data:` prefix whose bytes are binary. Both are replaced with a placeholder so the rest of the file is still scanned, and both are recorded.
 
-The consequence is deliberate: a project with a binary blob in a scanned file needs one signed approval, and a project that wants none can keep the file out of the scanned folders or remove the blob. The alternative - treating unreadable content as clean - makes the verdict describe less than the project.
+An embedded image or font in a `data:` URI is not one of these. Its type says it is binary before anything is decoded, so it is left out of the scanned text and asks for no approval; [What the build scanner reads](#what-the-build-scanner-reads) describes that rule.
+
+A file the scan cannot read at all is a third case, and it is not a review finding: the scan stops with an error naming the file, because every file inside it would go unscanned.
+
+The consequence is deliberate: a project whose scanned source carries one of those blobs needs one signed approval, and a project that wants none can keep the file out of the scanned folders or remove the blob. The alternative - treating unreadable content as clean - makes the verdict describe less than the project.
 
 ## `review_required`: what actually happens
 
