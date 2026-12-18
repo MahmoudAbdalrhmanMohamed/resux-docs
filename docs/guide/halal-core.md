@@ -301,7 +301,11 @@ A policy that reaches the server is the one the build shipped. A deployment reso
 
 The build writes that compiled config only into directories it produced: the build directory it wrote to and `.output/server`. It never writes into a project's source folder, so a project's own `src/server/config.mjs` is left as it is.
 
-Where a deployment looks for its policy is decided by name. The defaults are `.output` and `.resux`, and a project's declared `buildDir` is added to them. A deployment with a custom build directory has nowhere to record that name except inside its own output, so one case is still decided by what a directory contains rather than by its name: a directory nothing declares is read as a build output only when it holds a compiled config in the exact form the build emits (`server/config.mjs`, or `server/chunks/raw/config.mjs`) together with the bundle or `halal-report.json` beside it. This is deliberate. The strict alternative made every custom-buildDir deployment fall back to the default policy without saying so, which is weaker scanning than the project configured; the cost of this one is a source folder that reproduces a build output's layout exactly, which no project does by accident.
+Where a deployment looks for its policy is decided by a record the build writes. Beside the compiled config in every server directory it produced, the build writes `halal-policy-provenance.json`: the app root, the build directory, and a SHA-256 of the `config.mjs` it wrote. A directory counts as a build output only when that record is there and the hash still matches the config beside it, so a source folder that happens to hold a `server/index.mjs` and a `config.mjs` is read as source and the project's own `resux.config` and `resux.halal.config` stay the policy. If no source config exists either, the server refuses with a message naming that directory rather than enforcing whatever it holds or dropping to the defaults.
+
+A declared build directory that carries no record, from a build made before the framework wrote one, is still read, with a warning that names it and asks for a rebuild. A build that cannot write the record stops instead of shipping an artifact that cannot be identified.
+
+The names set the order: the project's declared `buildDir` is asked first, then `.output` and `.resux`, then any directory under the app root that carries the record, and a declared name with no record last.
 
 ## Optional AI-assisted classification
 
