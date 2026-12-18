@@ -43,13 +43,15 @@ what lets it match the font size of surrounding text. An explicit `size` prop wi
 
 ### Color inheritance
 
-Icons render with `fill="currentColor"` (in SVG mode) or `background-color: currentColor` (in CSS mode), so they automatically inherit the parent text color:
+Icons take their colour from the text around them. A filled icon renders with `fill="currentColor"`, an outline icon renders with `stroke="currentColor"` and `fill="none"`, and CSS mode paints with `background-color: currentColor`. Either way the glyph inherits the parent text colour:
 
 ```vue
 <button class="text-blue-600 hover:text-blue-800">
   <Icon name="lucide:download" /> Download Report
 </button>
 ```
+
+The built-in table marks the rows whose icon set draws an outline - css.gg, iconoir, Lucide, Solar's linear and outline styles, Phosphor's thin weight and svg-spinners - and renders those as a stroke at the weight the set draws at. Every other built-in row is a filled design and renders as a fill. An icon you resolve from a collection carries whatever its own SVG says.
 
 ## Compile-Time Inlining
 
