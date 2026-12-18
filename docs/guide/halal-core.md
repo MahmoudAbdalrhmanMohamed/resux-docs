@@ -187,6 +187,10 @@ The source scan reads project text files, including `public/` and `assets/`. It 
 
 Every finding names the file's path relative to the project root, so a hit in a build directory that should have been excluded is visible as such instead of reading as a bare filename.
 
+### What the scan did not read
+
+Every path the content scan leaves out is recorded with its reason: `halal-report.json` carries `scanSkips`, one entry per path with `gitignored`, `generated output`, `node_modules`, `version control` or `symlink`, and `halal-report.md` lists the same paths under "Paths Not Read By The Content Scan". The list is part of the signed payload, so editing a skip out breaks the signature. Which paths are skipped, and the verdict, do not change because of it: what the record adds is the difference between a folder that was read and found clean and one that was never read at all.
+
 Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. A value that only exists at request time is not seen by this pass at all; it is seen on the way out, by [the runtime response scan](#runtime-response-scanning).
 
 ## A module the scan does not read is not inlined
