@@ -1,0 +1,114 @@
+name: Keep the documented version current
+
+# The site states the version npm serves, and reads that number from the registry when it is built.
+# A release therefore leaves the page naming the previous version until something rebuilds it: the
+# framework repository's publish workflow dispatches a rebuild only when a cross-repository token
+# exists, and the daily schedule is a day late for a release that lands overnight.
+#
+# This workflow closes that window from this repository alone. It compares the version the deployed
+# page names - the number a reader sees - with the version the registry serves, and rebuilds only
+# when they disagree. It needs no secret and no call from the other repository, and it cannot race a
+# publish, because it reads the registry rather than being told when to look.
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: version-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Compare the deployed page with the registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Compare and rebuild when they disagree
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: https://mahmoudabdalrhmanmohamed.github.io/resux-docs
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          row() {
+            printf '| %s | %s |\n' "$1" "$2" >> "$GITHUB_STEP_SUMMARY"
+          }
+          table_start() {
+            {
+              echo "### Docs version check"
+              echo
+              echo "| | |"
+              echo "| --- | --- |"
+            } >> "$GITHUB_STEP_SUMMARY"
+          }
+
+          # The version the deployed page names, taken from the sentence the build fills in. This is
+          # the number a reader sees, so it cannot drift from what the build printed.
+          page_version=""
+          for attempt in 1 2 3; do
+            html="$(curl -fsS --max-time 20 "$SITE/guide/getting-started.html" || true)"
+            page_version="$(printf '%s' "$html" \
+              | grep -oE 'The current stable release is <strong>[0-9]+\.[0-9]+\.[0-9]+</strong>' \
+              | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' \
+              | head -1 || true)"
+            [ -n "$page_version" ] && break
+            sleep 10
+          done
+
+          if [ -z "$page_version" ]; then
+            echo "::warning title=page version unreadable::The deployed page did not name a version after three tries, so nothing was rebuilt."
+            table_start
+            row "Page names" "could not be read"
+            row "Rebuilt" "no, the page could not be read"
+            exit 0
+          fi
+
+          # The version the registry serves, for both packages, and only when they agree.
+          read_latest() {
+            curl -fsS --max-time 20 "https://registry.npmjs.org/$1/latest" | jq -r '.version // empty'
+          }
+          registry_version=""
+          create_version=""
+          for attempt in 1 2 3; do
+            registry_version="$(read_latest resuxjs || true)"
+            create_version="$(read_latest create-resuxjs || true)"
+            if [ -n "$registry_version" ] && [ "$registry_version" = "$create_version" ]; then
+              break
+            fi
+            sleep 10
+          done
+
+          if [ -z "$registry_version" ] || [ "$registry_version" != "$create_version" ]; then
+            # The site is not lying in this case: it names the last version that was published. A
+            # rebuild would fail anyway, because the site's build throws when the registry cannot be
+            # read. Reported where a person sees it, without an hourly red during an npm outage.
+            echo "::warning title=registry unreadable::The registry did not answer with one version for both packages after three tries (resuxjs: ${registry_version:-none}, create-resuxjs: ${create_version:-none}); nothing was rebuilt and the site still names ${page_version}."
+            table_start
+            row "Page names" "$page_version"
+            row "Registry serves" "resuxjs ${registry_version:-unreadable}, create-resuxjs ${create_version:-unreadable}"
+            row "Rebuilt" "no, the registry could not be read"
+            exit 0
+          fi
+
+          if [ "$page_version" = "$registry_version" ]; then
+            table_start
+            row "Page names" "$page_version"
+            row "Registry serves" "$registry_version"
+            row "Rebuilt" "nothing to do, they agree"
+            exit 0
+          fi
+
+          gh workflow run "Deploy docs to GitHub Pages" --repo "$REPOSITORY" --ref main
+          table_start
+          row "Page named" "$page_version"
+          row "Registry served" "$registry_version"
+          row "Rebuilt" "dispatched Deploy docs to GitHub Pages"
