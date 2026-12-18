@@ -198,18 +198,22 @@ body {
   letter-spacing: 0.05em;
 }
 
-.vp-doc table {
-  display: block;
-  width: 100%;
-  max-width: 100%;
+.vp-doc .vp-table-scroll {
   margin: 22px 0 30px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 12px;
-  border-collapse: separate;
-  border-spacing: 0;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   -webkit-overflow-scrolling: touch;
+}
+
+.vp-doc table {
+  display: table;
+  width: auto;
+  min-width: 100%;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .vp-doc table th {
@@ -581,7 +585,7 @@ body {
   .VPSidebar,
   .VPNavScreen,
   .VPDocAside,
-  .vp-doc table,
+  .vp-doc .vp-table-scroll,
   .vp-doc pre {
     scrollbar-width: thin;
     scrollbar-color: var(--resux-scrollbar-thumb) var(--resux-scrollbar-track);
@@ -591,7 +595,7 @@ body {
   .VPSidebar::-webkit-scrollbar,
   .VPNavScreen::-webkit-scrollbar,
   .VPDocAside::-webkit-scrollbar,
-  .vp-doc table::-webkit-scrollbar,
+  .vp-doc .vp-table-scroll::-webkit-scrollbar,
   .vp-doc pre::-webkit-scrollbar {
     width: 9px;
     height: 9px;
@@ -601,7 +605,7 @@ body {
   .VPSidebar::-webkit-scrollbar-track,
   .VPNavScreen::-webkit-scrollbar-track,
   .VPDocAside::-webkit-scrollbar-track,
-  .vp-doc table::-webkit-scrollbar-track,
+  .vp-doc .vp-table-scroll::-webkit-scrollbar-track,
   .vp-doc pre::-webkit-scrollbar-track {
     background: var(--resux-scrollbar-track);
   }
@@ -610,7 +614,7 @@ body {
   .VPSidebar::-webkit-scrollbar-thumb,
   .VPNavScreen::-webkit-scrollbar-thumb,
   .VPDocAside::-webkit-scrollbar-thumb,
-  .vp-doc table::-webkit-scrollbar-thumb,
+  .vp-doc .vp-table-scroll::-webkit-scrollbar-thumb,
   .vp-doc pre::-webkit-scrollbar-thumb {
     min-height: 36px;
     border: 2px solid transparent;
@@ -623,7 +627,7 @@ body {
   .VPSidebar::-webkit-scrollbar-thumb:hover,
   .VPNavScreen::-webkit-scrollbar-thumb:hover,
   .VPDocAside::-webkit-scrollbar-thumb:hover,
-  .vp-doc table::-webkit-scrollbar-thumb:hover,
+  .vp-doc .vp-table-scroll::-webkit-scrollbar-thumb:hover,
   .vp-doc pre::-webkit-scrollbar-thumb:hover {
     background: var(--resux-scrollbar-thumb-hover);
     background-clip: padding-box;

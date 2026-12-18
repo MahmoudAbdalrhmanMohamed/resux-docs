@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { loadPublishedVersions } from './published-versions.mjs'
 import literalInlineCode from './literal-inline-code.mjs'
+import tableWrapper from './table-wrapper.mjs'
 import { versionTokenValues, versionTokens } from './version-tokens.mjs'
 
 const startHere = [
@@ -303,6 +304,7 @@ export default defineConfig({
     lineNumbers: true,
     config: (md) => {
       md.use(literalInlineCode)
+      md.use(tableWrapper)
       md.use(versionTokens, publishedVersions)
     }
   }
