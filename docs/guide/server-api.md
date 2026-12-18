@@ -92,13 +92,19 @@ A server handler may return:
 - a string,
 - a Web `Response`,
 - `false` for a forbidden response,
-- a redirect result,
-- an abort result,
+- `{ type: 'redirect', to, statusCode? }` to send a redirect with a `Location` header (default status `302`),
+- `{ type: 'abort', statusCode?, message? }` to end with an error status and a plain-text body (default status `403`),
 - or a promise of any supported result.
 
 ```ts
-return new Response('Created', { status: 201 })
+return { type: 'redirect', to: '/sign-in', statusCode: 307 }
 ```
+
+```ts
+return { type: 'abort', statusCode: 401, message: 'Sign-in required' }
+```
+
+The `type` field distinguishes these results from ordinary JSON. Untagged objects such as `{ redirect: '/sign-in' }` and `{ abort: true }` are JSON, not control flow. If your JSON payload itself matches a tagged result, return `Response.json(payload)` to send it as data. You can also return a Web `Response` to set the status, headers and body explicitly.
 
 ## Route rules
 
