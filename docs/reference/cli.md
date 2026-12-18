@@ -95,6 +95,10 @@ The production server entry is normally:
 node .output/server/index.mjs
 ```
 
+Every command that writes refuses a directory that is not a Resux project, before it writes anything: `dev`, `build`, `compile`, `prepare`, `preview`, `start`, `deploy` and `check --fix`. A directory counts as a Resux project when it has `resuxjs` in `package.json`, a `resux.config.ts` / `.mjs` / `.js`, or a `.resux` build output. The message names each marker that is missing, and nothing in the directory is touched. `resux check` is the command that reports the same gaps without writing.
+
+A deployment build needs `RESUX_HALAL_REPORT_SIGNING_SECRET` (at least 32 characters), and the built artifact needs the same value in its environment when it starts. `resux check` warns about that before the build runs; see [Halal Core](/guide/halal-core) and [deployment](/guide/deployment).
+
 ## `compile`
 
 Run the lower-level compiler/build pipeline without treating the result as a complete provider deployment:
@@ -159,6 +163,8 @@ resux check --fix
 ```
 
 `--fix` can regenerate supported framework-owned files. Review the resulting diff before committing it.
+
+`check` also warns, before a build enforces them, about the environment requirements a deployment carries: it resolves the deploy target the way `resux build` does, and for a production target it reports a missing `RESUX_HALAL_REPORT_SIGNING_SECRET` or one shorter than the 32 characters the build requires. The warning names both moments the secret is needed: the build that signs the Halal report, and the start that verifies it.
 
 `--ai-delivery` adds the AI delivery report: what a crawler that does not run JavaScript receives from each page of the build.
 
