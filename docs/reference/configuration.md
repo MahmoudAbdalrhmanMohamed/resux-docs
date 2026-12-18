@@ -49,6 +49,8 @@ The configuration object is intentionally extensible because modules can introdu
 
 Most applications should keep the default builders and build directory.
 
+Four more top-level keys are read by the framework itself: `snapshot` ([what the browser keeps at load](/guide/snapshot-at-load)), `router` ([routing](/guide/routing)), and `projectType` and `halalAI`, which are the Halal Core policy fields ([Halal Core](/guide/halal-core)). A key that belongs to a module, such as `seo`, `aeo`, `geo`, `image`, `video`, `i18n` or `icons`, is read by that module. Any other key is a warning rather than an error, because a config typo should not block a deploy.
+
 ## `app.head`
 
 Global document defaults:
