@@ -181,7 +181,8 @@ A component tag can pass content to named slots, and the component can pass prop
 - Slot params are a name (`#row="props"`) or simple destructuring (`#row="{ item, index: i }"`). Defaults, nested patterns, rest and dynamic names (`#[name]`) are compile errors, as is providing the same slot twice.
 - Slot content is evaluated in the parent's scope, on the server, in the browser and after resume. The child's page payload lists the slots it was given and where the parent renders them, so a resumed child shows current content without running the server again.
 - `<slot>` works inside `v-if` and `v-for` of the child.
-- Text in a scoped slot that reads the parent's own state updates on the child's next re-render, not on the parent's change. Plain slots are patched live. See [Current Limits](/reference/limits).
+- A child whose first browser render is a prop refresh renders the parent's current slot content, scoped or not. Slot content is never removed by an update that does not change it: a prop refresh on the child, a list re-render, or a sibling's update leaves the slot's nodes where the server put them.
+- Text in a scoped slot that reads the parent's own state is the one case that can lag: it updates on the child's next re-render, not on the parent's change, and until that render it keeps showing the previous value. Plain slots are patched live. See [Current Limits](/reference/limits#slot-content-and-parent-updates).
 
 ## Dynamic components
 
