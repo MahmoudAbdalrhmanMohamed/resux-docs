@@ -26,7 +26,26 @@ interface HalalCheckResult {
   matchedFiles: string[]
   matchedSnippets: string[]
   recommendedAction: string
+  /** Data files the owner allowed in resux.halal-allow.json, with their hashes and reasons. */
+  allowedDataFiles?: Array<{ path: string; sha256: string; reason: string }>
+  /** Allowlist entries that were not applied, and why. */
+  allowlistNotes?: Array<{ path: string; reason: string }>
+  /** Every path the content scan left out, with its reason. */
+  scanSkips?: Array<{ path: string; reason: string }>
+  /** Format 2 always records requireAuthenticated, true or false. A format-2 file without the field was edited after the build. */
+  reportFormat?: number
+  /** Whether the build required an authenticated report. Part of the signed payload, so a start reads it from the artifact. */
+  requireAuthenticated?: boolean
   explanation?: string
+  secondOpinion?: {
+    modelId: string
+    promptHash: string
+    verdict: 'benign' | 'violation' | 'unsure' | 'error'
+    confidence: number
+    cached: boolean
+    escalated: boolean
+    failure?: string
+  }
   signature?: string
   createdDate?: string
 }
