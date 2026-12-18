@@ -215,9 +215,9 @@ See [Halal Core](/guide/halal-core) for the status model, report signing, secret
 | `--open` | Open the development URL where supported |
 | `--https` | Enable HTTPS where supported by the command |
 | `--debug` | Enable additional diagnostic output |
-| `--trace-resume` | Trace client resume behavior |
-| `--trace-routes` | Trace route matching and navigation |
-| `--trace-build` | Trace compiler/build behavior |
+| `--trace-resume` | Reserved. The flag is accepted and sets `RESUX_TRACE_RESUME`, but nothing reads it yet, so it prints nothing |
+| `--trace-routes` | Reserved. The flag is accepted and sets `RESUX_TRACE_ROUTES`, but nothing reads it yet, so it prints nothing |
+| `--trace-build` | Log the dev and preview asset path: a `[resux:trace-build]` line when a preview needs a rebuild for a missing asset, and one when an asset request resolves to another file. It does not trace compiler or build behaviour |
 | `--json` | Produce machine-readable output for supported commands |
 | `--security-headers` | Explicitly enable production security headers |
 | `--no-security-headers` | Disable framework security headers |

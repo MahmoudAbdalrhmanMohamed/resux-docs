@@ -237,7 +237,7 @@ Use this order when a value is correct on the server but wrong after interaction
 2. Check compiler diagnostics and source locations.
 3. Confirm the value is JSON-compatible when it crosses the boundary.
 4. Inspect the rendered HTML for a dynamic binding or handler marker.
-5. Run `resux dev --trace-resume` to follow handler loading and scope restoration.
+5. Inspect the handler modules the compiler emitted with `resux inspect bundles --json`. `--trace-resume` is accepted but prints nothing today.
 6. Check that the handler mutates a tracked ref or reactive property.
 7. Confirm cleanup is returned for timers, observers, listeners, and client enhancements.
 

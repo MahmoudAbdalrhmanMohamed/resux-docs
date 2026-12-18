@@ -8,10 +8,10 @@ npm install
 resux prepare
 resux check --json
 resux inspect build --json
-resux build --debug --trace-build
+resux build --debug
 ```
 
-Node must satisfy the framework engine requirement.
+Node must satisfy the framework engine requirement. `--trace-build` adds nothing to a build: it logs the dev and preview asset path.
 
 ## Unsupported template or SFC syntax
 
@@ -34,11 +34,10 @@ Actions:
 Run:
 
 ```sh
-resux dev --trace-resume
 resux inspect bundles --json
 ```
 
-Check that the handler is discoverable, its imports are browser-compatible, and the state it uses was serialized.
+Check that the handler is discoverable, its imports are browser-compatible, and the state it uses was serialized. `--trace-resume` is accepted but prints nothing today, so it will not tell you any of that.
 
 ## A package appears in the wrong bundle
 
@@ -112,7 +111,7 @@ Do not hand-edit `.resux` output.
 
 ## Dev changes are not visible
 
-Check terminal build errors, then use `--trace-build`. Restart only after resolving syntax or watcher exclusions. Generated and dependency directories are intentionally ignored by the source watcher.
+Check terminal build errors and run with `--debug` to keep the stack. `--trace-build` logs the dev and preview asset path rather than the compiler, so it will not say why a build failed. Restart only after resolving syntax or watcher exclusions. Generated and dependency directories are intentionally ignored by the source watcher.
 
 ## Developing against a local build
 
@@ -141,7 +140,6 @@ Measured on 1.13.3 with Node 22.24 and npm 10.9.9, a minimal app and `resux buil
 
 ```sh
 resux inspect routes
-resux dev --trace-routes
 ```
 
-Verify file naming, dynamic segment placement, middleware result, localized route strategy, and route-rule redirects.
+Verify file naming, dynamic segment placement, middleware result, localized route strategy, and route-rule redirects. `--trace-routes` is accepted but prints nothing today, so `resux inspect routes` is the command that shows what the compiler matched.
