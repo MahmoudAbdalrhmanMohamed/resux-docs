@@ -37,7 +37,7 @@ Run:
 resux inspect bundles --json
 ```
 
-Check that the handler is discoverable, its imports are browser-compatible, and the state it uses was serialized. `--trace-resume` is accepted but prints nothing today, so it will not tell you any of that.
+Check that the handler is discoverable, its imports are browser-compatible, and the state it uses was serialized.
 
 ## A package appears in the wrong bundle
 
@@ -142,4 +142,4 @@ Measured on 1.13.3 with Node 22.24 and npm 10.9.9, a minimal app and `resux buil
 resux inspect routes
 ```
 
-Verify file naming, dynamic segment placement, middleware result, localized route strategy, and route-rule redirects. `--trace-routes` is accepted but prints nothing today, so `resux inspect routes` is the command that shows what the compiler matched.
+Verify file naming, dynamic segment placement, middleware result, localized route strategy, and route-rule redirects. `resux inspect routes` shows what the compiler matched.
