@@ -135,7 +135,7 @@ Why it happens: the generated server entry imports `resuxjs/runtime` by bare spe
 
 `npm install --install-links <path>` and the tarball install both copy real files under `node_modules`, so the runtime stays external and the build behaves like a registry install.
 
-Measured on 1.8.7 with nitropack 2.14.0 and a minimal app: a registry install, `--install-links`, and a tarball install each built in about 8 s with a 173 KB server entry and served the page; the symlinked install failed on every attempt.
+Measured on 1.13.3 with Node 22.24 and npm 10.9.9, a minimal app and `resux build`: a registry install built in 9.9 s, `--install-links` in 9.8 s and a tarball install in 9.6 s, each with a 174,869 B server entry at `.output/server/index.mjs`, and each served the page.
 
 ## Route does not match
 
