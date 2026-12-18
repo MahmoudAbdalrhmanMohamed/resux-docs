@@ -33,6 +33,8 @@ definePageMeta({ layout: 'dashboard' })
 
 Layout names come from their file paths and are normalized by the compiler.
 
+A page uses exactly one layout: selecting `dashboard` renders the page inside `layouts/dashboard.vue`, and `default` does not wrap that layout as well.
+
 ## Disable a layout
 
 ```ts
