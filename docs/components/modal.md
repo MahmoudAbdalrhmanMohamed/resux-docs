@@ -66,7 +66,7 @@ It does **not** currently close on Escape.
 
 ## Styling
 
-Styled markup uses `rx-modal-backdrop`, `rx-modal`, `rx-modal-header`, and `rx-modal-close`.
+Styled markup uses `rx-modal-backdrop` on the root, `rx-modal-content` on the dialog surface, and `rx-modal-close` on the built-in close button. The heading inside the content is a plain `<h3>` with no class of its own.
 
 ## Accessibility
 
@@ -74,7 +74,7 @@ Styled markup uses `rx-modal-backdrop`, `rx-modal`, `rx-modal-header`, and `rx-m
 The current source does not set `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, or `aria-describedby`. It also does not trap focus, move initial focus into the modal, restore focus on close, make the background inert, or handle Escape.
 :::
 
-The built-in close button displays `×` without an explicit `aria-label`.
+The built-in close button displays `×` and carries `aria-label="Close"`, so it has an accessible name even though its visible content is a symbol.
 
 For production dialogs—especially forms, destructive confirmations, and anything blocking the rest of the page—use an implementation that provides and tests the complete focus/ARIA/keyboard contract, or extend this primitive in application code and verify it across keyboard and screen-reader scenarios.
 
