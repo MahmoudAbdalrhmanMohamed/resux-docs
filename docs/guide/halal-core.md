@@ -98,6 +98,18 @@ Keep the same secret available wherever the production report is verified. Store
 
 The signature covers the complete report payload. Editing the status, reasons, categories, files, timestamp, or any other signed field invalidates verification.
 
+## Content the scan could not inspect
+
+Content the scan could not inspect is not content that passed. Anything the scanner cannot inspect - a blob whose decoded bytes are not text, a long base64 run outside a `data:` URI, a file an analyzer cannot parse, source that builds text at run time - is a `review_required` finding that names the file and the reason. It is not a `blocked` result, because nothing was matched; it is not `allowed`, because nothing was read.
+
+This covers both shapes an uninspected blob arrives in: a `data:` URI that declares itself text and then cannot be decoded, and a long base64 run with no `data:` prefix whose bytes are binary. Both are replaced with a placeholder so the rest of the file is still scanned, and both are recorded.
+
+An embedded image or font in a `data:` URI is not one of these. Its type says it is binary before anything is decoded, so it is left out of the scanned text and asks for no approval; [What the build scanner reads](#what-the-build-scanner-reads) describes that rule.
+
+A file the scan cannot read at all is a third case, and it is not a review finding: the scan stops with an error naming the file, because every file inside it would go unscanned.
+
+The consequence is deliberate: a project whose scanned source carries one of those blobs needs one signed approval, and a project that wants none can keep the file out of the scanned folders or remove the blob. The alternative - treating unreadable content as clean - makes the verdict describe less than the project.
+
 ## `review_required`: what actually happens
 
 `review_required` does **not** currently email you, upload the project, create a GitHub issue, or contact a central Resux service.
@@ -184,7 +196,7 @@ The source scan reads project text files, including `public/` and `assets/`. It 
 
 - File types: `.ts .js .mjs .cjs .mts .cts .jsx .tsx .vue .astro .svelte .html .htm .json .md .txt .css .scss .sass .less .svg .xml .yml .yaml .csv .toml .webmanifest`. Images, fonts and other binary files are not read.
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 100 MB fails the build rather than being partly scanned.
-- Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
+- Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one - an image or a font in a `data:` URI - is left out before anything is decoded, so random letters inside it cannot trigger a rule and it asks for no approval. A long base64 run with no `data:` prefix whose bytes are not text is [content the scan could not inspect](#content-the-scan-could-not-inspect), which is a review finding.
 
 Every finding names the file's path relative to the project root, so a hit in a build directory that should have been excluded is visible as such instead of reading as a bare filename.
 
