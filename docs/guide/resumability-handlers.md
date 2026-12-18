@@ -191,9 +191,10 @@ Use `useClientEnhancement` for manual control and `disposeClientEnhancements` fo
 ## Debugging
 
 ```sh
-resux dev --trace-resume
 resux inspect enhancements --json
 resux inspect bundles --json
 ```
+
+`--trace-resume` is accepted but prints nothing today, so these two commands are what show what the compiler produced.
 
 If a handler fails compilation, reduce captures, move work to a server endpoint, configure the package mode, or use a client enhancement/Vue island.

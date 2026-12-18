@@ -92,5 +92,6 @@ resux.addRouteMiddleware({
 ```sh
 resux inspect middleware
 resux inspect middleware --json
-resux dev --trace-routes
 ```
+
+`--trace-routes` is accepted but prints nothing today; `resux inspect middleware` is what shows what the compiler matched.
