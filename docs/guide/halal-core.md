@@ -19,7 +19,7 @@ The local scanner can inspect project information such as:
 Scanner safety behavior includes:
 
 - binary files and ignored folders and files are skipped
-- symbolic links are not followed
+- a symbolic link whose target stays inside the project is followed, and the target is read once however many links reach it; a link that resolves outside the project is recorded in the report as a skip with the reason `symlink`, and the build refuses to inline a module through it
 - traversal is constrained to the application root
 - large text files are read in full, in 100 KB chunks that overlap a little; a file over 100 MB fails the build instead of being partly scanned
 - sensitive-looking values are redacted before optional remote classification
