@@ -189,6 +189,18 @@ Every finding names the file's path relative to the project root, so a hit in a 
 
 Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. A value that only exists at request time is not seen by this pass at all; it is seen on the way out, by [the runtime response scan](#runtime-response-scanning).
 
+## A module the scan does not read is not inlined
+
+The scan and the build answer the same question about the same files, so a module the content scan never reads is not bundled. A page that imports `../shared/label`, where `shared/label.ts` is a symlink out of the project, or a file inside a folder the project's `.gitignore` excludes, stops the build with one sentence naming the importer, the specifier as it was written, and the reason:
+
+```txt
+[resux] pages/index.vue imports "../shared/label", a module Halal Core does not scan: it resolves outside the project root, through a symlink. Halal Core does not inline a module the content scan never reads, because the build would ship content its report calls clean. Move the file into the project and out of an ignored folder, or import it from a path the scan reads.
+```
+
+`resux dev` fails the request with the same sentence, so a development verdict never says allowed for a file the build refuses.
+
+A package is exempt: a bare specifier, or a resolved path inside a `node_modules` directory, is judged by the dependency scan instead, so `npm link`, pnpm, workspaces and packed tarballs keep building. A `.json` data file has its own version of the rule, described in [Current Limits](/reference/limits).
+
 ## The second pass over the built output
 
 The source scan skips `.output` because the folder does not exist until the build runs. Once the build writes it, a second pass reads the finished output, the client chunks and the server bundle, including the part of `node_modules` the bundler used. It is the only pass that sees exactly what ships.
