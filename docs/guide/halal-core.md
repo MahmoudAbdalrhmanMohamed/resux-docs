@@ -196,7 +196,7 @@ The source scan reads project text files, including `public/` and `assets/`. It 
 
 - File types: `.ts .js .mjs .cjs .mts .cts .jsx .tsx .vue .astro .svelte .html .htm .json .md .txt .css .scss .sass .less .svg .xml .yml .yaml .csv .toml .webmanifest`. Images, fonts and other binary files are not read.
 - Large files are read in full, in 100 KB chunks that overlap a little, so a word on a chunk edge is still found. A file over 100 MB fails the build rather than being partly scanned.
-- Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one (an image, a font) is left out, so random letters inside it cannot trigger a rule.
+- Embedded base64 is judged by what it is. A text data URI (HTML, JSON, XML, SVG, JavaScript) or a long readable base64 run is decoded and scanned. A binary one - an image or a font in a `data:` URI - is left out before anything is decoded, so random letters inside it cannot trigger a rule and it asks for no approval. A long base64 run with no `data:` prefix whose bytes are not text is [content the scan could not inspect](#content-the-scan-could-not-inspect), which is a review finding.
 
 Every finding names the file's path relative to the project root, so a hit in a build directory that should have been excluded is visible as such instead of reading as a bare filename.
 
