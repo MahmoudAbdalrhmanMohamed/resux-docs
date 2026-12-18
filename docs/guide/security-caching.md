@@ -12,7 +12,9 @@ The production Node server enables hardening headers including examples such as:
 - `cross-origin-opener-policy`
 - restrictive `permissions-policy`
 
-Disable them only when a trusted host or reverse proxy owns the complete policy:
+A file the server sends from `public/` or `assets/`, and a Resux asset under `/__resux/`, also carries `vary: Accept-Encoding`. The server negotiates `br` and `gzip` against the precompressed copies the build wrote beside each file and sets `content-encoding` when the client accepts one, so one etag covers the plain file and both compressed copies. A cache that ignores `vary` can hand a brotli body to a client that asked for none, so a CDN or proxy in front of `resux start` has to keep the header and key on the encoding.
+
+Disable the hardening headers only when a trusted host or reverse proxy owns the complete policy:
 
 ```sh
 resux start --no-security-headers
