@@ -57,7 +57,11 @@ Clicking the trigger emits `update:open`. Selecting an item calls its optional `
 
 ## Slots
 
-No slots. The trigger label and item rendering are fixed by the current implementation.
+| Slot | Props | Description |
+| --- | --- | --- |
+| `trigger` | None | Replaces the built-in `Menu` button entirely. Render your own `<button type="button">` in it: the wrapper around the slot is a plain `div`, so a bare text node here is not reachable with the keyboard. |
+
+Item rendering is fixed by the current implementation. Without a `trigger` slot the built-in `Menu` button is used.
 
 ## Styling
 

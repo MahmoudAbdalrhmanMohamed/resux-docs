@@ -63,7 +63,7 @@ There is no viewport observer in `RxReveal` itself.
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `preset` | `string` | `'fade-up'` | No | Animation preset name passed to `useAnimate()`. |
+| `preset` | `string` | the module's `animations.defaultPreset`, else `'fade-up'` | No | Animation preset name passed to `useAnimate()`. The module's configured default is read first. |
 | `duration` | `number` | `400` | No | Animation duration in milliseconds. |
 | `unstyled` | `boolean` | `false` | No | Skips the built-in mount animation. |
 

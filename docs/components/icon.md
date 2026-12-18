@@ -88,6 +88,19 @@ import { ResuxIcon as SvgIcon } from 'resuxjs/icons'
 
 Inside a template, `<ResuxIcon>` is always the built-in primitive; importing a component with the same name does not change that.
 
+## `RxIcon` from `resuxjs/ui`
+
+The component exported by the UI package is a placeholder, not an SVG: it renders `<span class="rx-icon">[name]</span>` and leaves the drawing to a build step or to your own styling. It is the one to reach for only when the surrounding region is already a Vue island; the template primitive above needs no runtime.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | `string` | `'check'` | Rendered as the placeholder text `[name]`. |
+| `size` | `string \| number` | `'1.25rem'` | Applied as `font-size` on the span. A number, or a string of digits, becomes pixels. |
+| `color` | `string` | `'currentColor'` | Applied as `color` on the span. |
+| `unstyled` | `boolean` | `false` | Omits the `rx-icon` class. |
+
+It declares no events and no slots.
+
 ## Related
 
 - [Full Icons documentation](/icons/)

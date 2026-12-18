@@ -58,6 +58,7 @@ Undeclared attributes are forwarded to the `<input>`, so native date constraints
 | --- | --- | --- | --- | --- |
 | `modelValue` | `string | Date` | `''` | No | Date input value. Valid `Date` values are formatted as `YYYY-MM-DD`. |
 | `placeholder` | `string` | `'Select date'` | No | Forwarded placeholder. Browser date inputs may not display placeholders consistently. |
+| `disabled` | `boolean` | `false` | No | Native disabled state on the input. |
 | `unstyled` | `boolean` | `false` | No | Omits `rx-input rx-datepicker`. |
 
 ## Events
