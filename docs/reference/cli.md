@@ -114,7 +114,7 @@ resux preview
 resux preview . --host 0.0.0.0 --port 4000
 ```
 
-Preview validates the on-disk Halal report integrity before serving. It serves the precompressed `.br` and `.gz` copies the build wrote beside each static file, choosing the smaller encoding the request's `Accept-Encoding` accepts and sending `vary: Accept-Encoding`; a request with a `Range` header gets the plain file, because a byte range is a range of the file on disk.
+Preview validates the on-disk Halal report integrity before serving. It serves the precompressed `.br` and `.gz` copies the build wrote beside each static file, choosing the encoding the request's `Accept-Encoding` gives the highest quality to (brotli when the two tie) and sending `vary: Accept-Encoding`; a request with a `Range` header gets the plain file, because a byte range is a range of the file on disk.
 
 ## `start`
 
