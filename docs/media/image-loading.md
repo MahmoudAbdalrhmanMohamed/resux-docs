@@ -89,7 +89,8 @@ To reproduce:
 # per-route HTML, gzip, inline JS and external script counts
 npm run test:site-types
 
-# emitted client chunk sizes (raw / gzip -9); the build also writes .gz and .br siblings
+# emitted client chunk sizes (raw / gzip -9); the build also writes .gz and .br siblings,
+# and resux start and resux preview serve them to a client that accepts the encoding
 # run this in a project that renders at least one runtime-path image
 resux build
 for f in .vercel/output/static/__resux/chunks/*.mjs; do

@@ -114,7 +114,7 @@ resux preview
 resux preview . --host 0.0.0.0 --port 4000
 ```
 
-Preview validates the on-disk Halal report integrity before serving.
+Preview validates the on-disk Halal report integrity before serving. It serves the precompressed `.br` and `.gz` copies the build wrote beside each static file, choosing the encoding the request's `Accept-Encoding` gives the highest quality to (brotli when the two tie) and sending `vary: Accept-Encoding`; a request with a `Range` header gets the plain file, because a byte range is a range of the file on disk.
 
 ## `start`
 
@@ -125,7 +125,7 @@ resux start
 PORT=3000 resux start . --host 0.0.0.0
 ```
 
-Production startup requires an authenticated Halal report when Halal Core production enforcement is active.
+Production startup requires an authenticated Halal report when Halal Core production enforcement is active. Static files and `/__resux/` assets are served the same way as in preview: `br` first, then `gzip`, against the build's precompressed copies, with `vary: Accept-Encoding` on the response.
 
 Security headers are enabled by default. Disable them only when a trusted reverse proxy owns the policy:
 
