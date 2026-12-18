@@ -18,6 +18,8 @@ Use local reactivity by default. Reach for serialized state only when the value 
 ::: tip Scope matters
 `useState` is stored **per rendered component scope**. Reusing a key inside that scope returns the same ref, but the same key in another component instance creates a different scoped ref.
 
+Nuxt's `useState` is shared by key across the whole app; Resux's is not. Two components that call `useState('count')` hold two independent values, and neither sees the other's writes. When a value has to be shared across component scopes, use `useGlobalState`.
+
 `useGlobalState` is stored once for the current Resux application. Components using the same global key receive the same ref.
 :::
 
