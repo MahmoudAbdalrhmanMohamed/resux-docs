@@ -111,6 +111,7 @@ Rules:
 - Private values are server-only and must not be read from client handlers.
 - Values sent to the browser must be JSON-serializable.
 - Runtime config merging blocks prototype-pollution keys such as `__proto__`, `prototype`, and `constructor`.
+- A value read from an environment variable that is not set when the config loads is `undefined`, and a key whose value is `undefined` is left out of the config the build ships: the key is absent rather than empty, and the build does not warn about it.
 
 For SSR internal URL resolution, Resux recognizes public origin keys including:
 
