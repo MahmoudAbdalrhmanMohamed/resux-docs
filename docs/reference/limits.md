@@ -175,6 +175,8 @@ resux inspect --json
 
 Then exercise the built production server, not only the dev server.
 
+Route middleware that redirect to each other are not detected in production: the server answers the plain `302` for each hop and the browser stops with its own too-many-redirects page. `resux dev` follows the chain, logs it once and names it a development check, which is why it does not run in production - a page can rely on its middleware running exactly once per navigation.
+
 ## Provider-specific deployment
 
 Nitro support provides a deployment path, not a guarantee that every provider preset and runtime behaves identically.
