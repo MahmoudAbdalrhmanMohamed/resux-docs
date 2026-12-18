@@ -43,7 +43,7 @@ what lets it match the font size of surrounding text. An explicit `size` prop wi
 
 ### Color inheritance
 
-Icons render with `fill="currentColor"` (in SVG mode) or `background-color: currentColor` (in CSS mode), so they automatically inherit the parent text color:
+Icons paint with `currentColor`, so they inherit the parent text color. A filled icon is filled with it (`fill` in SVG mode, `background-color` in CSS mode); a stroke icon is stroked with it, at its set's stroke width. Set the color on a parent and the icon follows:
 
 ```vue
 <button class="text-blue-600 hover:text-blue-800">
