@@ -17,13 +17,13 @@ Do not use islands by default for simple counters, forms, links, or server-rende
 
 ### What an island costs
 
-An island brings the Vue client runtime to the page. Measured on one fixture at framework `19d32bb`, an island page is 256,483 bytes of script raw, 85,997 gzip, in three files: the island's own module at 68,587 raw / 26,762 gzip, the client runtime, and a sub-kilobyte entry. The same fixture's page with a resumable handler and no island is 190,188 raw / 60,412 gzip. So the island's own cost is about 26 KB gzip; the rest is the runtime every Resux page ships.
+An island brings the Vue client runtime to the page. An island page carries its island's own module, the client runtime, and the handler modules the page needs: the island's share is its component, and the runtime is the rest.
 
-That runtime, about 57 KB gzip, is paid once per session, by the first page a visitor loads. A second island adds its own module and little else, because the runtime is already there.
+That runtime is paid once per session, by the first page a visitor loads. A second island adds its own module and little else, because the runtime is already there.
 
 A page that does not need Vue should not have an island. A resumable Resux page ships the runtime and fetches each handler when it is used.
 
-Numbers behind it, so you can check rather than trust me: one fixture app, production build, framework at `19d32bb`, gzip from the same built files. Island page 256,483 raw / 85,997 gzip in 3 files; the island's own module 68,587 raw / 26,762 gzip; a page with a resumable handler and no island 190,188 raw / 60,412 gzip. Single run, one fixture - so this is one measurement, not a benchmark.
+The runtime chunk and the resume bootstrap are pinned by the framework's size budget tests, so a size regression fails CI instead of reaching a reader. This page does not quote a total for an island page: it depends on the island and on the handler modules the page needs, and a figure measured on one fixture would not reproduce in your build.
 
 ## Create an island
 
