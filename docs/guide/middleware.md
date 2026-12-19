@@ -94,4 +94,4 @@ resux inspect middleware
 resux inspect middleware --json
 ```
 
-`--trace-routes` is accepted but prints nothing today; `resux inspect middleware` is what shows what the compiler matched.
+`resux inspect middleware` shows what the compiler matched.

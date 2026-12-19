@@ -16,7 +16,7 @@ resux dev --debug
 resux dev --trace-build
 ```
 
-`--trace-build` logs the dev and preview asset path: a `[resux:trace-build]` line when a preview needs a rebuild for a missing asset, and one when an asset request resolves to another file. It does not trace compiler or build behaviour. `--trace-routes` and `--trace-resume` are accepted but print nothing today.
+`--trace-build` logs the dev and preview asset path: a `[resux:trace-build]` line when a preview needs a rebuild for a missing asset, and one when an asset request resolves to another file. It does not trace compiler or build behaviour.
 
 `--https` currently changes the emitted/opened URL but local transport remains HTTP; it is not a local TLS server switch.
 
