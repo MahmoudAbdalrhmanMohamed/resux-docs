@@ -100,7 +100,7 @@ Do not assume `variant="purple"` is a supported built-in design simply because i
 
 ## Native attributes
 
-Most primitives spread undeclared `attrs` onto their root/native element.
+Most primitives spread undeclared `attrs` onto their root/native element, and only there. A component that renders an inner wrapper - `RxPopover`'s `div.rx-popover-content`, for example - does not pass them on, so a `class` you put on the tag styles the root and never the wrapper. Style inner elements through their documented classes, or pass `unstyled` and own the markup inside the slot.
 
 Example:
 

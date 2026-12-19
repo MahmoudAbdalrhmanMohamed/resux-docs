@@ -62,6 +62,12 @@ The rendered visibility follows `open`, and clicking the trigger emits `update:o
 
 Styled markup uses `rx-popover`, `rx-popover-trigger`, and `rx-popover-content`.
 
+## Attributes and the content wrapper
+
+Undeclared attributes and listeners - `class`, `id`, `data-*`, `aria-*`, `@click` - reach the component's root element only, the `div.rx-popover`. They do not reach the trigger or the content wrapper inside it, so `<RxPopover class="plan-menu">` styles the root, and nothing you put on the tag lands on `div.rx-popover-content`. To style the content, use its own class or pass `unstyled` and own the markup inside the slot. A listener on the tag is attached to the root, not to the content, so a click inside the content that reaches the root runs it.
+
+This is the general rule for `resuxjs/ui` primitives rather than something specific to the popover - see [Native attributes](./component-anatomy.md#native-attributes).
+
 ## Accessibility and focus
 
 The trigger is a native button when you pass no `trigger` slot; when you do pass one, the trigger is whatever element you put there, so it is a button only if you make it one. The current implementation does **not** add `aria-expanded`, `aria-controls`, popover/dialog role semantics, focus movement, focus return, Escape handling, or outside-click dismissal.
