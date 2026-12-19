@@ -29,7 +29,7 @@ It renders a `<span>` that carries the name and the size, wrapping an inline SVG
 
 ```html
 <span class="resux-icon" data-icon-name="check" style="font-size: 2rem; width: 2rem; height: 2rem; color: rebeccapurple;">
-  <svg data-icon-name="check" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">…</svg>
+  <svg data-icon-name="check" viewBox="0 0 24 24" width="2rem" height="2rem" fill="currentColor" aria-hidden="true">…</svg>
 </span>
 ```
 
@@ -38,7 +38,7 @@ It renders a `<span>` that carries the name and the size, wrapping an inline SVG
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` (or `icon`) | `string` | none | Icon name, lowercased. With no name, or a name that is not registered, the placeholder glyph renders and the span carries `data-icon-fallback="true"`. |
-| `size` | `string` | none | Applied as `font-size`, `width` and `height` on the span, so `2rem` or `24px` both work. The SVG itself is `1em` square. |
+| `size` | `string` | the module's `defaultSize`, `1.25rem` when the project sets none | Applied as `font-size`, `width` and `height` on the span and as `width` and `height` on the SVG, so `2rem` or `24px` both work. |
 | `color` | `string` | none | Applied as `color` on the span. The glyph paints with `currentColor`, so the colour reaches it. |
 | `unstyled` | `boolean` | `false` | Omits the `resux-icon` class. Size, colour, `title`, `data-icon-name` and any class you pass still apply. |
 | `title` | `string` | none | Emitted as the `title` attribute. |
