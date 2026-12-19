@@ -82,7 +82,7 @@ For monochrome UI icons, CSS mode produces a single `<span>` using CSS `mask-ima
 Rendered HTML:
 
 ```html
-<span class="resux-icon resux-icon-css inline-block shrink-0 align-middle" style="width: 1.25rem; height: 1.25rem; display: inline-block; background-color: currentColor; mask-image: url('data:image/svg+xml,...'); mask-size: 100% 100%;" aria-hidden="true"></span>
+<span class="resux-icon resux-icon--css inline-block shrink-0 align-middle" style="width: 1.25rem; height: 1.25rem; display: inline-block; background-color: currentColor; mask-image: url('data:image/svg+xml,...'); mask-size: 100% 100%;" aria-hidden="true"></span>
 ```
 
 CSS mode is ideal for lists, tables, and data grids where hundreds of icons share the same DOM structure.
