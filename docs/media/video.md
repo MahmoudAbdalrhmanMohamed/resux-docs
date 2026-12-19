@@ -48,25 +48,26 @@ Optimize the poster as carefully as a normal image; on a video-heavy landing pag
 
 ## Loading strategies
 
-Two strategies are implemented, and each has its own prop:
+Four strategies are available through `load-strategy`, and each one also has the props it stands for:
 
 | Strategy | Prop | Behavior |
 | --- | --- | --- |
 | `eager` | default | Begin video loading immediately: the SSR markup carries `src` and `preload="metadata"`. |
 | `lazy` | `loading="lazy"` | Withhold `src` and hand the source over in `data-rx-lazy-src` with `preload="none"`, so the request waits for the runtime. |
+| `visible` | `load-strategy="visible"` | The same hand-off as `lazy`: the source is withheld and taken when the video approaches the viewport. There is no separate prop, because `loading="lazy"` already means this. |
 | `page-ready` | `defer-until-page-ready` | Keep the poster visible and hold the request until page load: `data-rx-video-defer-ready` plus `data-rx-video-ready-reveal`, alongside the lazy hand-off. |
 
 ```vue
 <ResuxVideo
   src="/media/background.webm"
   poster="/media/background.webp"
-  defer-until-page-ready
+  load-strategy="page-ready"
   muted
   playsinline
 />
 ```
 
-`load-strategy` is not implemented: the renderer never reads that attribute, whatever its value. `visible` is not a strategy name either, but `loading="lazy"` already gives the intersection-based start - the runtime loads the withheld source when the video approaches the viewport, through an `IntersectionObserver` with a default root margin of 320px and a threshold of 0.
+`load-strategy` states the strategy once instead of combining `loading`, `lazy` and `defer-until-page-ready`. The value is read from the element and normalized, so `load-strategy="VISIBLE"` is the same as `visible`. A prop written on the element wins over the strategy, because it is the more specific statement: `load-strategy="eager" loading="lazy"` loads lazily. An unknown value warns with the four names and leaves the props to decide. `lazy` and `visible` are the same hand-off: the runtime loads the withheld source when the video approaches the viewport, through an `IntersectionObserver` with a default root margin of `320px 0px` and a threshold of `0` (set `root-margin` and `threshold` to change that).
 
 Choose based on whether the video is immediately useful. A below-the-fold explainer should not compete with the page's LCP image, CSS, fonts, and critical JavaScript.
 
