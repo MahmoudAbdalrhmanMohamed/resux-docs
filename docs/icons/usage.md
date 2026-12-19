@@ -25,9 +25,11 @@ import { Icon, ResuxIcon } from 'resuxjs/icons'
 
 ### Sizing
 
-With no size set, an icon renders at `defaultSize`, which is `1.25rem` unless the project sets it. The build-time
-transform, the template renderer and the Vue component all answer with that one number, so an icon does not change size
-when the component takes over. An explicit `size` prop wins over it:
+With no size set, the three renderers do not answer with the same number, and these docs used to claim they did.
+A build-inlined icon takes the module's `defaultSize`, which is `1.25rem` unless the project sets one. The template
+renderer emits `width="1em"` and `height="1em"` on the SVG when the project configures no `defaultSize`, which is
+what lets such an icon follow the font size of the text around it. The Vue `Icon` component's own `size` default is
+`1.25rem`. An explicit `size` prop wins over all three.
 
 ```vue
 <!-- Matches font size -->
