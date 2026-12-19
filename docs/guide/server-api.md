@@ -82,6 +82,19 @@ export default defineEventHandler(async (event) => {
 })
 ```
 
+`getRouterParam(event, name)` returns one route parameter, the same value as `event.params[name]`, or `undefined` when the route has no such parameter:
+
+```ts
+export default defineEventHandler((event) => ({ id: getRouterParam(event, 'id') }))
+```
+
+`setResponseStatus(event, statusCode, statusText?)` sets the status the response is written with. The status is recorded on the response, so a handler that also returns a body keeps the status you set:
+
+```ts
+setResponseStatus(event, 202)
+return { queued: true }
+```
+
 The helpers delegate to h3 where appropriate. TypeScript annotations do not validate network input, so validate parsed bodies at runtime before reading their fields.
 
 ## Response forms

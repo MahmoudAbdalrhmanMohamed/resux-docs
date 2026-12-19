@@ -402,7 +402,7 @@ function findReviewedRuntimeDecision(
 ): SignedHalalRuntimeDecision | undefined
 ```
 
-The runtime review secret environment name is `RESUX_HALAL_REVIEW_SECRET`. Signed runtime decisions are content-fingerprint-specific; verification also validates schema, timestamps/expiry, and signature. Do not reuse this mechanism as a generic application signing API.
+The runtime review secret environment name is `RESUX_HALAL_REVIEW_SECRET`, and it must hold at least 32 characters: a shorter secret is refused when a decision is signed. A review's `expiresAt` must be later than the moment the decision is created, so an expiry in the past is refused rather than signed as already expired. Signed runtime decisions are content-fingerprint-specific; verification also validates schema, timestamps/expiry, and signature. Do not reuse this mechanism as a generic application signing API.
 
 ## Runtime AI classifier
 

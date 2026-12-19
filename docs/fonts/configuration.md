@@ -26,6 +26,18 @@ export interface ResuxFontsModuleOptions {
     fallbacks?: string[]
   }
 
+  /** How scanning treats a discovered family: which to leave alone, where to cache, and whether a failure stops the build. */
+  scan?: {
+    /** Family names the scanner must leave alone. */
+    ignore?: string[]
+    /** `"error"` (the default) fails the build; `"warn"` keeps building and leaves the family to a runtime stylesheet link. */
+    onError?: 'error' | 'warn'
+    /** `"error"` (the default) fails the build when a provider that publishes licence text has none for a family; `"warn"` writes a licence file naming the family. */
+    onLicenceMissing?: 'error' | 'warn'
+    /** Where downloaded files are cached between builds. Defaults to `node_modules/.cache/resux-fonts`. */
+    cacheDir?: string
+  }
+
   /** Provider configurations (google, bunny, fontshare, fontsource, local) */
   providers?: {
     google?: boolean | Record<string, unknown>
