@@ -6,12 +6,12 @@ These are measurements of a freshly generated Resux app on one machine, on one d
 
 | Item | Value |
 | --- | --- |
-| Date | 2026-12-02 |
-| Resux | `resuxjs` 1.4.8 from npm |
-| App | `npx create-resuxjs@1.4.8 app`, then `resux build` and `resux start` (node-server output) |
-| Machine | Linux 6.1, 2 vCPU (virtualized Intel Xeon), about 2 GB RAM |
-| Node.js | v22.23.5 |
-| Browser | Google Chrome 157.0.8103.78 (headless, no cache) |
+| Date | 2026-12-19 |
+| Resux | `resuxjs` 1.15.0 from npm |
+| App | `npx create-resuxjs@1.15.0 app` and `npx create-resuxjs@1.15.0 app-min --template minimal`, then `resux build` and `resux start` (node-server output) |
+| Machine | Linux 6.1.190, 2 vCPU (virtualized Intel Xeon), about 1 GB RAM |
+| Node.js | v22.24.0 |
+| Browser | Playwright Chromium 161.0.8219.4 (headless shell, no cache, default 1280x720 viewport) |
 | Load | 16 concurrent `fetch` connections for 5 seconds, same machine as the server, after one warm-up request |
 | Server env | `RESUX_HALAL_REPORT_SIGNING_SECRET` set, no other tuning |
 
@@ -19,9 +19,10 @@ The load client runs on the same two CPUs as the server, so the server did not h
 
 ## Variants
 
-- **Scaffold as generated.** The files `create-resuxjs` produces, unchanged.
-- **Scaffold without plugins.** The same app after deleting everything in `plugins/`. The scaffold ships four plugins, including a `.client.ts` one. In this measurement, the generated app loaded the client runtime on every page, and on a page with no interactive code the plugin-free app did not.
+- **Default scaffold.** The files `create-resuxjs` produces, unchanged. Its plugins are server-only, so none of them loads the client runtime; its Vue island is `trigger="visible"`.
 - **Minimal template.** `create-resuxjs --template minimal`, unchanged. It has no plugins.
+
+The 1.4.8 page had a third variant, the same scaffold after deleting everything in `plugins/`, because that scaffold shipped a `.client.ts` plugin and loaded the client runtime on every page. The current default scaffold ships only `.server.ts` plugins, so the plugin-free variant would be the same app as the scaffold as generated; the row was dropped rather than kept as a comparison between two identical apps.
 
 Pages measured: `/` (the scaffold home page: a counter button, a Vue island and server-side data loading) and `/about` (a page with no interactive code).
 
@@ -31,15 +32,11 @@ JavaScript requests made by the browser, counted from the network events, with n
 
 | Variant | Page | JS requests on load | JS transfer on load | JS requests after first click |
 | --- | --- | --- | --- | --- |
-| Scaffold as generated | `/` | 6 | 381,361 bytes | 1 (the click handler, 11,964 bytes) |
-| Scaffold as generated | `/about` | 5 | 168,224 bytes | no button on the page |
-| Scaffold without plugins | `/` | 3 | 379,544 bytes | 1 (the click handler) |
-| Scaffold without plugins | `/about` | 0 | 0 bytes | no button on the page |
-| Minimal template | `/` | 0 | 0 bytes | 3 (runtime, runtime chunk and click handler, 169,394 bytes) |
+| Default scaffold | `/` | 3 | 76,522 bytes | 1 (the click handler, 2,360 bytes) |
+| Default scaffold | `/about` | 0 | 0 bytes | no button on the page |
+| Minimal template | `/` | 0 | 0 bytes | 3 (runtime, runtime chunk and click handler, 53,381 bytes) |
 
-Both tables were measured on 2026-12-02 with `resuxjs` 1.4.8. An earlier version of the browser table, measured on 1.4.7, showed fewer requests because `resux start` in 1.4.7 answered the plugin, island and handler files with 404. Those requests are served in 1.4.8.
-
-`/about` in the plugin-free variant loads no JavaScript at all. Its HTML has no `<script>` tag. In the scaffold as generated, `/about` has no interactive code but still loads the client runtime (two files) and three plugin modules. On `/` the Vue island adds its own module. The minimal template loads nothing until the first click, and then loads the client runtime and the handler.
+Both tables were measured on 2026-12-19 with `resuxjs` 1.15.0. The default scaffold's `/` loads three scripts at load because its Vue island is on screen at the script's 1280x720 viewport: the runtime entry, the runtime chunk and the island's own module. At 800x600 the same page loaded 0 requests, because the island was below the fold; the island's three requests arrive when it scrolls into view. `/about` loads no JavaScript at all and its HTML has no `<script>` tag. The minimal template loads nothing until the first click, and then loads the runtime, the runtime chunk and the handler.
 
 The transfer size is the bytes on the wire for the script responses of that page load. The handler fetched after the click is a separate request and is not included in that number here.
 
@@ -49,17 +46,16 @@ Three consecutive runs per row. The first run of a series was slower in every se
 
 | Variant | Page | HTML bytes | Requests per second (run 1 / 2 / 3) | p50 ms (run 1 / 2 / 3) | p95 ms (run 1 / 2 / 3) | p99 ms (run 1 / 2 / 3) | Errors |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Scaffold as generated | `/` | 12,973 | 696 / 960 / 962 | 20.7 / 15.3 / 15.4 | 37.3 / 27.2 / 26.1 | 56.8 / 34.3 / 35.6 | 0 |
-| Scaffold as generated | `/about` | 11,568 | 2,043 / 2,259 / 2,183 | 6.6 / 6.0 / 6.2 | 15.2 / 13.3 / 13.7 | 22.2 / 20.6 / 20.5 | 0 |
-| Scaffold without plugins | `/` | 12,600 | 635 / 909 / 994 | 22.4 / 16.2 / 14.7 | 41.9 / 28.6 / 25.8 | 58.8 / 37.1 / 37.4 | 0 |
-| Scaffold without plugins | `/about` | 9,504 | 2,152 / 2,533 / 2,460 | 6.2 / 5.3 / 5.5 | 14.9 / 11.6 / 12.8 | 21.1 / 17.7 / 19.2 | 0 |
+| Default scaffold | `/` | 21,401 | 604 / 749 / 823 | 24.4 / 19.6 / 18.7 | 39.1 / 31.8 / 25.5 | 52.3 / 40.7 / 36.5 | 0 |
+| Default scaffold | `/about` | 4,314 | 1,747 / 1,830 / 1,867 | 8.5 / 8.1 / 8.0 | 13.8 / 13.6 / 12.8 | 22.4 / 22.0 / 18.2 | 0 |
+| Minimal template | `/` | 10,964 | 1,908 / 2,215 / 2,379 | 7.0 / 6.2 / 6.1 | 14.8 / 12.6 / 11.5 | 23.0 / 17.8 / 16.9 | 0 |
 
-The home page does a server-side data load, so it does more work per request than `/about`.
+The home page does a server-side data load and renders more markup, so it does more work per request than `/about`.
 
 ## What these numbers do not show
 
 - Only one machine, one Node.js version and one app shape.
-- Requests per second varied by about 57 percent between runs on `/`. Treat any single run as approximate.
+- Requests per second varied by about 36 percent between runs on the default `/` (604 to 823). Treat any single run as approximate.
 - No TLS, no CDN, no reverse proxy, no real network latency.
 - Browser numbers cover transfer of script files only. They are not paint or interaction timings.
 
@@ -68,7 +64,8 @@ The home page does a server-side data load, so it does more work per request tha
 Start the built app, then run the script against it. Part 1 needs only Node.js 18 or newer. Part 2 runs only if `playwright` is installed (`npm install playwright`).
 
 ```bash
-npx create-resuxjs@1.4.8 app
+npx create-resuxjs@1.15.0 app
+npx create-resuxjs@1.15.0 app-min --template minimal
 cd app
 npm install
 export RESUX_HALAL_REPORT_SIGNING_SECRET=<a-secret-of-at-least-32-characters>
@@ -78,7 +75,7 @@ node measure.mjs http://localhost:3000 /
 node measure.mjs http://localhost:3000 /about
 ```
 
-For the plugin-free variant, delete the files in `plugins/` before `resux build`.
+For the minimal template, repeat the install, build and start in `app-min` on another port, then run `node measure.mjs http://localhost:3001 /`.
 
 `measure.mjs`:
 
