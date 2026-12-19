@@ -47,7 +47,20 @@ const result = await $fetch<{ saved: boolean }>('/api/items', {
 
 `$fetch` resolves internal URLs correctly during SSR and returns parsed data directly.
 
-`$fetch` is the platform `fetch` with SSR-safe URL resolution, so the options are the standard `RequestInit` options. If `body` is a plain object or an array, Resux sends it with `JSON.stringify` and adds `content-type: application/json` unless you set a content type yourself. Any other body (a string, `FormData`, `URLSearchParams`, a `Blob`) is passed through unchanged. A non-2xx response throws an `Error` whose message is `Fetch failed for <url>: <status>`. The error also has `status`, `statusMessage` and `data`, the response body parsed as JSON when possible and text otherwise. A successful response is parsed with `response.json()`, so the endpoint must return JSON.
+`$fetch` takes the standard `RequestInit` options plus `query`, and resolves internal URLs during SSR. If `body` is a plain object or an array, Resux sends it with `JSON.stringify` and adds `content-type: application/json` unless you set a content type yourself. Any other body (a string, `FormData`, `URLSearchParams`, a `Blob`) is passed through unchanged. A non-2xx response throws an `Error` whose message is `Fetch failed for <url>: <status>`. The error also has `status`, `statusMessage` and `data`, the response body parsed as JSON when possible and text otherwise. A successful response is parsed with `response.json()`, so the endpoint must return JSON.
+
+### Query parameters
+
+Both `$fetch` and `useFetch` accept `query` on the server and in the browser, including in a resumed handler:
+
+```ts
+const items = await useFetch('/api/items?limit=20&tag=old', {
+  query: { tag: ['blue', 'green'], page: 2 }
+})
+```
+
+This requests `/api/items?limit=20&tag=blue&tag=green&page=2`. An option replaces every existing value for the same key in the URL. Other keys stay in place. An array writes the key once per value in array order; an empty array removes that key. `null` and `undefined` are skipped. `useFetch` uses the final URL in its resource key, so distinct filters have distinct data.
+
 
 ## Native `fetch` and `apiURL`
 
