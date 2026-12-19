@@ -32,7 +32,7 @@ export default defineResuxConfig({
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `component` | `string` | `'Icon'` | Name of the component globally registered/available in templates. |
-| `defaultSize` | `string` | `'1.25rem'` | Width and height the build-time icon transform applies when no explicit `size` is set. An `<Icon>` the transform did not rewrite renders at the component's own default, which is the same `1.25rem`; a hand-written inline `<svg>` keeps the `1em` its own attributes carry. An explicit `size` wins over all of them. |
+| `defaultSize` | `string` | `'1.25rem'` | The size an icon renders at when no explicit `size` is set. The build-time transform, the template renderer and the Vue component all use it, so an icon does not change size when the component takes over. An explicit `size` wins over it. |
 | `mode` | `'svg' \| 'css'` | `'svg'` | Default rendering mode. `'svg'` produces full vector paths; `'css'` renders a `<span>` with CSS `mask` / `background`. |
 | `collections` | `string[]` | `[]` | List of enabled icon collections (e.g. `['lucide', 'mdi']`). |
 | `aliases` | `Record<string, string>` | `{}` | Custom shorthand aliases mapping friendly names to collection names (e.g. `{ logo: 'custom:brand-logo' }`). |

@@ -13,7 +13,7 @@ import { Icon, ResuxIcon } from 'resuxjs/icons'
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `name` | `string` | *(required)* | Icon identifier. Accepts collection prefix (`'lucide:mail'`), built-in alias (`'mail'`), custom alias (`'github'`), or local SVG (`'custom:logo'`). |
-| `size` | `string \| number` | `'1em'` | Icon dimensions (width and height). Numeric values are converted to px. |
+| `size` | `string \| number` | `1.25rem` (the module's `defaultSize`) | Icon dimensions (width and height). Numeric values are converted to px. |
 | `mode` | `'svg' \| 'css'` | `'svg'` | Rendering mode. `'svg'` produces an inline SVG; `'css'` produces an ultra-lightweight `<span>` with CSS `mask`. |
 | `ssr` | `boolean` | `true` | When `false`, defers icon rendering until client mount. |
 | `lazy` | `boolean` | `false` | Defers remote icon fetching until element is near the viewport using `IntersectionObserver`. |
@@ -25,10 +25,9 @@ import { Icon, ResuxIcon } from 'resuxjs/icons'
 
 ### Sizing
 
-With no size set, an icon does not get one number everywhere. The build-time icon transform applies `defaultSize`,
-which is `1.25rem` unless the project sets it. An `<Icon>` the transform did not rewrite renders at the component's own
-default, which is the same `1.25rem`; a hand-written inline `<svg>` keeps the `1em` its own attributes carry, which is
-what lets it match the font size of surrounding text. An explicit `size` prop wins over all of them:
+With no size set, an icon renders at `defaultSize`, which is `1.25rem` unless the project sets it. The build-time
+transform, the template renderer and the Vue component all answer with that one number, so an icon does not change size
+when the component takes over. An explicit `size` prop wins over it:
 
 ```vue
 <!-- Matches font size -->
