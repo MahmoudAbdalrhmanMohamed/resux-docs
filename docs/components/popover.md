@@ -25,7 +25,7 @@ import { RxPopover } from 'resuxjs/ui'
 </RxPopover>
 ```
 
-In 1.15.2 the `trigger` slot is rendered as given, inside a `div.rx-popover-trigger` that carries the click. On 1.15.1 the slot was wrapped in the component's own `<button>`, so a button in the slot became a button inside a button; the examples above are written for 1.15.2. That makes the element you put in the slot the thing the keyboard reaches, so it has to be interactive: a `<button type="button">` of your own, as above. Plain text in the slot is a `div` with a click handler, which a mouse opens and a keyboard cannot. With no `trigger` slot the component renders its own `<button type="button">` labelled "Toggle", which needs no help from you.
+From 1.15.2 the `trigger` slot is rendered as given, inside a `div.rx-popover-trigger` that carries the click. On 1.15.1 the slot was wrapped in the component's own `<button>`, so a button in the slot became a button inside a button; the examples above are written for that behaviour. That makes the element you put in the slot the thing the keyboard reaches, so it has to be interactive: a `<button type="button">` of your own, as above. Plain text in the slot is a `div` with a click handler, which a mouse opens and a keyboard cannot. With no `trigger` slot the component renders its own `<button type="button">` labelled "Toggle", which needs no help from you.
 
 ## Controlled open prop
 
