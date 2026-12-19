@@ -19,19 +19,19 @@ import { RxPopover } from 'resuxjs/ui'
 ```vue
 <RxPopover>
   <template #trigger>
-    More options
+    <button type="button">More options</button>
   </template>
   <p>Popover content</p>
 </RxPopover>
 ```
 
-The component always renders its own `<button type="button">` around the `trigger` slot. Put button **content**, not another `<button>`, in that slot.
+In 1.15.2 the `trigger` slot is rendered as given, inside a `div.rx-popover-trigger` that carries the click. On 1.15.1 the slot was wrapped in the component's own `<button>`, so a button in the slot became a button inside a button; the examples above are written for 1.15.2. That makes the element you put in the slot the thing the keyboard reaches, so it has to be interactive: a `<button type="button">` of your own, as above. Plain text in the slot is a `div` with a click handler, which a mouse opens and a keyboard cannot. With no `trigger` slot the component renders its own `<button type="button">` labelled "Toggle", which needs no help from you.
 
 ## Controlled open prop
 
 ```vue
 <RxPopover v-model:open="open">
-  <template #trigger>Toggle details</template>
+  <template #trigger><button type="button">Toggle details</button></template>
   Details
 </RxPopover>
 ```
@@ -49,13 +49,13 @@ The rendered visibility follows `open`, and clicking the trigger emits `update:o
 
 | Event | Payload | Description |
 | --- | --- | --- |
-| `update:open` | `boolean` | Emitted when the built-in trigger toggles. |
+| `update:open` | `boolean` | Emitted when the trigger toggles. |
 
 ## Slots
 
 | Slot | Props | Description |
 | --- | --- | --- |
-| `trigger` | None | Content inside the built-in trigger button. |
+| `trigger` | None | The element that toggles the popover, rendered as given in 1.15.2. Use an interactive element, such as a `<button type="button">`; with no slot, the component renders its own button. |
 | `default` | None | Popover content rendered while `open` is true. |
 
 ## Styling
@@ -64,7 +64,7 @@ Styled markup uses `rx-popover`, `rx-popover-trigger`, and `rx-popover-content`.
 
 ## Accessibility and focus
 
-The trigger is a native button, but the current implementation does **not** add `aria-expanded`, `aria-controls`, popover/dialog role semantics, focus movement, focus return, Escape handling, or outside-click dismissal.
+The trigger is a native button when you pass no `trigger` slot; when you do pass one, the trigger is whatever element you put there, so it is a button only if you make it one. The current implementation does **not** add `aria-expanded`, `aria-controls`, popover/dialog role semantics, focus movement, focus return, Escape handling, or outside-click dismissal.
 
 Use it for simple non-critical toggled content only when those limitations are acceptable. For menus/dialog-like popovers, use a pattern/integration that implements the expected focus and keyboard behavior.
 
