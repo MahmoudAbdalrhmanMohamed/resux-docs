@@ -59,7 +59,7 @@ const items = await useFetch('/api/items?limit=20&tag=old', {
 })
 ```
 
-This requests `/api/items?limit=20&tag=blue&tag=green&page=2`. An option replaces every existing value for the same key in the URL. Other keys stay in place. An array writes the key once per value in array order; an empty array removes that key. `null` and `undefined` are skipped. `useFetch` uses the final URL in its resource key, so distinct filters have distinct data.
+This requests `/api/items?limit=20&tag=blue&tag=green&page=2`. An option replaces every existing value for the same key in the URL. Other keys stay in place. An array writes the key once per value in array order; an empty array removes that key. `null` and `undefined` are skipped. `useFetch` uses the final URL in its resource key, so distinct filters have distinct data. `query` applies in components and composables; in a file under `server/api`, `$fetch` is Nitro's own global rather than Resux's and serializes the query itself.
 
 
 ## Native `fetch` and `apiURL`
