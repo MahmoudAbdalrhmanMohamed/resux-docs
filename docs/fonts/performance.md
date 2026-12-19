@@ -98,7 +98,7 @@ style-src https://fonts.googleapis.com
 font-src https://fonts.gstatic.com
 ```
 
-With `autoScan: true` or local self-hosting (`provider: 'local'`), all font assets are served directly from your application's origin, allowing strict `self` CSP rules:
+A family the scan discovers is self-hosted, and so is one configured with `provider: 'local'`; for those, the assets are served directly from your application's origin, allowing strict `self` CSP rules:
 
 ```txt
 style-src 'self'
