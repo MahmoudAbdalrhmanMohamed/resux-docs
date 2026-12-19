@@ -81,7 +81,7 @@ Test island props, emitted events, routing behavior, CSS, and cleanup across cli
 
 ## UI components and accessibility
 
-The `resuxjs/ui` package ships visual primitives, not accessible widgets. None of the components adds the ARIA or keyboard contract that the pattern it looks like implies. No component in `resuxjs/ui` adds a `keydown` or `keyup` handler, and nothing in the package sets a `tabindex`. The framework does listen for `keydown`, but only as a resumability trigger: an interaction-triggered island or handler wakes on `pointerdown`, `keydown` or `focusin`, and the inline resume runtime captures the `keydown` to replay it once the handler has loaded. No UI component handles a key.
+The `resuxjs/ui` package ships visual primitives, not accessible widgets. The components listed below add none of the ARIA or keyboard contract that the pattern they look like implies. `RxSwitch` is the exception: it renders a native `<button type="button">` with `role="switch"` and `aria-checked`, so it has the switch contract. No component in `resuxjs/ui` adds a `keydown` or `keyup` handler, and nothing in the package sets a `tabindex`. The framework does listen for `keydown`, but only as a resumability trigger: an interaction-triggered island or handler wakes on `pointerdown`, `keydown` or `focusin`, and the inline resume runtime captures the `keydown` to replay it once the handler has loaded. No UI component handles a key.
 
 - `Modal`: no `role="dialog"`, no `aria-modal`, no focus trap and no Escape handler. The backdrop closes it on click, and a click inside the content does not.
 - `Tabs`: no `role="tablist"`, `role="tab"` or `role="tabpanel"`, no `aria-selected`, and no arrow-key movement between tabs. The tabs are ordinary buttons.
