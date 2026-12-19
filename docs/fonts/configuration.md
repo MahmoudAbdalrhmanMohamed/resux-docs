@@ -47,6 +47,16 @@ export interface ResuxFontsModuleOptions {
 }
 ```
 
+The source scan reports CSS and Vue paths it cannot read or that exceed its 512 KiB per-file limit. Those files were not inspected for font families or weights. For an expected large source, split it or name the fonts in the `resuxjs/fonts` module options in `resux.config.ts`. For a family that should stay local to the browser, set `scan.ignore` in those same module options:
+
+```ts
+export default defineResuxConfig({
+  modules: [
+    ['resuxjs/fonts', { scan: { ignore: ['Your local font'] } }]
+  ]
+})
+```
+
 ## Family options (`ResuxFontFamilyInput`)
 
 ```ts

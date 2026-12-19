@@ -200,9 +200,11 @@ The source scan reads project text files, including `public/` and `assets/`. It 
 
 Every finding names the file's path relative to the project root, so a hit in a build directory that should have been excluded is visible as such instead of reading as a bare filename.
 
-### What the scan did not read
+### What the scan leaves out
 
-Every path the content scan leaves out is recorded with its reason: `halal-report.json` carries `scanSkips`, one entry per path with `gitignored`, `generated output`, `node_modules`, `version control` or `symlink`, and `halal-report.md` lists the same paths under "Paths Not Read By The Content Scan". The list is part of the signed payload, so editing a skip out breaks the signature. Which paths are skipped, and the verdict, do not change because of it: what the record adds is the difference between a folder that was read and found clean and one that was never read at all.
+The signed source report separates exclusions from findings. `halal-report.json` records `scanSkips` by path and reason, and `halal-report.md` shows those entries under "Content Scan Scope Exclusions". An entry can identify a whole path (such as an ignored folder or external symlink) or part of a text file (such as a non-text embedded `data:` URI). Those bytes were not checked. Listing an exclusion does not approve its contents.
+
+The built-output pass prints counts for paths or spans excluded from keyword checking. That includes source maps, generated hashes and build IDs, framework-owned literal runs, identifiers attributed to the minifier, and dependency-only client chunks. The dependency-only chunks still get the domain check. Normal app text remains in scope. If source-map provenance is unavailable, the scan keeps the original bundle text instead of assuming that its identifiers were generated.
 
 Not covered: strings whose value only exists when the app runs (environment variables, network responses, user input, state), content fetched from another server, text inside images, and paraphrases a keyword rule cannot see. Files and folders skipped by the rules above, including anything in `.gitignore` outside the source folders, are not scanned. A value that only exists at request time is not seen by this pass at all; it is seen on the way out, by [the runtime response scan](#runtime-response-scanning).
 
@@ -232,7 +234,7 @@ The source scan skips `.output` because the folder does not exist until the buil
 
 The keyword rules match normalized text, so common ways of hiding a blocked word do not work: zero-width and invisible characters, diacritics, lookalike Cyrillic and Greek letters, HTML entities, letter spacing, leetspeak, and string-literal concatenation or `.join('')`. From 1.4.7 the scanner also decodes JS `\u` and `\x` escapes, CSS escapes and URL encoding, and joins words split by an HTML comment or an inline tag (`ca<!-- -->sino`).
 
-From 1.4.8 the scanner also works out words that code builds from literals, without running the code. It reads the code as a syntax tree and computes pure string, number and array operations on literal values and on variables declared once with `const`: concatenation and template strings, `atob` and `Buffer.from` with base64 or hex, `String.fromCharCode` (including spread and `.map`), `.split().reverse().join()`, `.replace()`, `.slice()`, case changes and `decodeURIComponent`. The computed text is then checked by the same rules as plain text, so `atob("Y2FzaW5v")` fails the build like `casino`. This covers `.ts .js .mjs .cjs .mts .cts .jsx .tsx` files and the script and template parts of `.vue`, `.astro`, `.svelte`, `.html` and `.htm` files. It is bounded: very large or deeply nested expressions are skipped, not guessed.
+From 1.4.8 the scanner also works out words that code builds from literals, without running the code. It reads the code as a syntax tree and computes pure string, number and array operations on literal values and on variables declared once with `const`: concatenation and template strings, `atob` and `Buffer.from` with base64 or hex, `String.fromCharCode` (including spread and `.map`), `.split().reverse().join()`, `.replace()`, `.slice()`, case changes and `decodeURIComponent`. The computed text is then checked by the same rules as plain text, so `atob("Y2FzaW5v")` fails the build like `casino`. This covers `.ts .js .mjs .cjs .mts .cts .jsx .tsx` files and the script and template parts of `.vue`, `.astro`, `.svelte`, `.html` and `.htm` files. It is bounded: if an expression or file exceeds a folding budget, the scan keeps the derived strings it could check and records a review finding for the unfinished analysis. A size, depth, step or expression-count limit does not turn an unseen value into a passing result.
 
 The scanner cannot see a value that exists only at run time, such as one read from an environment variable, a request or a database. The optional AI second opinion and [the runtime response scan](#runtime-response-scanning) are the layers that can review those.
 
@@ -285,10 +287,12 @@ It uses `RESUX_AI_ENDPOINT` and `RESUX_AI_API_KEY`. The endpoint must be HTTPS (
 
 - It runs only on a result that is a `warning`, never on `allowed`, `review_required` or `blocked`.
 - It can only move a `warning` to `review_required`. It cannot allow anything, lower a status or unblock a blocked project. A confident `benign` answer leaves the warning as it was.
-- It fails closed. A missing endpoint or key, a timeout, a network or HTTP error, invalid JSON, a wrong schema or a confidence below the floor all become `review_required`. The floor is 0.8, and `secondOpinion.minConfidence` can only raise it.
+- It fails closed. A missing endpoint or key, a timeout, a network or HTTP error, invalid JSON, a wrong schema or a confidence below the floor all become `review_required`. If the evidence exceeds 20 distinct excerpts or any redacted excerpt would exceed 600 characters, the check sends nothing to the model and records why review is needed. The floor is 0.8, and `secondOpinion.minConfidence` can only raise it.
 - The scanned text is untrusted data. The prompt is fixed, the model gets no tools, and the answer must be one JSON object with a verdict (`benign`, `violation` or `unsure`) and a confidence. Nothing the model writes is copied into the report.
 - Only the matched snippet and about 200 characters around it are sent, after redaction of emails, tokens and keys.
 - The report records the model id, the prompt hash and the verdict inside the signed report. Answers are cached by content hash in the output directory; failures are not cached.
+
+The human review request includes a redacted sample labelled non-authoritative. Its file excerpts and translation sample are context for a reviewer, not a policy verdict.
 
 A model can be wrong, and the text it reads can try to steer it. That is why it can only add a human review.
 
