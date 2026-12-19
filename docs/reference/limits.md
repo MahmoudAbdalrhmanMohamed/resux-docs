@@ -187,7 +187,7 @@ resux inspect --json
 
 Then exercise the built production server, not only the dev server.
 
-Route middleware that redirect to each other are not detected in production: the server answers the plain `302` for each hop and the browser stops with its own too-many-redirects page. `resux dev` follows the chain, logs it once and names it a development check, which is why it does not run in production - a page can rely on its middleware running exactly once per navigation.
+Route middleware that redirect to each other are not detected in production. The server answers the plain `302` for each hop and runs that page's middleware once for the request it serves, which is the contract a page can rely on for auth, cookies and counters; the browser is what stops the cycle, with its own too-many-redirects page. Detection is a development-only diagnostic by design: `resux dev` follows the chain, which means running the middleware of every page it points at inside that one request, so it logs the chain once per starting path and names it a development check, and production does not run it. The cost of that choice is that a production deployment says nothing about the loop: the too-many-redirects page is the signal, and the server keeps the single run per request.
 
 ## Provider-specific deployment
 
