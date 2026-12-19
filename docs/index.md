@@ -113,13 +113,10 @@ Stable channel:
 npx create-resuxjs@latest my-app
 ```
 
-Prerelease, when one is published:
+Prereleases, when one is published. `next` does not follow `latest`: a stable release leaves it where it was, so it can point at an older stable version; check `npm view create-resuxjs dist-tags` first.
 
 ```sh
 npx create-resuxjs@next my-app
-cd my-app
-npm install
-npm run dev
 ```
 
 For a repeatable setup, pin the exact version:
