@@ -218,7 +218,10 @@ Disable framework headers only when the hosting platform or reverse proxy owns t
 resux start . --no-security-headers
 ```
 
-When disabling them, verify the final public response headers—not only the application configuration.
+The flag stops the framework's own defaults. It does not remove headers the application sets itself: the default
+template enables the `resux:security` module, which sets the same five headers as a route rule, so a project created
+from it still sends them after the flag. Remove the module as well, or set the policy you want there. Either way,
+verify the final public response headers—not only the application configuration.
 
 ## Halal report requirement
 
