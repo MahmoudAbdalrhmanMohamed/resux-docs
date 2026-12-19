@@ -93,6 +93,8 @@ The `resuxjs/ui` package ships visual primitives, not accessible widgets. The si
 - `Tooltip`: no `role="tooltip"` and no `aria-describedby` on the trigger, and it opens on mouse enter only, so keyboard focus does not show it.
 - `Dropdown`: the trigger is a `div` with a click handler and the items are `li` elements with click handlers, with no `menu` or `menuitem` role, no roving focus and no keyboard activation.
 
+An island whose trigger is `visible`, `idle`, `page-load` or `manual` is mounted by that trigger alone: nothing installs the runtime on a keypress or a click, so an interaction that arrives before the mount does nothing, and no attribute marks the control as not ready yet. Islands accept those triggers plus `interaction` and `immediate`; `hover` and `timer` are client-enhancement triggers only, and an island that names one falls back to its default.
+
 Add the behaviour your product needs around the component, or use your own markup inside a Vue island. Read the page for the component you are using before you rely on it; each one states the limits that apply to it.
 
 ## Serializable state only
