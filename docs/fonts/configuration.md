@@ -1,13 +1,21 @@
 # Font Configuration
 
-Resux provides a unified, strongly-typed font configuration interface supporting automated fontless scanning, Fontaine zero-CLS fallback metrics, local self-hosted files, and multi-provider options.
+Resux provides a unified, strongly-typed font configuration interface supporting automatic CSS/template scanning, fontless integration for configured families, Fontaine zero-CLS fallback metrics, local self-hosted files, and multi-provider options.
 
 ## Module options (`ResuxFontsModuleOptions`)
 
 ```ts
 export interface ResuxFontsModuleOptions {
-  /** Enable automatic CSS and template font scanning with fontless. Defaults to true. */
+  /** Scan the app's CSS and templates and self-host the families found; also maps configured families into fontless. Defaults to true. */
   autoScan?: boolean
+
+  /** Source scan controls: families to leave alone, what a failed fetch or a missing licence does, and where downloads are cached. */
+  scan?: {
+    ignore?: string[]
+    onError?: 'error' | 'warn'
+    onLicenceMissing?: 'error' | 'warn'
+    cacheDir?: string
+  }
 
   /** Global font defaults across all resolved families */
   defaults?: {
