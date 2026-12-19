@@ -19,7 +19,7 @@ The browser and the server share two CPUs. Nothing here includes network latency
 
 ## Default template: what the browser downloads
 
-Script responses counted from the browser's network events, no cache, median of 9 cold loads.
+Script responses counted from the browser's network events, no cache, median of 9 cold loads. Brotli is what the server sent on the wire here; the gzip column is the same files compressed with gzip, shown for comparison, not a second transfer.
 
 | Page | Script files at load | Raw | gzip | Brotli |
 | --- | --- | --- | --- | --- |
@@ -73,4 +73,4 @@ PORT=3000 node .output/server/index.mjs
 
 Then open the page in Chrome with the network panel recording and count script responses at load and after the first click; the file sizes above can be read with `stat -c %s` on `.output/public/__resux/chunks/*`.
 
-The same measurements run in the framework's own CI on the packed artifact, without a registry round trip: `npm run test:perf` in a checkout of the framework (it needs a build, `playwright-core` and Chrome, like the other browser checks). It fails when the chunk, the island page, the inline bootstrap or the resume-on-click file set grows past its budget, and it prints the millisecond figures without asserting them, because they belong to the machine.
+There is no shipped script that reproduces every table on this page, and the steps above are the record of how these figures were taken. One of them does have a script: the click path on the minimal template - a counter button and a 200-item `v-for` list, which is the shape in "A resumable page with no island" - is what the framework's own `npm run bench` measures. In a checkout of the framework, `npm run build && npm run bench` builds that app from the packed framework, serves it with the production server and measures it in headless Chromium; `BENCH_RUNS` sets the number of runs (default 9) and `--json` prints the raw result. It covers that page and the timings, not the default template's island page or the files on disk.
