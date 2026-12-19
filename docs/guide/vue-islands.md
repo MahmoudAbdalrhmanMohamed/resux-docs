@@ -23,7 +23,7 @@ That runtime is paid once per session, by the first page a visitor loads. A seco
 
 A page that does not need Vue should not have an island. A resumable Resux page ships the runtime and fetches each handler when it is used.
 
-The runtime chunk and the resume bootstrap are pinned by the framework's size budget tests, so a size regression fails CI instead of reaching a reader. This page does not quote a total for an island page: it depends on the island and on the handler modules the page needs, and a figure measured on one fixture would not reproduce in your build.
+The runtime chunk and the resume bootstrap are pinned by the framework's size budget tests, so a size regression fails CI instead of reaching a reader. This page quotes one measured example below, from the default template, rather than a rule: a total depends on the island and on the handler modules a page needs, so measure your own build.
 
 ## Create an island
 
@@ -102,7 +102,7 @@ The server renders the island container, the island's own markup from the same p
 
 That fallback is display content only. It is server-rendered, so it is what the page shows before the Vue runtime loads, and it never reaches the island's `<slot />`. An island that needs that content inside its slot has no route to it today: island props must be JSON-compatible, so markup cannot be passed that way either. `trigger="interaction"` already requires children, because the first interaction needs a reachable target.
 
-The practical consequence is that an island's content is in the HTML but its interactivity is not: nothing in the island responds until the Vue runtime boots. An island page downloads about 86 KB gzip of JavaScript in three files - the island's own module with Vue inside it, the Resux client runtime, and a sub-kilobyte entry - before the island becomes interactive. About 26 KB of that is the island's own cost: a page with no island loads the runtime and the entry but not the island module. A `client-only` island or a `trigger="interaction"` island pays that wait for its content as well, which is why anything that has to be in the HTML on first paint belongs outside those.
+The practical consequence is that an island's content is in the HTML but its interactivity is not: nothing in the island responds until the Vue runtime boots. The default template's island page downloads 85,993 B gzip of JavaScript in three files - the island's own module with Vue inside it, the 186,468 B Resux client runtime, and a 1,298 B entry - before the island becomes interactive, measured on 1.15.0 (resux main `5388f38`) in Chrome. 26,673 B of that is the island's own module; a page that loads the runtime for another reason but renders no island fetches the runtime and the entry and not the island module, while a page with no client work at all loads none of the three. A `client-only` island or a `trigger="interaction"` island pays that wait for its content as well, which is why anything that has to be in the HTML on first paint belongs outside those.
 
 ## When the island loads
 
