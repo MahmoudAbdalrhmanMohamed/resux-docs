@@ -56,8 +56,8 @@ async function handleComplete(completedCode: string) {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `modelValue` | `string` | `''` | Current verification code string. Supports `v-model`. |
-| `length` | `number` | `6` | Total number of code input cells (typically 4, 6, or 8). |
-| `mode` | `'numeric' \| 'alphanumeric'` | `'numeric'` | Input validation mode. `'numeric'` accepts digits `0-9`; `'alphanumeric'` accepts `A-Z, a-z, 0-9`. |
+| `length` | `number` | `4` | Total number of code input cells (typically 4, 6, or 8). The default is 4; pass `:length="6"` for a six-digit code. |
+| `mode` | `'numeric' \| 'alphanumeric'` | `'numeric'` | Input validation mode. `'numeric'` accepts digits `0-9`; `'alphanumeric'` accepts `A-Z, a-z, 0-9` and upper-cases letters, so a typed `ab12` is held and emitted as `AB12`. |
 | `status` | `'idle' \| 'verifying' \| 'success' \| 'error'` | `'idle'` | Interactive status controlling animation states and status indicators. |
 | `autoFocus` | `boolean` | `false` | Automatically focus the first input cell on mount (ignored while `disabled`). |
 | `disabled` | `boolean` | `false` | Disables input interaction and darkens cell borders. |

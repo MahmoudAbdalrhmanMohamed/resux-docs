@@ -54,7 +54,7 @@ No custom events.
 
 ## Styling
 
-Styled markup uses `rx-accordion`, `rx-accordion-trigger`, `rx-accordion-icon`, and `rx-accordion-content`. Open state also adds `open` to the root.
+Styled markup uses `rx-accordion` on the root, `rx-accordion-header` on the button, and `rx-accordion-body` on the content. Open state also adds `open` to the root, so a stylesheet can target `.rx-accordion.open`.
 
 ## Accessibility
 
