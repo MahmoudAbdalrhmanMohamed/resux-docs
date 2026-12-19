@@ -5,18 +5,16 @@
 ## Key Capabilities
 
 - **Zero-CLS Metric Overrides:** Integrates `fontaine` to calculate and emit fallback `@font-face` rules with `size-adjust`, `ascent-override`, and `descent-override` so your fallback font occupies the exact same dimensions as your web font—eliminating Cumulative Layout Shift (CLS).
-- **Font scanning hook (`autoScan`):** Registers `fontless` in the Vite build and maps your configured families into it. The hook runs, but it does not self-host font files yet: a Google-hosted family is still linked from `fonts.googleapis.com` at runtime, and the build warns when it ships one. See [What is self-hosted today](#what-is-self-hosted-today).
+- **Font scanning (`autoScan`):** walks the app's own CSS and templates, resolves each `font-family` it finds through the configured providers, downloads the files once, and writes them to `public/_resux/fonts` with `@font-face` rules and licence files, so the dev server and the build serve them from your origin. Families you list under `families` are handed to `fontless` instead and keep a Google link unless you set `provider: 'local'`. See [What is self-hosted today](#what-is-self-hosted-today).
 - **Semantic Named Weights:** Normalizes semantic weight strings (e.g. `'thin'`, `'light'`, `'regular'`, `'semibold'`, `'bold'`, `'black'`) alongside numeric values (100–900) and range strings (`'100..900'`).
 - **Variable Font Axes:** Full support for arbitrary variable font axes (`axes: { wght: 700, wdth: 100 }`).
 - **Multi-Provider Architecture:** Seamlessly supports Google Fonts, local self-hosted files, and provider integrations (Google, Bunny, Fontshare, Fontsource, local).
 
 ## What is self-hosted today
 
-Local families (`provider: 'local'`) are self-hosted: their files are served from your own origin and referenced by the `@font-face` rules the module emits.
+Families the scan discovers in your CSS and templates are self-hosted: the build downloads each family once into a cache (`node_modules/.cache/resux-fonts` by default), writes the files to `public/_resux/fonts` with the provider's licence text beside them, and emits `@font-face` rules, so the dev server and the build serve them from your origin.
 
-Google families are not self-hosted yet. The build links them from `fonts.googleapis.com`, and `autoScan` does not download or emit their files, so the browser requests them from Google at runtime. A build that configures a Google family and self-hosts nothing prints a warning naming those families, so the request is visible before it ships rather than discovered in production.
-
-If you need the files served from your own origin today, self-host them yourself: put them in `public/` and configure the family with `provider: 'local'` and `src`.
+Families you declare under `families` are handed to `fontless` instead. A Google family there keeps a `fonts.googleapis.com` link at runtime unless you set `provider: 'local'` and `src`. The build warns when it self-hosted no font files at all, naming the families that will be requested from Google.
 
 ## Enable the module
 
@@ -25,7 +23,7 @@ If you need the files served from your own origin today, self-host them yourself
 export default defineResuxConfig({
   modules: [
     ['resuxjs/fonts', {
-      autoScan: true, // Register the font scanning hook; see "What is self-hosted today"
+      autoScan: true, // Scan CSS and templates and self-host the families found; see "What is self-hosted today"
       families: [
         {
           name: 'Inter',
