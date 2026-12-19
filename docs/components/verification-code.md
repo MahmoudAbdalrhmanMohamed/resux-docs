@@ -76,6 +76,8 @@ async function handleComplete(completedCode: string) {
 | `update:modelValue` | `(value: string)` | Emitted whenever the code string changes. |
 | `change` | `(value: string)` | Emitted when an input cell updates. |
 | `complete` | `(value: string)` | Emitted when all cells are filled. Use this to trigger automated verification requests. |
+| `focus` | `(event: FocusEvent)` | Emitted when the hidden input takes focus. |
+| `blur` | `(event: FocusEvent)` | Emitted when the hidden input loses focus. |
 
 ## Interactive Animation States
 

@@ -40,7 +40,7 @@ export interface ResuxUiModuleOptions {
 | `tokens` | `{}` | Stored in public runtime UI configuration. Arbitrary token keys/values are **not** automatically converted into built-in component CSS variables. |
 | `defaultStyles` | `true` | Injects the built-in `rx-*` primitive stylesheet when enabled. |
 | `animations.enabled` | `true` | Controls injection of the package's animation CSS definitions. |
-| `animations.defaultPreset` | `'fade-up'` | Exposed as runtime animation configuration. |
+| `animations.defaultPreset` | `'fade-up'` | The preset `RxMotion` and `RxReveal` use when their `preset` prop is not set. Read from the public runtime config at render time; `'fade-up'` when unset. |
 
 Example:
 

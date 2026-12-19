@@ -55,7 +55,7 @@ Unknown preset names fall back to the generic fade/up keyframes used by the help
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `tag` | `string` | `'div'` | No | Root HTML tag passed to Vue `h()`. |
-| `preset` | `string` | `'fade-up'` | No | Animation preset name. |
+| `preset` | `string` | the module's `animations.defaultPreset`, else `'fade-up'` | No | Animation preset name. The component reads the UI module's configured default before falling back, so a project that sets `animations.defaultPreset` gets that preset here. |
 | `duration` | `number` | `400` | No | Duration in ms. |
 | `delay` | `number` | `0` | No | Delay in ms. |
 | `easing` | `string` | `'cubic-bezier(0.16, 1, 0.3, 1)'` | No | Web Animations easing. |
