@@ -83,6 +83,8 @@ Test island props, emitted events, routing behavior, CSS, and cleanup across cli
 
 The `resuxjs/ui` package ships visual primitives, not accessible widgets. None of the components adds the ARIA or keyboard contract that the pattern it looks like implies. No component in `resuxjs/ui` adds a `keydown` or `keyup` handler, and nothing in the package sets a `tabindex`. The framework does listen for `keydown`, but only as a resumability trigger: an interaction-triggered island or handler wakes on `pointerdown`, `keydown` or `focusin`, and the inline resume runtime captures the `keydown` to replay it once the handler has loaded. No UI component handles a key.
 
+An island whose trigger is `visible`, `idle`, `page-load` or `manual` is mounted by that trigger alone: nothing installs the runtime on a keypress or a click, so an interaction that arrives before the mount does nothing, and no attribute marks the control as not ready yet. Islands accept those triggers plus `interaction` and `immediate`; `hover` and `timer` are client-enhancement triggers only, and an island that names one falls back to its default.
+
 - `Modal`: no `role="dialog"`, no `aria-modal`, no focus trap and no Escape handler. The backdrop closes it on click, and a click inside the content does not.
 - `Tabs`: no `role="tablist"`, `role="tab"` or `role="tabpanel"`, no `aria-selected`, and no arrow-key movement between tabs. The tabs are ordinary buttons.
 - `Accordion`: the header is a `<button>`, and it carries no `aria-expanded` and no `aria-controls`.
