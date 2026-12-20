@@ -92,7 +92,7 @@ Do not pass functions, live refs, class instances, DOM nodes, open connections, 
 
 ## What the server renders
 
-The server renders the island container, the island's own markup from the same props the browser mounts with, and whatever children the island is given. The browser hydrates that markup instead of rebuilding it. An island marked `client-only`, one with `trigger="interaction"`, and a build with no server renderer are served the older way: container and fallback children only, with the island's markup rendered by Vue in the browser.
+The server renders the island container, the island's own markup from the same props the browser mounts with, and whatever children the island is given. The browser hydrates that markup instead of rebuilding it. An island marked `client-only`, one with `trigger="interaction"`, and a build with no server renderer are served the older way: container and fallback children only, with the island's markup rendered by Vue in the browser. In development the island is rendered in the browser only: `resux dev` sends the container without the island's markup, and only a built server renders it on the server.
 
 ```vue
 <VueIsland name="ReviewEditor" :props="{ draft: id }">
