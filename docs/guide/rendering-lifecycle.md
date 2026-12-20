@@ -92,6 +92,16 @@ The runtime reads the payload, installs delegated listeners, initializes route n
 
 It does not eagerly execute every handler module.
 
+Which of the three boot modes a document gets is decided per page, from the work that page carries:
+
+| Mode | What the browser runs at load | When the page gets it |
+| --- | --- | --- |
+| `none` | Nothing: no payload block and no Resux script. | The page has no client work. |
+| `interaction` | The serialized payload and the inline resume bootstrap; the full runtime arrives on the first interaction. | The page has resumable events or deferred client work. |
+| `eager` | The full client runtime, at load. | The page needs code before any interaction: a client plugin or client middleware, an `immediate` enhancement or island, a managed teleport, async data still pending, or more resumable event names than the bootstrap carries. |
+
+The default is the cheapest mode the page's own work allows, so `none` for a page with no client work and `interaction` for a page whose work can wait. `eager` is never chosen for a page that could defer its work.
+
 ## 9. Interaction resume
 
 When an event reaches a Resux-marked element:
