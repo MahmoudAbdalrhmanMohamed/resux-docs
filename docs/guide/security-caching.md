@@ -95,6 +95,8 @@ Pin and review sensitive server dependencies, and configure package modes so ser
 
 The resume bootstrap is a fixed script. Page data lives in JSON blocks (`type="application/json"`), which a CSP does not treat as executable. So the bootstrap can be allowed by hash instead of `'unsafe-inline'`.
 
+The two elements carry stable ids a proxy or a policy can rely on: the page payload is `<script type="application/json" id="__rx_payload">`, marked `data-static` when a static build wrote it, and the bootstrap's own parameters are in `#__rxb`.
+
 ```ts
 import { getResumeBootstrapCspHashes } from 'resuxjs/runtime/resume-csp'
 
