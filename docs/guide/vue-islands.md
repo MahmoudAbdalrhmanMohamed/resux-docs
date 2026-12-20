@@ -115,7 +115,7 @@ The practical consequence is that an island's content is in the HTML but its int
 | `visible` | When the container comes into view. An island already on screen at load downloads at once, and so does one in a browser without `IntersectionObserver`. |
 | `page-load` | After the window `load` event. |
 | `interaction` | On the first `click`, `pointerdown`, `touchstart`, `focusin` or `keydown` on the container. All five are listened for in the capture phase and removed once one fires. Requires fallback children, because the first interaction needs a reachable target. |
-| `manual` | Never on its own. Nothing in Resux mounts such an island yet, so treat `manual` as reserved. |
+| `manual` | Never on its own. Application browser code mounts it by calling `window.__RESUX_ACTIVATE_DEFERRED__(elementOrSelector)`, which loads the runtime if it is not there yet and then mounts the island. |
 
 A value Resux does not recognise falls back to `immediate`, the most expensive of the six. The build warns about an unrecognised trigger, and the browser warns once per page per value, so a typo shows up instead of quietly shipping the island on load.
 
