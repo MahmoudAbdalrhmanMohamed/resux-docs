@@ -39,7 +39,7 @@ The minimal template with one page that has a click handler and a 200-item list.
 | Page load | 0 | 0 B | 0 B |
 | After the first click | 3 (shim, runtime chunk, handler) | 192,129 B | 60,638 B |
 
-The page carries 5,960 B of inline script (2,083 B gzip) and a 2,095 B JSON payload at load. The click handler was 4,363 B raw. Time from the click to the first DOM change: 25.8 ms, including fetching and starting the runtime. On the island page, where the island is already loaded at page load, the same measurement is 9.7 ms.
+The page carries 5,960 B of inline script (2,083 B gzip) and a 2,098 B JSON payload at load. The click handler was 4,363 B raw. Time from the click to the first DOM change: 25.8 ms, including fetching and starting the runtime. On the island page, where the island is already loaded at page load, the same measurement is 9.7 ms.
 
 ## Files on disk
 
