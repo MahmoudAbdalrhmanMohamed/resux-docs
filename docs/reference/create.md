@@ -11,7 +11,8 @@ This entry imports Node filesystem, process, readline, child-process, OS, path, 
 ```ts
 import {
   runCreateResux,
-  assertSafeCreateTarget
+  assertSafeCreateTarget,
+  resolveCreateRoot
 } from 'resuxjs/create'
 ```
 
@@ -125,6 +126,17 @@ assertSafeCreateTarget(
 ```
 
 This exported check is only part of the creator's safety model. `runCreateResux()` also verifies path components against symbolic links and checks target-directory identity while destructive cleanup runs. Calling `assertSafeCreateTarget()` by itself does not perform those later filesystem checks.
+
+## `resolveCreateRoot()`
+
+```ts
+function resolveCreateRoot(
+  target: string,
+  options?: { force?: boolean; filesystemRoot?: string }
+): Promise<string>
+```
+
+Returns the directory a scaffold will really write to. The target is resolved to an absolute path and then through any symbolic link on the way, so a project created under a platform alias - `/tmp` and `/var` on macOS are links into `/private` - lands at the path the filesystem uses rather than the spelling that was typed. Two cases keep the spelling: a link that cannot be resolved, which the creator refuses by name, and a link below the filesystem root when `--force` is set, because emptying the directory a link points at is not what the person who typed the path asked for. `filesystemRoot` is a parameter so the rule can be exercised on a machine whose own root cannot be written to.
 
 ## Errors
 
