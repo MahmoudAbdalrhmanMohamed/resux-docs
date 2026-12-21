@@ -135,6 +135,7 @@ const apiReference = [
   { text: 'Lifecycle Hooks', link: '/reference/hooks' },
   { text: 'Runtime Internals', link: '/reference/runtime' },
   { text: 'Compiler API', link: '/reference/compiler' },
+  { text: 'Compiler warnings', link: '/reference/compiler-warnings' },
   { text: 'Project Creation API', link: '/reference/create' },
   { text: 'Node Handler API', link: '/reference/node' },
   { text: 'Halal Core API', link: '/reference/halal' },
