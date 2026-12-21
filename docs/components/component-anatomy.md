@@ -73,6 +73,10 @@ export const RxExample = defineComponent({
 
 The exact code differs per component, but this pattern explains several recurring docs sections.
 
+## Importing a `.vue` file from a script
+
+A page, a component or a Vue island can import another `.vue` file from its script, with a relative path such as `import Row from "./Row.vue"`. The build resolves that import to the component it already compiled for that file, so the imported value is a Resux component and you use it the way you use any other component in the template. This also works inside a Vue island, where the island can import a component that a page uses too. If the build cannot find the compiled module for an imported `.vue` file, it fails and names both files rather than producing a build that breaks at request time.
+
 ## Props
 
 Props configure behavior owned by the component.
