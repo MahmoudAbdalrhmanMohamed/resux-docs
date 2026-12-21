@@ -11,6 +11,8 @@ export default defineEventHandler(() => [
 ])
 ```
 
+A file name can carry a method suffix. `server/api/hello.get.ts` serves `GET /api/hello` and nothing else, and `server/api/contact.post.ts` serves `POST /api/contact`. The suffix is part of the route, so a request with a method the file does not name answers `404`, not `405`: that path has no handler for it. Use a suffix when the route has one method, and a plain name plus an `event.method` check when it has several.
+
 ## Dynamic API routes
 
 ```ts
@@ -82,6 +84,8 @@ export default defineEventHandler(async (event) => {
 })
 ```
 
+This handler is `server/api/tasks.ts`. The file name carries no method suffix, so every method reaches it and the `405` check is what rejects the rest; a `tasks.post.ts` would answer `404` to a `GET` before the check ran.
+
 `getRouterParam(event, name)` returns one route parameter, the same value as `event.params[name]`, or `undefined` when the route has no such parameter:
 
 ```ts
@@ -96,6 +100,46 @@ return { queued: true }
 ```
 
 The helpers delegate to h3 where appropriate. TypeScript annotations do not validate network input, so validate parsed bodies at runtime before reading their fields.
+
+## A form that posts to a route
+
+A browser form posts to a server route the way `$fetch` does; what differs is the content type. A form with no `enctype` sends `application/x-www-form-urlencoded`, and `readBody` parses it into an object keyed by the field names:
+
+::: warning A form with a file input is not parsed
+Resux does not parse `multipart/form-data`. A form with `enctype="multipart/form-data"` reaches the handler as the raw body string, so `readBody` returns the boundary text rather than your fields, and there is no multipart helper today: read the request stream and parse it yourself.
+:::
+
+```vue
+<!-- pages/contact.vue -->
+<template>
+  <form method="post" action="/api/contact">
+    <label>Name <input name="name" required /></label>
+    <label>Email <input name="email" type="email" required /></label>
+    <button type="submit">Send</button>
+  </form>
+</template>
+```
+
+```ts
+// server/api/contact.post.ts -> POST /api/contact
+export default defineEventHandler(async (event) => {
+  const body = await readBody<{ name?: string; email?: string; next?: string }>(event)
+
+  if (!body?.name || !body?.email) {
+    return new Response('Name and email are required', { status: 400 })
+  }
+
+  if (body.next) {
+    return { type: 'redirect', to: '/thanks', statusCode: 303 }
+  }
+
+  return { received: body.name }
+})
+```
+
+- The `.post.ts` suffix makes the route POST-only. A `GET /api/contact` answers `404`, because that path has no handler for it; it never reaches the handler.
+- A form post navigates to whatever the route returns. Returning JSON leaves the visitor on a JSON document, so a form that should land on a page returns a redirect, and `303` is the status that makes the browser follow it with a `GET`.
+- An `application/json` body is parsed the same way, which is what `$fetch` sends for an object body.
 
 ## Response forms
 

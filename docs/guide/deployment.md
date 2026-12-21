@@ -112,6 +112,77 @@ With `deploy.target: 'static'`, `resux build` rewrites the `prerender` block of 
 
 Setting only `NITRO_PRESET=static` is not the same. In a scaffolded app that produces assets but no page HTML: the generated `nitro.config.ts` has `prerender: { crawlLinks: false, routes: [] }`, and the prerender block is only rewritten when the resolved deploy target is `static`. A static host then returns 404 for your pages. Set `deploy.target: 'static'`, or fill in `prerender.routes` yourself.
 
+## Publish the app
+
+The commands up to here write files. This section is the part that puts the app on the internet, for the two targets most projects start with: Vercel, which runs the server build, and a static host, which serves the prerendered build.
+
+### Vercel, end to end
+
+You need Node.js 22.19 or newer and a Vercel account (the free tier is enough). The build also needs the report signing secret from [the step above](#set-the-report-signing-secret-before-the-first-deploy): a prebuilt deploy signs the report on the machine that runs the build, so pass it there.
+
+Point the app at the target in `resux.config.ts`:
+
+```ts
+export default defineResuxConfig({
+  deploy: {
+    target: 'vercel',
+    nitroPreset: 'vercel'
+  }
+})
+```
+
+Then build:
+
+```sh
+RESUX_HALAL_REPORT_SIGNING_SECRET="<your secret>" npm run build
+```
+
+The build writes `.vercel/output` in the Build Output API format: `config.json` (version 3), the server function under `functions/`, and the static files under `static/`. Nitro prints `You can deploy this build using npx vercel deploy --prebuilt` when it finishes.
+
+Sign in once, then link this directory to a Vercel project (the first link creates one):
+
+```sh
+npx vercel login
+npx vercel link
+```
+
+Deploy the build that `resux build` wrote:
+
+```sh
+npx vercel deploy --prebuilt --prod
+```
+
+Do not run `vercel build` for a Resux app: it runs Vercel's own builder instead of `resux build`, and `--prebuilt` is what uploads the `.vercel/output` Resux already produced. The anonymous `npx vercel deploy --temporary` path does not take this output either: it fails with `Anonymous deployments must declare a size for every file` on a prebuilt upload, and without `--prebuilt` it runs Vercel's builder. Sign in first.
+
+What success looks like: the command prints the production URL, `curl -I https://<your-project>.vercel.app/` answers `200` with `content-type: text/html`, and `/about` renders. Open the page and use a client control: the island or handler still works, which is the part a static host cannot do for you.
+
+### A static host
+
+With `deploy.target: 'static'` the build is a folder of files and any static host serves it:
+
+```sh
+RESUX_HALAL_REPORT_SIGNING_SECRET="<your secret>" npm run build
+```
+
+The pages are in `.output/public`, one `index.html` per prerendered route. Check it locally before uploading:
+
+```sh
+npx serve .output/public
+```
+
+`/` and `/about` must both answer. A route that 404s locally was not prerendered, and a host will 404 it too.
+
+To publish that folder with Netlify:
+
+```sh
+npx netlify-cli login
+npx netlify-cli deploy --prod --dir=.output/public
+```
+
+The first deploy asks which site to use; `npx netlify-cli sites:create` creates one first if you have none. With no account at all, https://app.netlify.com/drop takes the folder in the browser: drag `.output/public` onto the page, it prints a URL immediately, and claiming the site keeps it.
+
+What success looks like: the host prints a URL, `curl -I https://<your-site>/` answers `200`, and `/about` answers `200` rather than `404`.
+
 ## Generate deployment files
 
 ```sh
