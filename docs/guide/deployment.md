@@ -70,6 +70,26 @@ export default defineResuxConfig({
 4. project files such as `vercel.json`, `netlify.toml`, or `wrangler.*`
 5. package-script heuristics
 
+### Set the report signing secret before the first deploy
+
+Every configured deployment target makes the build a production deployment, and a production build must sign its Halal report. Set one variable in the host's build environment:
+
+```sh
+RESUX_HALAL_REPORT_SIGNING_SECRET="a-long-private-random-value-at-least-32-characters"
+```
+
+It must be at least 32 characters, and the same value has to be present when the artefact starts, not only while it builds. On Vercel that means the variable is set for the build step and for the runtime environment; on Netlify the same applies to its build and function environments. Keep it in the host's environment, never in the repository.
+
+Without it the build stops before writing any output, with:
+
+```
+[resux-halal-core] Build failed: this build targets a deployment (vercel) and
+RESUX_HALAL_REPORT_SIGNING_SECRET is not configured, so the Halal report would be
+written with an unauthenticated checksum.
+```
+
+That message is the guard working, not a failure to debug: an unauthenticated checksum can be recomputed by anyone who can write the deployed output, so a report served in production has to be signed with a key. The same build without a deployment target only warns and writes a checksum report, which is why a local `resux build` succeeds where the first deploy fails.
+
 Pin the target in CI when the same repository is built for multiple providers.
 
 Cloudflare worker presets are opt-in because Node-oriented adapters are not automatically valid inside a Worker runtime.
@@ -85,6 +105,8 @@ export default defineResuxConfig({
   }
 })
 ```
+
+A static target is a configured deployment target, so the build needs `RESUX_HALAL_REPORT_SIGNING_SECRET` set to at least 32 characters, exactly as the [step above](#set-the-report-signing-secret-before-the-first-deploy) describes. The static host serves the report files the build wrote, so the secret belongs in the build environment of that host.
 
 With `deploy.target: 'static'`, `resux build` rewrites the `prerender` block of `nitro.config.ts` (it prints `Updated nitro.config.ts with N prerender routes for static target.`). It turns `crawlLinks` on and lists every page route without dynamic params, plus that route's payload file under `/__resux/route/payloads/`. Nitro then writes an `index.html` for each of those pages into `.output/public`. Pages with dynamic params are not listed. Add them to `prerender.routes` yourself.
 
