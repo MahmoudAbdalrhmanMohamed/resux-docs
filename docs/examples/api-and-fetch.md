@@ -36,6 +36,8 @@ export default defineEventHandler(async (event) => {
 })
 ```
 
+The handler's file name is `server/api/tasks.ts`, with no method suffix, which is why the `405` branch can run: a `tasks.post.ts` would answer `404` to the `GET` before the handler saw it.
+
 ## Page
 
 ```vue
