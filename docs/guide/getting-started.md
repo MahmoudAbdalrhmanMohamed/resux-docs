@@ -235,3 +235,4 @@ Typical build output includes:
 - [Rendering Lifecycle](/guide/rendering-lifecycle)
 - [Resumability Deep Dive](/guide/resumability-deep-dive)
 - [Deployment](/guide/deployment)
+- [Troubleshooting](/guide/troubleshooting) and the [compiler warnings reference](/reference/compiler-warnings), for the `[resux] Warning:` messages a build prints
