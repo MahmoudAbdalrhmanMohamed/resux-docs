@@ -141,6 +141,14 @@ The current workflow is local and manual:
 
 The request bundle includes project metadata, review contact details, evidence, a generated project summary, and a timestamp. It should be reviewed before sharing because it may still contain project information even though sensitive values are redacted.
 
+### Approval is the fallback, not the fix
+
+A `review_required` finding is usually a question about code you can answer by changing the code. The joined-array finding is the common case: `["a", "b"].join(" ")` on constants is folded and scanned, while the same call with one element built at run time is text the scanner cannot compute. Making every element a build-time constant clears the finding with no request and no signature. Ask for review when the content genuinely has to be assembled at run time or comes from data, not to get a build through.
+
+### What an approval covers
+
+An approval is bound to the report it was signed against. The evidence hash covers that report, so a change to the scanned content or to the scan itself stops an old approval verifying: it is not a standing permission for the project. An approval applies to `review_required` findings only. Nothing clears a `blocked` finding - no flag, no configuration key and no approval - and the way through is to change the content the finding names.
+
 ## Review approval signing
 
 Review approvals use a different secret from report signing:
