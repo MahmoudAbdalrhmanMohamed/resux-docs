@@ -330,6 +330,7 @@ Use application-facing guides for authored SFC behavior:
 
 ## Related
 
+- [Compiler warnings](./compiler-warnings.md)
 - [Core API](./core.md)
 - [Resux Kit](./kit.md)
 - [File Conventions](./file-conventions.md)

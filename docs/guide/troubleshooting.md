@@ -1,5 +1,7 @@
 # Troubleshooting
 
+A message that begins with `[resux] Warning:` has an entry in the [compiler warnings reference](/reference/compiler-warnings) with what fires it and what to do about it. A message that begins with `Error` stopped the build.
+
 ## Run the standard diagnostic sequence
 
 ```sh
