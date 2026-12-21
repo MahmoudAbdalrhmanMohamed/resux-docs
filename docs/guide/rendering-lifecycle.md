@@ -97,10 +97,12 @@ Which of the three boot modes a document gets is decided per page, from the work
 | Mode | What the browser runs at load | When the page gets it |
 | --- | --- | --- |
 | `none` | Nothing: no payload block and no Resux script. | The page has no client work. |
-| `interaction` | The serialized payload and the inline resume bootstrap; the full runtime arrives on the first interaction. | The page has resumable events or deferred client work. |
+| `interaction` | The serialized payload and the inline resume bootstrap; the full runtime arrives when the page's deferred work needs it: on the first interaction, or earlier when a deferred trigger fires, such as a `visible` island whose container is on screen at load. | The page has resumable events or deferred client work. |
 | `eager` | The full client runtime, at load. | The page needs code before any interaction: a client plugin or client middleware, an `immediate` enhancement or island, a managed teleport, async data still pending, or more resumable event names than the bootstrap carries. |
 
 The default is the cheapest mode the page's own work allows, so `none` for a page with no client work and `interaction` for a page whose work can wait. `eager` is never chosen for a page that could defer its work.
+
+The mode says how the runtime is loaded, not whether it can arrive early: a page in `interaction` mode carries no runtime script tag, and its bootstrap fetches the runtime when a trigger fires. A `visible` island whose container is in view at load is exactly that case - the document is `interaction`, and the runtime arrives at load because the trigger fired, with no interaction involved.
 
 ## 9. Interaction resume
 
