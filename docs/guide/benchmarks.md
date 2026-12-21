@@ -76,3 +76,17 @@ Then open the page in Chrome with the network panel recording and count script r
 There is no shipped script that reproduces every table on this page, and the steps above are the record of how these figures were taken. One of them does have a script: the click path on the minimal template - a counter button and a 200-item `v-for` list, which is the shape in "A resumable page with no island" - is what the framework's own `npm run bench` measures. In a checkout of the framework, `npm run build && npm run bench` builds that app from the packed framework, serves it with the production server and measures it in headless Chromium; `BENCH_RUNS` sets the number of runs (default 9) and `--json` prints the raw result. It covers that page and the timings, not the default template's island page or the files on disk.
 
 The byte figures have their own check, not a benchmark: `npm run test:perf` builds the same packed framework and asserts size budgets - the inline bootstrap at 14,720 B raw / 5,280 B gzip, the payload and chunk ceilings - so a run that grows past a budget fails. It measures bytes, not timings, and it reproduces none of the tables here.
+
+## The deployed node server
+
+What a deployed server carries is a different measurement from what a page downloads, and it has its own ruler: the packed framework (`npm pack`) installed into a minimal scaffold, built by its CLI, then the artifact read from disk. Measured at resux main `cb8472d` (after the runtime-entry prune in #978), on the same machine class as the tables above:
+
+| Metric | Value | How it is taken |
+| --- | --- | --- |
+| `.output/server` on disk | 2,546,294 B (2.4 MiB) | every file under the directory, summed |
+| TypeScript compiler in the artifact | absent | the compiler was 8.8 MB of the 13 MB artifact before the prune |
+| `import('resuxjs/node')` inside the artifact | median 79.5 ms (min 75.9, max 89.6) | five cold Node processes, each importing once |
+
+The same artifact before #978 measured 12,253,077 B and a 418 ms import on this machine, which is what the prune changed.
+
+`npm run test:artifact` in a checkout of the framework reproduces this: it packs the framework, builds the scaffold, asserts the byte budget (3,000,000 B) and the compiler's absence, and prints the import median without asserting it. The import time is printed rather than gated because a CI runner's clock is not a stable ruler: the byte budget catches a regression, and a timing gate would only teach people to switch the check off. Treat the import figure as the shape of the cost - about 80 ms here, about 400 ms before the prune - not as a number to compare across machines.
