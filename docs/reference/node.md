@@ -11,6 +11,9 @@ This API uses Node `IncomingMessage` / `ServerResponse` behavior and production 
 ```ts
 import {
   createResuxNodeHandler,
+  publicAssetRangeResponse,
+  publicAssetRoots,
+  servePublicAssetRange,
   type ResuxNodeHandlerOptions
 } from 'resuxjs/node'
 ```
@@ -68,6 +71,29 @@ createServer(handler).listen(3000)
 ```
 
 The returned handler dispatches each request through Resux's production request pipeline using the resolved app/output paths and non-development build settings.
+
+## Ranged public assets
+
+A media element seeks by asking for a byte range, and a server that ignores `Range` makes seeking impossible. These three exports answer that request for files under `public/`:
+
+```ts
+function publicAssetRoots(cwd: string): string[]
+function servePublicAssetRange(event: RangedAssetEvent, options?: { roots?: string[] }): boolean
+function publicAssetRangeResponse(event: RangedAssetEvent, options?: { roots?: string[] }): Response | undefined
+```
+
+`publicAssetRoots` lists where public files are at runtime: the build output when it exists, then the source folders in development. `publicAssetRangeResponse` returns the ranged response, or `undefined` for a request it does not answer, so a caller can fall through to whatever serves public files. `servePublicAssetRange` is the same decision written straight to the Node response, for a caller that owns the response itself.
+
+Both answer only a `GET` or `HEAD` that carries a single `Range` header for a file they can serve exactly. A request without a range, a range they cannot honour precisely, a path that is not a public file, and any other method all fall through untouched, so mime handling, caching and route rules stay where they were. The bytes served are always the identity bytes, never the `.br` or `.gz` copy the build also writes.
+
+Return the response from an h3 layer rather than writing it from a Nitro `request` hook. A hook cannot stop the request: Nitro runs its own handlers after the hook whatever the hook did, and its public asset handler then sets headers on a response that is already sent. A layer's return value ends the request.
+
+```ts
+export default defineNitroPlugin((nitroApp) => {
+  const handler = defineEventHandler((event) => publicAssetRangeResponse(event))
+  nitroApp.h3App.stack.unshift({ route: '/', handler })
+})
+```
 
 ## Production guard
 
