@@ -172,6 +172,8 @@ npx serve .output/public
 
 `/` and `/about` must both answer. A route that 404s locally was not prerendered, and a host will 404 it too.
 
+Two things surprise people here, and neither is a bug. A page whose path has dynamic params is not prerendered unless you list it in `prerender.routes`, so `/blog/some-post` 404s on a static host until you do; that is the same point the [static target section](#a-static-target) makes when it says dynamic params are not listed. And `/about` answers with a redirect to `/about/` on a plain file server, because the prerendered page is `about/index.html` in a directory and the server adds the trailing slash; `/about/` itself answers 200 with the page.
+
 To publish that folder with Netlify:
 
 ```sh
@@ -216,6 +218,8 @@ RESUX_HALAL_REPORT_SIGNING_SECRET='a-long-private-random-secret' \
 ```
 
 Use a secret manager rather than writing the literal value into a script or shell history.
+
+If the runtime host is started without the secret the build used, the server refuses to start rather than serve a report nothing in that process can check. The message names the two ways out: set the same secret the build used, or set `RESUX_HALAL_ALLOW_UNVERIFIABLE_REPORT=true` to serve the artifact anyway, which is the operator saying by name that nothing there can verify it. The same refusal applies to an expired report, a blocked verdict and a report whose contents no longer match its checksum; see [Halal report requirement](#halal-report-requirement).
 
 Recommended runtime requirements:
 
