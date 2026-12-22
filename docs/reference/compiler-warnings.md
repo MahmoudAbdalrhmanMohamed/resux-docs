@@ -8,6 +8,8 @@ If a warning is about something the compiler cannot fix at all, it is an error a
 
 One error is listed here because it replaced a message people used to have to look up elsewhere. A `.vue` file imported dynamically, as in `import("./Row.vue")`, fails the build with an error that names the import and says a `.vue` file has to be imported statically. The compiler maps a static `.vue` import to the component it already compiled, and a dynamic one leaves a path the build cannot resolve. Before this, the same code failed later with `[UNRESOLVED_IMPORT]` from the bundler, which sent the reader looking for a bundler problem.
 
+A second error is listed here for the same reason: an island component with a template string used to warn, and it now stops the build, so the entry stays where readers already looked for it.
+
 ## Template warnings
 
 ### `<Teleport to>` that is not `#teleports`
@@ -174,15 +176,15 @@ An unknown format, an out-of-range number and a non-numeric value are errors, no
 
 **Can it fire when nothing is wrong?** No, and the warning states its own limit: it looks at the top level of the script and at computed getters only.
 
-### An island component with a template string
+### An island component with a template string (build error)
 
-**Fires when** a file in the islands directory matches a template-string pattern and the island build has no Vue template compiler.
+**Fails when** a file in the islands directory matches a template-string pattern. The build stops, naming every offending file in one error.
 
-**Says** the component renders nothing.
+**Says** that the component needs Vue's template compiler, which an island build does not include, so it cannot render anything: `[resux] <files>: a component with a template string needs Vue's template compiler, which an island build does not include, so this component cannot render anything. Move the template into a .vue file or write a render function.`
 
 **Do** move the template into a `.vue` file, or write a render function.
 
-**Can it fire when nothing is wrong?** It is a pattern match, so a string that merely looks like a template can be reported. The page still builds, and that island really does render nothing, so the warning is worth reading even then.
+**Can it fail a build when nothing is wrong?** It is a pattern match, so a string that merely looks like a template can be reported, and the build stops either way. That island really would render nothing, so the report is worth reading even then. The check reads the islands tree only: the same string in a module outside it, or in a file nothing imports, is not reported.
 
 ### Islands that could not be compiled for the server
 
