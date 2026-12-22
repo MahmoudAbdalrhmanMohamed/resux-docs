@@ -229,6 +229,8 @@ Recommended runtime requirements:
 - keep writable cache directories available when runtime-generated media caching is enabled
 - terminate TLS at a trusted proxy or configure the server appropriately
 
+The deployed function carries the packages its server bundle reaches at request time: the app's own `resuxjs/<subpath>` imports are resolved to real files, the framework's lazy relative imports are followed, and a package that is kept brings its own dependencies with it. A library the framework uses only while building stays out unless the request path reaches it, and a route that imports `resuxjs/halal` carries the compiler that route needs. If the app loads a build-time library at run time on a path the build cannot see, name it in the app's own `dependencies`. [Benchmarks](/guide/benchmarks) has the before-and-after sizes.
+
 ## Docker deployment
 
 Generate Docker files:
