@@ -79,14 +79,36 @@ The byte figures have their own check, not a benchmark: `npm run test:perf` buil
 
 ## The deployed node server
 
-What a deployed server carries is a different measurement from what a page downloads, and it has its own ruler: the packed framework (`npm pack`) installed into a minimal scaffold, built by its CLI, then the artifact read from disk. Measured at resux main `cb8472d` (after the runtime-entry prune in #978), on the same machine class as the tables above:
+What a deployed server carries is a different measurement from what a page downloads, and it has its own ruler: the packed framework (`npm pack`) installed into a minimal scaffold, built by its CLI, then the artifact read from disk. Measured at resux main `e3d3049b` (after the source maps left the artifact in #999 and the build-only compiler prune in #1001), on the same machine class as the tables above.
 
-| Metric | Value | How it is taken |
+The minimal scaffold is one shape, not the rule. Two builds are the baseline, because an island renders from the server artifact and an app with an island carries a path the island-free build never reaches; an app that asks for the compiler or the image optimizer carries an order of magnitude more again, in the second table below.
+
+| Metric | Minimal scaffold | With one `.vue` island |
 | --- | --- | --- |
-| `.output/server` on disk | 2,546,294 B (2.4 MiB) | every file under the directory, summed |
-| TypeScript compiler in the artifact | absent | the compiler was 8.8 MB of the 13 MB artifact before the prune |
-| `import('resuxjs/node')` inside the artifact | median 79.5 ms (min 75.9, max 89.6) | five cold Node processes, each importing once |
+| `.output/server` on disk | 1,597,557 B (1.5 MiB) | 1,996,122 B (1.9 MiB) |
+| Source maps inside that total | 0 B | 0 B |
+| Source maps moved to `.output/sourcemaps/server` | 688,202 B | 688,412 B |
+| TypeScript compiler in the artifact | absent | absent |
+| Vue template compiler chain (`@vue/compiler-*`, `@babel/parser`) | absent | absent |
+| `import('resuxjs/node')` inside the artifact | tens of milliseconds; the spread is below, and it is not a figure to compare | not measured |
 
-The same artifact before #978 measured 12,253,077 B and a 418 ms import on this machine, which is what the prune changed.
+The island build moves by a few bytes between runs, a build id or hash inside it, so read 1,996,122 B as one run rather than an exact constant.
 
-`npm run test:artifact` in a checkout of the framework reproduces this: it packs the framework, builds the scaffold, asserts the byte budget (3,000,000 B) and the compiler's absence, and prints the import median without asserting it. The import time is printed rather than gated because a CI runner's clock is not a stable ruler: the byte budget catches a regression, and a timing gate would only teach people to switch the check off. Treat the import figure as the shape of the cost - about 80 ms here, about 400 ms before the prune - not as a number to compare across machines.
+The island adds 398,565 B, and the delta is attributable rather than one number: `@vue` 388,458 B, `vue` 3,361 B, `resuxjs` 149 B. At main `e1cb622`, before the prune, the same island build measured 3,688,077 B against 2,276,352 B for the minimal one, and the 1,411,725 B it added was the Vue template compiler: `@vue/compiler-*` 667,695 B, `@babel/parser` 531,980 B, `source-map-js` 127,481 B. They arrived through a subpath resolution, not a build step: the island's generated server module imports `resuxjs/vue-server-renderer`, and Node resolves a package subpath through an exports map, where `@vue/server-renderer`'s map answers the `node` condition first - the CommonJS entry, which requires `@vue/compiler-ssr` when it loads. The framework's subpath now re-exports the ESM build, so that entry is never reached; `resuxjs/vue-runtime` names a file instead, and a path into a package skips the exports map, which is why the runtime side never carried it. 688,207 B of the minimal build was source maps counted inside the total.
+
+Source maps now sit beside the artifact instead of in it: 688,202 B of `.output/sourcemaps/server` for the minimal build. The numbers in the table are what a server runs, not what a debugger reads, and that directory has to travel with the build if you read production stack traces.
+
+The ceilings are in `deploy-artifact-budget.json`, and each names the build it is measured on: `nodeServerBytes` 3,000,000 B applies to both node builds above, `halalAppServerBytes` 40,000,000 B to the app `scripts/test-deploy-artifact-serves.mjs` builds, and `typescriptBytes` 9,600,000 B, `vueGraphBytes` 800,000 B and `imageOptimizerBytes` 21,600,000 B to the packages inside that app.
+
+An app that asks for more carries more, by an order of magnitude each time. On the app that imports `resuxjs/halal`, renders an island and uses the image pipeline, at the same commit:
+
+| What the app uses | What the artifact carries | Bytes |
+| --- | --- | --- |
+| `resuxjs/halal` on a route | TypeScript, for the scanner | 9,123,975 B |
+| `<ResuxImage>` on a page | sharp with this host's platform pair, plus `@img`, `detect-libc` and `semver` | 20,608,751 B |
+| a Vue island | the `vue` and `@vue` graph | 446,546 B |
+| all three | the whole `.output/server` | 32,305,244 B (34,086,628 B before the prune) |
+
+An app that uses none of the three carries none of them: that is what the 1,597,557 B build above is.
+
+`npm run test:artifact` in a checkout of the framework reproduces the first table: it packs the framework, builds both scaffolds, asserts the byte budget (3,000,000 B) on both, asserts the compiler chain's absence, and prints the import median without asserting it. `npm run test:artifact:serves` reproduces the second. The import time is printed rather than gated because a CI runner's clock is not a stable ruler: the byte budget catches a regression, and a timing gate would only teach people to switch the check off. Read the import time as an order of magnitude, not as a figure to compare across machines: the same build measured 58-84 ms across runs today, on different machines and Node versions, and it was about 400 ms before the #978 prune, when the same artifact measured 12,253,077 B.
