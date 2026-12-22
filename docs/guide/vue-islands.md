@@ -106,7 +106,7 @@ The practical consequence is that an island's content is in the HTML but its int
 
 ## When the island loads
 
-`trigger` decides when the island's JavaScript is fetched and mounted. The container is in the HTML from the start; the trigger moves the download, not the markup. Every trigger except `interaction` and `manual` also starts the download on the first focus or key press inside the container, and replays that press once the island has mounted, so a keyboard reader who reaches the island before its runtime arrives does not lose the key press to markup nothing is watching.
+`trigger` decides when the island's JavaScript is fetched and mounted. The container is in the HTML from the start; the trigger moves the download, not the markup. A `visible`, `idle` or `page-load` island also starts the download on the first focus or key press inside the container, and replays that press once the island has mounted, so a keyboard reader who reaches the island before its runtime arrives does not lose the key press to markup nothing is watching. `immediate` needs none of that, because it starts loading as soon as the bootstrap runs; `interaction` does not arm it because the press is already the trigger, and `manual` arms nothing until the island is mounted by hand.
 
 | `trigger` | When the island's module downloads |
 | --- | --- |
