@@ -208,8 +208,6 @@ Common provider differences include:
 
 Pin the deployment target/preset and test on the real provider.
 
-The node target renders a server-rendered island into the page. On the Vercel preset an island is served client-only: the build leaves the island's server module as a raw asset whose `.vue` import Node cannot load, and the compiled renderer is not in the function, so the page answers `200` with its placeholder and the island mounts in the browser.
-
 ## Static target limitations
 
 Applications that depend on request-time SSR, private runtime config, authenticated route payloads, server middleware, or API routes cannot be reduced to a purely static site without changing their architecture.
