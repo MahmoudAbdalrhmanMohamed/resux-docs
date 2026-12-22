@@ -107,6 +107,9 @@ const contentSecurityPolicy =
   `default-src 'self'; script-src 'self' ${hashes}; style-src 'self' 'unsafe-inline'`
 ```
 
+Those options go in the module tuple, as the comment in that snippet shows. `security` is not a top-level config key, and neither is `resux`: `security: { contentSecurityPolicy }` and `resux: { security: { ... } }` are both ignored. The build prints `[resux] Warning: "security" is not a recognised Resux config key`, carries on, enables the module with its defaults, sends no `content-security-policy` header, and has no policy to check a hash against, so a policy in the wrong shape is enforced nowhere. The warning is the only signal. The check worth making once is the response headers of a built page: a policy configured in the tuple arrives as a `content-security-policy` header on the routes the module covers. A policy written as a `<meta http-equiv="content-security-policy">` in `app.head` is sent in the page instead, and the hash check reads that one too.
+
+
 Styles have a hash too, from 1.4.12 (see [Styles by hash](#styles-by-hash)).
 
 `getResumeBootstrapCspHashes()` returns four `'sha256-...'` sources, because the bootstrap text is not the same on every page:
