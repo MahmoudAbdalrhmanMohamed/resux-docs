@@ -106,13 +106,13 @@ The practical consequence is that an island's content is in the HTML but its int
 
 ## When the island loads
 
-`trigger` decides when the island's JavaScript is fetched and mounted. The container is in the HTML from the start; the trigger moves the download, not the markup.
+`trigger` decides when the island's JavaScript is fetched and mounted. The container is in the HTML from the start; the trigger moves the download, not the markup. Every trigger except `interaction` and `manual` also starts the download on the first focus or key press inside the container, and replays that press once the island has mounted, so a keyboard reader who reaches the island before its runtime arrives does not lose the key press to markup nothing is watching.
 
 | `trigger` | When the island's module downloads |
 | --- | --- |
 | `immediate` (default) | As soon as the loader sees the container. |
 | `idle` | In `requestIdleCallback`, or after a 32 ms timeout where that is not available. |
-| `visible` | When the container comes into view. An island already on screen at load downloads at once, and so does one in a browser without `IntersectionObserver`. |
+| `visible` | When the container comes into view. An island already on screen at load downloads at once, and so does one in a browser without `IntersectionObserver`. Focus or a key press inside it starts the download too, and the press is replayed after the mount. |
 | `page-load` | After the window `load` event. |
 | `interaction` | On the first `click`, `pointerdown`, `touchstart`, `focusin` or `keydown` on the container. All five are listened for in the capture phase and removed once one fires. Requires fallback children, because the first interaction needs a reachable target. |
 | `manual` | Never on its own. Application browser code mounts it by calling `window.__RESUX_ACTIVATE_DEFERRED__(elementOrSelector)`, which loads the runtime if it is not there yet and then mounts the island. |
