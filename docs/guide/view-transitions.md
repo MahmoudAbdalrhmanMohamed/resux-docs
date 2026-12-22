@@ -6,7 +6,7 @@ Resux integrates the native browser **View Transitions API** into its client rou
 
 When navigating between routes, Resux captures a snapshot of the current DOM, executes the DOM swap callback inside `document.startViewTransition()`, and lets the browser animate the transition between the old and new view.
 
-Because Resux operates with a **Resume-First** architecture, View Transitions protect the 14,720 B raw / 5,280 B gzip bootstrap budget while delivering fluid native animations.
+Because Resux operates with a **Resume-First** architecture, View Transitions protect the 14,900 B raw / 5,280 B gzip bootstrap budget while delivering fluid native animations.
 
 ## Enabling View Transitions
 
