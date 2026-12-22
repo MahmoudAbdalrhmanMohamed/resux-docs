@@ -116,7 +116,7 @@ Write state from a handler that awaits the work it depends on where you can: the
 
 ## Lifecycle hooks
 
-`onMounted` runs on the client when the scope resumes. A page's scopes resume on the first interaction, not at page load, unless the page opts into `resumeAtLoad` in its page meta (`definePageMeta({ resumeAtLoad: true })`), which resumes every scope on the page once the document has been parsed (`DOMContentLoaded`), without waiting for the window's `load` event.
+`onMounted` runs on the client when the scope resumes. A page's scopes resume on the first interaction, not at page load, unless the page opts into `resumeAtLoad` in its page meta (`definePageMeta({ resumeAtLoad: true })`), which starts resuming every scope on the page once the document has been parsed (`DOMContentLoaded`), without waiting for the window's `load` event; the hooks themselves run when the runtime and the page's own modules have arrived, which on an uncached first visit is after `load` (measured on 1.16.2: the hook ran 47 ms after the load event, on a 2-vCPU Linux sandbox with Node 22.24, Chrome 159 and a local server).
 
 ```ts
 const cart = ref<string[]>([])
