@@ -64,11 +64,14 @@ function createResuxHooks(): ResuxHooks
 | `build:before` | `{ appRoot: string; outDir: string; mode: 'dev' | 'build' }` |
 | `build:manifest` | `{ manifest: Record<string, unknown>; outDir: string }` |
 | `build:done` | `{ appRoot: string; outDir: string; mode: 'dev' | 'build' }` |
+| `build:finished` | `{ appRoot: string; outDir: string; mode: 'build' }` |
 | `build:error` | `{ appRoot: string; outDir: string; mode: 'dev' | 'build'; error: unknown }` |
 | `nitro:config` | `{ config: Record<string, unknown> }` |
+| `nitro:handlers` | `{ handlers: NitroHandlerContribution[] }` |
 | `nitro:init` | `{ appRoot: string }` |
 | `nitro:build:before` | `{ appRoot: string; preset?: string }` |
 | `nitro:build:public-assets` | `{ appRoot: string; publicDir: string }` |
+| `render:html` | `{ htmlAttrs: string[]; head: string[]; bodyPrepend: string[]; body: string[]; bodyAppend: string[]; bodyAttrs: string[] }` |
 | `prepare:types` | `{ outDir: string; files: string[] }` |
 | `dev:reload` | `{ appRoot: string; changedPath: string }` |
 | `dev:error` | `{ appRoot: string; error: unknown }` |
@@ -77,6 +80,8 @@ function createResuxHooks(): ResuxHooks
 | `page:finish` | `{ path?: string }` |
 | `app:error` | `{ error: unknown }` |
 | `app:error:cleared` | `{ path?: string }` |
+
+Three of these need a word beyond their payload. `build:finished` runs after the Nitro build, so the prerendered HTML and the copied public files are on disk when it fires; `build:done` runs before that. `nitro:handlers` is how a module serves its own routes: push an entry into `handlers`, and it is written into `nitro.config.ts` ahead of the Resux catch-all on every build, so a handler whose module stops contributing is dropped rather than left behind. `render:html` receives the document as it is assembled - attribute lists and body fragments, not a string - so a handler that adds a tag pushes onto the list it belongs to.
 
 ### Hooks that are declared but not dispatched in 1.12.0
 
