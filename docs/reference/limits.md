@@ -208,6 +208,8 @@ Common provider differences include:
 
 Pin the deployment target/preset and test on the real provider.
 
+The node target renders a server-rendered island into the page. On the Vercel preset an island is served client-only: the build leaves the island's server module as a raw asset whose `.vue` import Node cannot load, and the compiled renderer is not in the function, so the page answers `200` with its placeholder and the island mounts in the browser.
+
 ## Static target limitations
 
 Applications that depend on request-time SSR, private runtime config, authenticated route payloads, server middleware, or API routes cannot be reduced to a purely static site without changing their architecture.
@@ -217,6 +219,9 @@ Use the static target only for routes proven to be build-stable.
 ## Media limitations
 
 - Image transformation requires a working `sharp` installation.
+- A node artifact carries the optimizer only when the app's own source uses the pipeline: a file under `pages`, `components`, `layouts`, `islands`, `app.vue` or `error.vue` that calls `useResuxImage` or renders `<ResuxImage>`. A transform URL built by hand, or a call wrapped in `composables/`, `utils/`, `plugins/` or `server/`, is not seen, so an app that only does that carries no optimizer.
+- A request to `/__resux/image` on an artifact without the optimizer answers `501`, with a JSON `error` that says the deployment does not carry the optimizer and names the two ways out: render images through `<ResuxImage>` or `useResuxImage()`, or declare `sharp` in the app's `package.json`.
+- The conditional carry is the node target's. Vercel and Netlify keep `sharp` unconditionally, and the optimizer's size ceiling is a linux-x64 figure.
 - Video transformation requires `ffmpeg` on `PATH` or through `RESUX_FFMPEG_PATH`.
 - Remote media proxying must be restricted to avoid SSRF and unexpected bandwidth usage.
 - Persistent runtime-generated **disk** caches require writable storage and are not guaranteed to survive across stateless/serverless instances. On supported serverless deployments, Resux can instead return generated media through `/__resux/image` or `/__resux/video` and rely on browser/CDN cache headers without writing into the deployed application directory. See [Image Optimization](/media/optimization#stateless-serverless-cache-behavior) and [Video](/media/video#serverless-generated-video-caching).

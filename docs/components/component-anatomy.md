@@ -354,7 +354,7 @@ This distinction is useful:
 Vue component ≠ resumable Resux primitive
 ```
 
-A Vue component in an island is not in the HTML. The container and the fallback children are, and Vue renders the component into the container in the browser, where its event and state semantics need the runtime boundary that owns it.
+A Vue component in an island is in the HTML: the server renders its markup from the same props the browser mounts with, and the browser hydrates it instead of rebuilding it. An island marked `client-only`, an island with `trigger="interaction"`, and a build with no server renderer are the exception, and reach the page as the container and the fallback children only. Its event and state semantics still need the runtime boundary that owns it.
 
 ## Runtime cost
 
