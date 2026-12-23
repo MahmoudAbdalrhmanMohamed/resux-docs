@@ -21,6 +21,8 @@ import { Icon, ResuxIcon } from 'resuxjs/icons'
 | `apiProvider` | `string` | `''` | Override the remote Iconify API endpoint for this specific icon. |
 | `class` | `string` | `''` | Custom CSS class names applied to the root icon element. |
 
+A name that does not resolve does not fail the build or throw at render: the component draws the built-in placeholder glyph - the same circle at 35% opacity that [the component reference](/components/icon#props) calls the placeholder - at the same size, so a typo looks like an icon rather than a broken page. When an icon looks wrong, check that its collection is installed and that the name is spelled the way the collection spells it.
+
 ## Sizing and Colors
 
 ### Sizing
