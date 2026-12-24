@@ -49,7 +49,17 @@ The configuration object is intentionally extensible because modules can introdu
 
 Most applications should keep the default builders and build directory.
 
-Four more top-level keys are read by the framework itself: `snapshot` ([what the browser keeps at load](/guide/snapshot-at-load)), `router` ([routing](/guide/routing)), and `projectType` and `halalAI`, which are the Halal Core policy fields ([Halal Core](/guide/halal-core)). A key that belongs to a module, such as `seo`, `aeo`, `geo`, `image`, `video`, `i18n` or `icons`, is read by that module. Any other key is a warning rather than an error, because a config typo should not block a deploy.
+Five more top-level keys are read by the framework itself: `snapshot` ([what the browser keeps at load](/guide/snapshot-at-load)), `router` ([routing](/guide/routing)), `siteUrl` ([the origin the server knows as its own](#siteurl)), and `projectType` and `halalAI`, which are the Halal Core policy fields ([Halal Core](/guide/halal-core)). A key that belongs to a module, such as `seo`, `aeo`, `geo`, `image`, `video`, `i18n` or `icons`, is read by that module. Any other key is a warning rather than an error, because a config typo should not block a deploy.
+
+## `siteUrl`
+
+```ts
+siteUrl: 'https://example.com'
+```
+
+Type: `string`
+
+The origin your app is served from, for example `https://example.com`. The server reads it where it has to know its own origin: the image and video endpoints resolve a same-origin source or fallback against it, so with the field set a relative source resolves against the configured origin rather than the one the request names, and a request header cannot decide where the server fetches from. Set it to the origin alone. A path is dropped with a warning and the origin is what the server applies. The build stops on anything that is not an origin: a value that is not a string, an empty string, a value that is not an absolute `http` or `https` URL, one that carries credentials, and one that carries a query or a fragment. When it is unset the server falls back to the origin the request names, and a loopback target is allowed only for a dev server answering on the loopback interface.
 
 ## `app.head`
 

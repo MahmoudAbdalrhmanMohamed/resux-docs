@@ -15,6 +15,8 @@ The module reads the top-level `seo` key. The tuple form is equivalent when you 
 
 Without `siteUrl` the module returns at setup and writes nothing: absolute URLs need an origin, and a sitemap of relative paths is not a sitemap.
 
+This `siteUrl` is the module's own option. It does not read the top-level [`siteUrl`](/reference/configuration#siteurl) field, and that field does not read it: they are the same value stated twice, so set both to the same origin.
+
 ## Options
 
 | Option | Type | Default | Meaning |
