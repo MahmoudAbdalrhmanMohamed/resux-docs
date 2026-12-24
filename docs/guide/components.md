@@ -89,6 +89,8 @@ Components are discovered from:
 - module-added component files
 - module-added component directories
 
+A tag that starts with a capital letter is a component tag; anything else is an HTML element, so `<site-header>` is markup and not the `SiteHeader` component. A component tag resolves to the component whose name matches it exactly, ignoring case: `<SiteHeader>` finds `site-header.vue`. Failing that, a short name with exactly one match still resolves: `<GarySetion>` finds `PublicGarySetion`, the component in `components/public/GarySetion.vue`, because the file's path makes the name and only one component ends that way. More than one match is an error rather than a guess: with both `SiteHeader.vue` and `PageHeader.vue`, `<Header>` answers `Unknown component <Header>. It matches PageHeader and SiteHeader. Write the exact name.` A short name that resolves back to the component drawing the tag is also an error, naming the recursion, because it drew itself until the process died; a component that draws a lowercase tag draws the HTML element, not itself, which is why that check is case-sensitive. A tag that matches nothing answers `Unknown component <NoSuchThing>.` and then says where a Vue component belongs: inside a `<VueIsland>` or another explicit runtime boundary, since importing it in a page does not register it.
+
 Generated component declarations are written under `.resux/types` and made available during preparation.
 
 ## Pages and layouts are components
