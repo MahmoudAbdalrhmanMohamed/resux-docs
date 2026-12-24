@@ -1,6 +1,6 @@
 # Benchmarks
 
-These are measurements of a freshly generated Resux app on one machine, on one day. They are facts about that setup, not a promise for yours, and they make no comparison with any other framework. Rerun the steps below on your own hardware before relying on any number.
+These are measurements of freshly generated Resux apps on one machine, on the day each section names. They are facts about that setup, not a promise for yours, and they make no comparison with any other framework. Rerun the steps below on your own hardware before relying on any number.
 
 ## Setup
 
@@ -15,7 +15,7 @@ These are measurements of a freshly generated Resux app on one machine, on one d
 | Browser | Google Chrome 159.0.8154.58 (headless, no cache), on the same machine as the server |
 | Server env | `RESUX_HALAL_REPORT_SIGNING_SECRET` set, no other tuning |
 
-The browser and the server share two CPUs. Nothing here includes network latency.
+The browser and the server share two CPUs. Nothing here includes network latency. The tables from "Default template" to "Files on disk" come from the run above. The last section, on the deployed server artifact, is a separate measurement on the published 1.18.2 release and states its own date, version and load.
 
 ## Default template: what the browser downloads
 
@@ -71,7 +71,52 @@ npx resux build
 PORT=3000 node .output/server/index.mjs
 ```
 
+The steps in that block are the browser tables, taken on `resuxjs` 1.15.0; the deployed server table pins the version it measured.
+
 Then open the page in Chrome with the network panel recording and count script responses at load and after the first click; the file sizes above can be read with `stat -c %s` on `.output/public/__resux/chunks/*`.
+
+The deployed server table has its own steps, and they are two scaffolds rather than one, because a second build in one tree is not a clean baseline. The scaffolder installs whatever `resuxjs` the registry serves as newest at that moment, so the version is pinned after scaffolding; without that the block stops reproducing the day a release ships:
+
+```bash
+npx create-resuxjs@1.18.2 app-minimal --template minimal --yes --install
+npx create-resuxjs@1.18.2 app-island  --template minimal --yes --install
+
+# the scaffolder installs the newest published framework, so the ruler is pinned explicitly
+(cd app-minimal && npm install resuxjs@1.18.2 --save-exact)
+(cd app-island  && npm install resuxjs@1.18.2 --save-exact)
+
+cd app-island
+mkdir -p islands/vue
+cp node_modules/resuxjs/templates/default/islands/vue/CounterIsland.vue islands/vue/
+cat > pages/island.vue <<'VUE'
+<template>
+  <main class="page">
+    <h1>Island page</h1>
+    <VueIsland name="CounterIsland" trigger="visible" :props="{ label: 'Vue island' }" />
+  </main>
+</template>
+VUE
+cd ..
+
+export RESUX_HALAL_REPORT_SIGNING_SECRET=<a-secret-of-at-least-32-characters>
+(cd app-minimal && npx resux build)
+(cd app-island  && npx resux build)
+
+# sums of file sizes, not block allocation; the map count is 0 if the build moved them out
+for app in app-minimal app-island; do
+  echo "$app server: $(find $app/.output/server -type f -printf '%s\n' | awk '{s+=$1} END {print s}')"
+  echo "$app maps inside: $(find $app/.output/server -name '*.map' -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
+  echo "$app maps beside: $(find $app/.output/sourcemaps/server -type f -printf '%s\n' | awk '{s+=$1} END {print s}')"
+done
+
+# the import, one fresh process per run, from inside the island artifact
+cd app-island/.output/server
+for i in $(seq 1 9); do
+  node --input-type=module -e "const t = performance.now(); await import('resuxjs/node'); console.log((performance.now() - t).toFixed(1))"
+done
+```
+
+The per-package split comes from the same `find` output with each path under `node_modules/` grouped by the package name that follows it.
 
 There is no shipped script that reproduces every table on this page, and the steps above are the record of how these figures were taken. One of them does have a script: the click path on the minimal template - a counter button and a 200-item `v-for` list, which is the shape in "A resumable page with no island" - is what the framework's own `npm run bench` measures. In a checkout of the framework, `npm run build && npm run bench` builds that app from the packed framework, serves it with the production server and measures it in headless Chromium; `BENCH_RUNS` sets the number of runs (default 9) and `--json` prints the raw result. It covers that page and the timings, not the default template's island page or the files on disk.
 
@@ -79,28 +124,47 @@ The byte figures have their own check, not a benchmark: `npm run test:perf` buil
 
 ## The deployed node server
 
-What a deployed server carries is a different measurement from what a page downloads, and it has its own ruler: the packed framework (`npm pack`) installed into a minimal scaffold, built by its CLI, then the artifact read from disk. Measured at resux main `e3d3049b` (after the source maps left the artifact in #999 and the build-only compiler prune in #1001), on the same machine class as the tables above.
+What a deployed server carries is a different measurement from what a page downloads, and it has its own ruler: two scaffolds from the published `create-resuxjs` 1.18.2, each installed to completion with the framework pinned to `resuxjs@1.18.2`, each built exactly once, then the artifact read from disk. The compiler-chain rows below check two things that shipped before this release and are still in it: the source-map move out of the artifact (#999) and the build-only compiler prune (#1001).
+
+| Item | Value |
+| --- | --- |
+| Date | 2026-12-24 |
+| Resux | `resuxjs` 1.18.2 from npm, `create-resuxjs` 1.18.2 |
+| Apps | `npx create-resuxjs@1.18.2 app --template minimal --yes --install`, then `npm install resuxjs@1.18.2 --save-exact` in each; one left minimal, one with `islands/vue/CounterIsland.vue` and a page that renders it |
+| Builds | one `resux build` per app; neither tree was built twice |
+| Machine | Linux 6.1.190, 2 vCPU (Xeon, virtualized), about 2 GB RAM |
+| Node.js | v22.24.0 |
+| Load | 0.9 to 1.5 on 2 CPUs while installing and building; under 0.5 while the import was measured |
+| Server env | `RESUX_HALAL_REPORT_SIGNING_SECRET` set, no other tuning |
+
+A build is only comparable when it is the tree's first build. `.resux-nitro` at the project root and `node_modules/.cache` both survive deleting `.output`, `.resux` and `.nitro`, so a second build in the same tree inherits the first build's server graph, and a baseline taken by adding and removing files in one tree is one build plus a stale one. That is why the two columns come from two scaffolds.
 
 The minimal scaffold is one shape, not the rule. Two builds are the baseline, because an island renders from the server artifact and an app with an island carries a path the island-free build never reaches; an app that asks for the compiler or the image optimizer carries an order of magnitude more again, in the second table below.
 
 | Metric | Minimal scaffold | With one `.vue` island |
 | --- | --- | --- |
-| `.output/server` on disk | 1,597,557 B (1.5 MiB) | 1,996,122 B (1.9 MiB) |
+| `.output/server` on disk | 1,621,933 B (1.5 MiB) | 2,018,457 B (1.9 MiB) |
 | Source maps inside that total | 0 B | 0 B |
-| Source maps moved to `.output/sourcemaps/server` | 688,202 B | 688,412 B |
+| Source maps moved to `.output/sourcemaps/server` | 687,282 B | 687,489 B |
 | TypeScript compiler in the artifact | absent | absent |
 | Vue template compiler chain (`@vue/compiler-*`, `@babel/parser`) | absent | absent |
-| `import('resuxjs/node')` inside the artifact | tens of milliseconds; the spread is below, and it is not a figure to compare | not measured |
+| `import('resuxjs/node')` inside the artifact | not measured | 60.7 ms median, 59.7 to 64.6 ms over 9 runs |
 
-The island build moves by a few bytes between runs, a build id or hash inside it, so read 1,996,122 B as one run rather than an exact constant.
+"On disk" is the sum of the sizes of the files in the directory, not block allocation. Both builds move by a few bytes between runs, a build id or hash inside them, so read 1,621,933 B and 2,018,457 B as one run each rather than exact constants: a second run of the same two trees measured 1,621,953 B and 2,018,483 B, 20 B and 26 B higher. The import figure is one machine's clock; the spread over nine runs is in the last paragraph of this section, and it is not a number to compare across machines.
 
-The island adds 398,565 B, and the delta is attributable rather than one number: `@vue` 388,458 B, `vue` 3,361 B, `resuxjs` 149 B. At main `e1cb622`, before the prune, the same island build measured 3,688,077 B against 2,276,352 B for the minimal one, and the 1,411,725 B it added was the Vue template compiler: `@vue/compiler-*` 667,695 B, `@babel/parser` 531,980 B, `source-map-js` 127,481 B. They arrived through a subpath resolution, not a build step: the island's generated server module imports `resuxjs/vue-server-renderer`, and Node resolves a package subpath through an exports map, where `@vue/server-renderer`'s map answers the `node` condition first - the CommonJS entry, which requires `@vue/compiler-ssr` when it loads. The framework's subpath now re-exports the ESM build, so that entry is never reached; `resuxjs/vue-runtime` names a file instead, and a path into a package skips the exports map, which is why the runtime side never carried it. 688,207 B of the minimal build was source maps counted inside the total.
+The island adds 396,524 B, and the delta is attributable rather than one number: `@vue` 363,683 B (runtime-core 221,793 B, runtime-dom 60,843 B, reactivity 53,293 B, shared 27,754 B), `resuxjs` 25,508 B, which is two files the island build adds inside that package, `dist/vue-server-renderer.js` at 24,928 B and `dist/vue-runtime.js` at 580 B, the entries the island's server render goes through, and the app's own entry and chunks 7,333 B. Neither artifact carries a separate `vue` package at 1.18.2, which is why there is no `vue` line in that split. The island column is an island build and not just a bigger tree: served with `node .output/server/index.mjs`, `/island` answers 200 and its HTML carries the island's server-rendered output, the `data-rx-vue-ssr` marker and the island's own markup.
 
-Source maps now sit beside the artifact instead of in it: 688,202 B of `.output/sourcemaps/server` for the minimal build. The numbers in the table are what a server runs, not what a debugger reads, and that directory has to travel with the build if you read production stack traces.
+1.18.2 is 10,660 B above the same two builds on 1.18.1, which measured 1,611,273 B and 2,007,803 B on this machine the same evening, and the growth is attributable to the files rather than to the app. Inside the framework's own copy in the artifact, `dist/security/media-fetch.js` (12,571 B) is replaced by `dist/security/guarded-url.js` (10,765 B) and `dist/security/guarded-fetch.js` (11,994 B), and `dist/halal-core/ai/classifyRuntimeContent.js` grows by 460 B; nothing else moves by more than 2 B. That is the font-fetch guard shipping in 1.18.2, one guard shared by the media, font and configured-endpoint fetches instead of a copy for the media path alone. The island delta is unchanged to within 6 B, so an app that adds no island of its own carries the same cost either way.
+
+The figures this table carried before were 1,597,557 B and 1,996,122 B, measured at resux main `e3d3049b` from a packed framework (`npm pack`). This run measures the published 1.18.2 tarball instead, so the difference of 24,376 B and 22,335 B mixes a change of ruler with two releases' worth of code, and this page does not attribute it further. The old figures are replaced rather than kept beside these, because two numbers from two rulers in one table invite a comparison neither supports.
+
+At main `e1cb622`, before the prune, the same island build measured 3,688,077 B against 2,276,352 B for the minimal one, and the 1,411,725 B it added was the Vue template compiler: `@vue/compiler-*` 667,695 B, `@babel/parser` 531,980 B, `source-map-js` 127,481 B. They arrived through a subpath resolution, not a build step: the island's generated server module imports `resuxjs/vue-server-renderer`, and Node resolves a package subpath through an exports map, where `@vue/server-renderer`'s map answers the `node` condition first - the CommonJS entry, which requires `@vue/compiler-ssr` when it loads. The framework's subpath now re-exports the ESM build, so that entry is never reached; `resuxjs/vue-runtime` names a file instead, and a path into a package skips the exports map, which is why the runtime side never carried it. 688,207 B of the minimal build was source maps counted inside the total.
+
+Source maps now sit beside the artifact instead of in it: 687,282 B of `.output/sourcemaps/server` for the minimal build. The numbers in the table are what a server runs, not what a debugger reads, and that directory has to travel with the build if you read production stack traces.
 
 The ceilings are in `deploy-artifact-budget.json`, and each names the build it is measured on: `nodeServerBytes` 3,000,000 B applies to both node builds above, `halalAppServerBytes` 40,000,000 B to the app `scripts/test-deploy-artifact-serves.mjs` builds, and `typescriptBytes` 9,600,000 B, `vueGraphBytes` 800,000 B and `imageOptimizerBytes` 21,600,000 B to the packages inside that app.
 
-An app that asks for more carries more, by an order of magnitude each time. On the app that imports `resuxjs/halal`, renders an island and uses the image pipeline, at the same commit:
+An app that asks for more carries more, by an order of magnitude each time. On the app that imports `resuxjs/halal`, renders an island and uses the image pipeline, at resux main `e3d3049b`, which this run did not repeat:
 
 | What the app uses | What the artifact carries | Bytes |
 | --- | --- | --- |
@@ -109,6 +173,6 @@ An app that asks for more carries more, by an order of magnitude each time. On t
 | a Vue island | the `vue` and `@vue` graph | 446,546 B |
 | all three | the whole `.output/server` | 32,305,244 B (34,086,628 B before the prune) |
 
-An app that uses none of the three carries none of them: that is what the 1,597,557 B build above is.
+An app that uses none of the three carries none of them: that is what the 1,621,933 B build above is.
 
-`npm run test:artifact` in a checkout of the framework reproduces the first table: it packs the framework, builds both scaffolds, asserts the byte budget (3,000,000 B) on both, asserts the compiler chain's absence, and prints the import median without asserting it. `npm run test:artifact:serves` reproduces the second. The import time is printed rather than gated because a CI runner's clock is not a stable ruler: the byte budget catches a regression, and a timing gate would only teach people to switch the check off. Read the import time as an order of magnitude, not as a figure to compare across machines: the same build measured 58-84 ms across runs today, on different machines and Node versions, and it was about 400 ms before the #978 prune, when the same artifact measured 12,253,077 B.
+`npm run test:artifact` in a checkout of the framework reproduces the shape of the first table and enforces its budget, not the bytes in it: it packs the checkout's own `dist` into the scaffold, which is the packed-framework ruler the older figures on this page used, so its totals are a different reading from the published tarball above. It asserts the byte budget (3,000,000 B) on both builds, asserts the compiler chain's absence, and prints the import median for the minimal build without asserting it. `npm run test:artifact:serves` reproduces the second on the same packed-framework ruler, with `--tarball` to name a released package instead; its app's other dependencies come from the registry, so those bytes can move with them. The import time is printed rather than gated because a CI runner's clock is not a stable ruler: the byte budget catches a regression, and a timing gate would only teach people to switch the check off. Read the import time as an order of magnitude, not as a figure to compare across machines: the same build measured 58-84 ms across runs on an earlier day, on different machines and Node versions, 57.4 to 64.9 ms over nine fresh processes on the machine above, and it was about 400 ms before the #978 prune, when the same artifact measured 12,253,077 B.
