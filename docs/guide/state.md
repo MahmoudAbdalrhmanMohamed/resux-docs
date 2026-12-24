@@ -89,9 +89,9 @@ const studio = useStudio()
 </template>
 ```
 
-Read that ref through `.value` in the template, the same way you would read any other ref. The compiler decides which setup locals to unwrap by looking at the **name of the initializer**: a local assigned directly from `useState`, `useGlobalState`, `ref`, `computed`, `toRef`, `defineModel` or `useError` is a ref as far as the template is concerned, and a local assigned from a call to your own composable is not, because the compiler cannot see through the call. Reading a member off it directly (`{{ studio.label }}`) therefore reads the property off the ref object, finds nothing, and renders an empty element with no error.
+Both reads work in the template. `{{ studio.value.label }}` reads the ref the way any other ref is read, and `{{ studio.label }}` works too: a member read off a local the compiler cannot classify goes through `unref`, so it reads the property off the ref's value rather than off the ref object, and a bare `{{ studio }}` prints that value rather than the ref. The compiler decides which setup locals to unwrap by looking at the **name of the initializer**: a local assigned directly from `useState`, `useGlobalState`, `ref`, `computed`, `toRef`, `defineModel` or `useError` is a ref as far as the template is concerned, and a local assigned from a call to your own composable is not, because the compiler cannot see through the call. 
 
-For a composable author the rule is: return the ref and tell callers to read it through `.value`, or return a plain object built from the ref's value if callers should use it directly. The full list the compiler classifies is `TEMPLATE_REF_FACTORY_NAMES` in `src/compiler/index.ts`; it is guarded by a test that calls each name and fails when one does not return a ref, so a name on that list always means a ref.
+For a composable author the rule is: return the ref, and callers can read it either way; return a plain object built from the ref's value if you would rather they never see a ref. The full list the compiler classifies is `TEMPLATE_REF_FACTORY_NAMES` in `src/compiler/index.ts`; it is guarded by a test that calls each name and fails when one does not return a ref, so a name on that list always means a ref.
 
 ## App-wide global state
 
