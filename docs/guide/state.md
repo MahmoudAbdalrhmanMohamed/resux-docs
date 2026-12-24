@@ -93,6 +93,8 @@ Both reads work in the template. `{{ studio.value.label }}` reads the ref the wa
 
 For a composable author the rule is: return the ref, and callers can read it either way; return a plain object built from the ref's value if you would rather they never see a ref. The full list the compiler classifies is `TEMPLATE_REF_FACTORY_NAMES` in `src/compiler/index.ts`; it is guarded by a test that calls each name and fails when one does not return a ref, so a name on that list always means a ref.
 
+An inline handler reads the same local further than an interpolation does. The compiler prepares a handler's arguments, so a bare local the handler hands to a function, compares, or nests inside a larger expression is read as its value: `@click="select(studio)"` calls `select` with what `studio` holds, and `@click="select({ studio })"` passes that value under the same key, the shorthand written out to carry the read. A destructuring pattern in a handler is left exactly as written, because the left side of an assignment makes bindings rather than reading a value. The next release carries these handler reads; on an earlier version the handler receives the ref object itself, so write `studio.value`.
+
 ## App-wide global state
 
 Use `useGlobalState` when layouts, pages, or separate components intentionally need one shared serialized value:
