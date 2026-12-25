@@ -194,7 +194,7 @@ Static, unchanged files are a different case: keep them in `public/` or dedicate
 
 ## Remote-source security
 
-`/__resux/image` can cause server-side network access for remote inputs. This is a security boundary, not just a performance feature.
+`/__resux/image` can cause server-side network access for remote inputs. This is a security boundary, not just a performance feature. Remote sources are fetched through the framework's outbound guard ([Outbound fetches](/guide/security-caching#outbound-fetches)): the address is resolved and refused if it is private, the connection goes to the address that was checked, and every redirect is checked again. An image source is capped at 32 MiB, and a body over the cap is a refusal with a message rather than a partial file.
 
 Production guidance:
 
@@ -206,7 +206,7 @@ Production guidance:
 - apply CDN caching for public high-volume transformed assets;
 - validate provider base URLs and CSP/network policies.
 
-The framework's URL builder does not replace infrastructure-level SSRF controls.
+The guard is the framework's own control; it does not replace the infrastructure-level ones in that list.
 
 ## Performance checklist
 

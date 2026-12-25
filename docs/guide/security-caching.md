@@ -62,9 +62,26 @@ Deep config merging blocks prototype-pollution keys.
 
 Public, asset, generated media, and framework asset handlers resolve paths against explicit roots and reject paths outside those roots.
 
+## Outbound fetches
+
+Every fetch the framework makes for a source goes through one guard - a source named in your configuration, like the icon provider or the AI endpoint, or in your content, like an image or a video source: a font at build time, an image or video through the media endpoint, an icon from your provider, and the AI endpoint a Halal policy points at. The rules are the same for all of them:
+
+- the address is resolved and refused if it is private,
+- the connection goes to the address that was checked, not to whatever the name resolves to a second time,
+- every redirect is checked again before it is followed,
+- the body is capped, and a body over the cap is a refusal with a message rather than a partial file.
+
+A request the framework makes for its own bookkeeping does not go through the guard, because there is nothing to check: the AEO handler reading the app's own routes, and the browser's stylesheet probe, are both that shape, and both fetch something the framework itself just served.
+
+A source that points at your own origin is still guarded. The checks run, and the loopback carve-out a configured origin gets decides whether that address is permitted, not whether it is checked.
+
+Two of those rules a browser cannot apply, and the framework does not pretend otherwise. A browser cannot see what a hostname resolves to, and it cannot inspect the hops of a redirect, because the browser makes that decision itself. So when a fetch runs in the reader's browser - the icon fetcher is the one that does - it checks the URL it was given: the scheme, any credentials in it, a literal private address, a `.local` name. It cannot check what that name resolves to or where a redirect lands. That request is made from the reader's own browser to a URL your project named, and a browser will not let a page read a response from a private address the page was not served from. When the same fetch runs on your server, at build time or in server rendering, the address is resolved, refused if private, and pinned.
+
+Timeouts are part of the same policy, and they depend on the transport honouring the abort signal, which the built-in ones do.
+
 ## Remote media
 
-The media pipeline accepts HTTP(S) sources. Treat remote-source support as a network boundary:
+The media pipeline accepts HTTP(S) sources, and fetches them through the guard above, so the private-address and redirect checks are the framework's rather than yours to write. Treat remote-source support as a network boundary anyway, because the list below is the layer the framework does not own:
 
 - restrict sources at your application or proxy layer,
 - avoid exposing unrestricted private-network fetching,

@@ -208,7 +208,7 @@ When `RESUX_FFMPEG_PATH` is absent, the runtime can attempt to find `ffmpeg` on 
 
 ## Remote video security
 
-The same server-proxy concerns as images apply, often with much larger payloads:
+The same server-proxy concerns as images apply, often with much larger payloads. Remote sources go through the framework's outbound guard ([Outbound fetches](/guide/security-caching#outbound-fetches)): resolved and refused if private, the connection pinned to the address that was checked, every redirect checked again. A video source is capped at 256 MiB, and a body over the cap is a refusal with a message rather than a partial file.
 
 - restrict allowed remote origins;
 - block private/metadata network targets;
