@@ -73,7 +73,7 @@ Every fetch the framework makes for a source goes through one guard - a source n
 
 A request the framework makes for its own bookkeeping does not go through the guard, because there is nothing to check: the AEO handler reading the app's own routes, and the browser's stylesheet probe, are both that shape, and both fetch something the framework itself just served.
 
-A source that points at your own origin is still guarded. The checks run, and the loopback carve-out a configured origin gets decides whether that address is permitted, not whether it is checked.
+A source that points at your own origin is still guarded: the checks run rather than being skipped because the address looks local, and the loopback carve-out a configured origin gets decides whether that address is permitted, not whether it is checked.
 
 Two of those rules a browser cannot apply, and the framework does not pretend otherwise. A browser cannot see what a hostname resolves to, and it cannot inspect the hops of a redirect, because the browser makes that decision itself. So when a fetch runs in the reader's browser - the icon fetcher is the one that does - it checks the URL it was given: the scheme, any credentials in it, a literal private address, a `.local` name. It cannot check what that name resolves to or where a redirect lands. That request is made from the reader's own browser to a URL your project named, and a browser will not let a page read a response from a private address the page was not served from. When the same fetch runs on your server, at build time or in server rendering, the address is resolved, refused if private, and pinned.
 
