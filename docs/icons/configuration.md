@@ -41,6 +41,8 @@ export default defineResuxConfig({
 | `apiProvider` | `string` | `'https://api.iconify.design'` | Base URL for remote Iconify-compatible API fallback requests. |
 | `lazy` | `boolean` | `false` | Default loading strategy across icons. |
 
+Requests to `apiProvider` go through the framework's outbound guard ([Outbound fetches](/guide/security-caching#outbound-fetches)). Because the provider is a URL your project configures, it gets the loopback carve-out: a self-hosted Iconify-compatible server on `http://127.0.0.1:3000` works, and only on that origin. A redirect to a different loopback port is refused, and so is a redirect from `127.0.0.1` to `localhost` on the same port, because those are different origins. Each icon response is capped at 256 KiB.
+
 ## Aliases configuration
 
 Aliases let you define concise names for commonly used icons:

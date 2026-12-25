@@ -141,6 +141,8 @@ Use:
 
 Do not hide browser access behind a type assertion; change the execution context.
 
+Nor can a browser apply every rule the framework applies to its own network requests. The framework resolves a fetch's address and refuses it if it is private, pins the connection to the address it checked, and re-checks every redirect; a fetch the browser makes checks the URL it was given rather than what that name resolves to, and it cannot inspect a redirect's hops. [Outbound fetches](/guide/security-caching#outbound-fetches) has the rule and the split.
+
 ## Event model
 
 Resux uses delegated event listeners and resumes the associated scope when interaction occurs.

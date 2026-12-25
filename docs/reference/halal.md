@@ -417,6 +417,8 @@ function classifyRuntimeContentWithAi(
 
 The classifier uses an explicit/configured endpoint/API key (or the framework's environment variables), validates the endpoint, enforces a timeout, sends redacted/serialized content plus local findings, validates the returned JSON classification, and fails closed to a review requirement when AI is required and the request/configuration fails.
 
+The request goes through the framework's outbound guard ([Outbound fetches](/guide/security-caching#outbound-fetches)): the endpoint's address is resolved and refused if it is private, the connection is pinned to the address that was checked, and every redirect is checked again before it is followed. A classification response is capped at 1 MiB, and a larger one is a refusal rather than a partial read.
+
 Never expose the AI API key in public runtime config or browser bundles.
 
 ## Integrity

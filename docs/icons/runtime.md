@@ -48,6 +48,8 @@ When an icon is not available at compile-time or locally in offline collections:
 4. **Response Caching:** Successful SVG responses are cached in memory. Subsequent renders resolve instantly without network round-trips.
 5. **Stale-Request Protection:** If a dynamic icon name changes rapidly (e.g. in a search filter), obsolete responses are discarded so they never overwrite the active icon.
 
+A remote fetch from the browser runs through the same guard as every other fetch the framework makes, with the limits a browser imposes: it checks the URL it was given - the scheme, any credentials in it, a literal private address, a `.local` name - and it cannot check what that name resolves to or where a redirect lands, because the browser makes those decisions itself. The request goes from the reader's browser to the URL your project configured. [Outbound fetches](/guide/security-caching#outbound-fetches) has the whole rule and says which parts are the server's.
+
 ## SSR Behavior & Client-Only Icons
 
 ### Server-Side Rendering

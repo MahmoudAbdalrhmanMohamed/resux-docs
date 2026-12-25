@@ -94,6 +94,8 @@ Do not pass functions, live refs, class instances, DOM nodes, open connections, 
 
 The server renders the island container, the island's own markup from the same props the browser mounts with, and whatever children the island is given. The browser hydrates that markup instead of rebuilding it. An island marked `client-only`, one with `trigger="interaction"`, and a build with no server renderer are served the older way: container and fallback children only, with the island's markup rendered by Vue in the browser. In development the island is rendered in the browser only: `resux dev` sends the container without the island's markup, and only a built server renders it on the server.
 
+Which of those a build does is not a switch you flip. A build whose islands compile renders them on the server whatever the setting says; `islands: { server: 'client-only' }` decides only what happens when the island server build fails, and even then it is the failure that leaves every island browser-only. The default, `'required'`, stops the build and names the islands rather than shipping a page whose island is silently missing. See [the `islands` key](/reference/configuration#islands).
+
 ```vue
 <VueIsland name="ReviewEditor" :props="{ draft: id }">
   <p>Loading the editor…</p>
