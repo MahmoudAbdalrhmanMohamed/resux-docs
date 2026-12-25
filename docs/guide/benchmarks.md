@@ -169,7 +169,7 @@ An app that asks for more carries more, by an order of magnitude each time. On t
 | What the app uses | What the artifact carries | Bytes |
 | --- | --- | --- |
 | `resuxjs/halal` on a route | TypeScript, for the scanner | 9,123,975 B |
-| `<ResuxImage>` on a page | sharp with this host's platform pair, plus `@img`, `detect-libc` and `semver` | 20,608,751 B |
+| `<ResuxImg>` on a page | sharp with this host's platform pair, plus `@img`, `detect-libc` and `semver` | 20,608,751 B |
 | a Vue island | the `vue` and `@vue` graph | 446,546 B |
 | all three | the whole `.output/server` | 32,305,244 B (34,086,628 B before the prune) |
 
