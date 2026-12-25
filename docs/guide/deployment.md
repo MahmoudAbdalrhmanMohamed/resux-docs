@@ -19,6 +19,10 @@ Important directories:
 
 Do not edit generated directories manually.
 
+### Islands must be renderable at deploy time
+
+A deploy refuses an artifact whose server manifest declares Vue islands and carries no renderer for them. That artifact used to deploy with a warning and answer 200 on every route with an empty container where the island should be; it now stops at the deploy step instead. Two builds produce it: one whose island server build failed, which the build log explains, and one produced by the compiler in `build.server: 'modules'` mode, which writes no server bundle at all. Make the island build succeed and rebuild; do not deploy that artifact. An app that means to serve its islands from the browser only says so in its config, with `islands: { server: 'client-only' }` ([the `islands` key](/reference/configuration#islands)), and then the deploy warns once instead of refusing.
+
 ## Run the production server
 
 The production server verifies the authenticated Halal report when it boots (1.4.7 and later; earlier versions checked on the first request), so the report signing secret must be present in the runtime environment as well as the build environment. A failed check ends the process before the server listens:
