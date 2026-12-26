@@ -69,3 +69,13 @@ jobs:
 
       - name: Check both URL forms of a sample of pages
         run: npm run check:trailing-slash
+
+      - name: Check the legacy host and its canonicals
+        run: node scripts/check-deploy-host.mjs pages
+
+      - name: Build and check the Vercel host
+        env:
+          RESUX_DOCS_TARGET: vercel
+        run: |
+          npm run build
+          node scripts/check-deploy-host.mjs vercel

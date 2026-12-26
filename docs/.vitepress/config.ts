@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import { loadPublishedVersions } from './published-versions.mjs'
 import literalInlineCode from './literal-inline-code.mjs'
@@ -207,39 +209,49 @@ const globalSidebar = [
 // name the release without carrying the number themselves.
 const publishedVersions = versionTokenValues(await loadPublishedVersions())
 
+const canonicalSite = 'https://resux-docs.vercel.app/'
+const onVercel = process.env.RESUX_DOCS_TARGET === 'vercel'
+const base = onVercel ? '/' : '/resux-docs/'
+// Keep the legacy sitemap scoped to the legacy host and path. Its pages still declare the new canonicals.
+const sitemapSite = onVercel ? canonicalSite : `https://mahmoudabdalrhmanmohamed.github.io${base}`
+
 export default defineConfig({
   title: 'Resux',
   description: 'Professional, source-aligned documentation for the Resux resumable web framework.',
-  base: '/resux-docs/',
+  base,
   cleanUrls: true,
-  sitemap: { hostname: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/' },
+  sitemap: { hostname: sitemapSite },
+  async buildEnd({ outDir }) {
+    await writeFile(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${sitemapSite}sitemap.xml\n`)
+  },
   lastUpdated: true,
   metaChunk: true,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/resux-docs/logo-mark.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo-mark.svg` }],
     ['meta', { name: 'theme-color', content: '#0b0f19' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'Resux Documentation' }],
     ['meta', { property: 'og:description', content: 'Learn Resux through guides, architecture deep dives, production examples, and exact public API reference.' }],
-    ['meta', { property: 'og:image', content: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/og-image.png' }],
+    ['meta', { property: 'og:image', content: `${canonicalSite}og-image.png` }],
     ['meta', { property: 'og:image:type', content: 'image/png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/og-image.png' }],
+    ['meta', { name: 'twitter:image', content: `${canonicalSite}og-image.png` }],
     ['script', { type: 'application/ld+json' }, JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'Resux Documentation',
-      url: 'https://mahmoudabdalrhmanmohamed.github.io/resux-docs/',
+      url: canonicalSite,
       description: 'Documentation for Resux, the resumable web framework.',
       publisher: { '@type': 'Person', name: 'Mahmoud Abdelrahman', url: 'https://mahmoudabdalrhmanmohamed.github.io/Portfolio/' },
       about: { '@type': 'SoftwareApplication', name: 'Resux', applicationCategory: 'DeveloperApplication', operatingSystem: 'Node.js', url: 'https://www.npmjs.com/package/resuxjs' }
     })]
   ],
   transformHead({ pageData }) {
-    const path = String(pageData.relativePath || 'index.md').replace(/(index)?\.md$/, '')
-    return [['link', { rel: 'canonical', href: `https://mahmoudabdalrhmanmohamed.github.io/resux-docs/${path}` }]]
+    if (!pageData.relativePath || pageData.relativePath === '404.md') return
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    return [['link', { rel: 'canonical', href: `${canonicalSite}${path}` }]]
   },
   themeConfig: {
     logo: '/logo-mark.svg',
