@@ -41,15 +41,15 @@ The configuration object is intentionally extensible because modules can introdu
 
 | Field | Purpose |
 | --- | --- |
-| `builder` | Select or identify the client/build pipeline for advanced integrations |
-| `serverBuilder` | Select or identify the server build pipeline |
+| `builder` | The client/build pipeline. `'vite'` is the only value [`resolveResuxConfig()`](/reference/core#resolveresuxconfig) accepts |
+| `serverBuilder` | The server build pipeline. `'nitro'` is the only value it accepts |
 | `buildDir` | Change the default generated Resux build directory |
-| `compatibilityDate` | Pin provider/runtime compatibility behavior where supported |
+| `compatibilityDate` | Pin provider/runtime compatibility behavior: a calendar date in `YYYY-MM-DD`, refused if it is not one |
 | `deploy` | Configure deployment target and Nitro preset |
 
 Most applications should keep the default builders and build directory.
 
-Six more top-level keys are read by the framework itself: `snapshot` ([what the browser keeps at load](/guide/snapshot-at-load)), `router` ([routing](/guide/routing)), `siteUrl` ([the origin the server knows as its own](#siteurl)), `islands` ([what a production build does when an island cannot be rendered on the server](#islands)), and `projectType` and `halalAI`, which are the Halal Core policy fields ([Halal Core](/guide/halal-core)). A key that belongs to a module, such as `seo`, `aeo`, `geo`, `image`, `video`, `i18n` or `icons`, is read by that module. Any other key is a warning rather than an error, because a config typo should not block a deploy.
+Six more top-level keys are read by the framework itself: `snapshot` ([what the browser keeps at load](/guide/snapshot-at-load)), `router` ([routing](/guide/routing)), `siteUrl` ([the origin the server knows as its own](#siteurl)), `islands` ([what a production build does when an island cannot be rendered on the server](#islands)), and `projectType` and `halalAI`, which are the Halal Core policy fields ([Halal Core](/guide/halal-core)). A key that belongs to a module, such as `seo`, `aeo`, `geo`, `image`, `video`, `i18n` or `icons`, is read by that module. Any other **key** is a warning rather than an error, because a config typo should not block a deploy. That rule covers keys only: a *value* outside a field's accepted set stops the build ([Configuration safety](#configuration-safety)).
 
 ## `siteUrl`
 
@@ -236,6 +236,8 @@ packages: {
 }
 ```
 
+`mode` takes `'ssr'`, `'clientOnly'`, `'serverOnly'` or `'progressive'` for each package, and [Third-party Package Integration](/guide/package-integration#package-modes) says what each one decides. A value outside those four stops the build, naming the package, the value and the set.
+
 Read [Third-party Package Integration](/guide/package-integration) before marking packages client-only or server-only.
 
 ## Images
@@ -332,3 +334,4 @@ export default defineResuxConfig({
 - Review module code because modules execute during build.
 - Prefer exact route rules for sensitive endpoints.
 - Validate the final result with `resux inspect --json` and `resux check`.
+- A value outside a field's accepted set stops the build, naming the field, the value and the set: `[resux] Unsupported builder "rollup". Resux supports "vite".` Absent is not a wrong value: `undefined` or `null` takes the field's default. Each set is documented where its field is: `builder`, `serverBuilder` and `compatibilityDate` on [Core API](/reference/core), `i18n.strategy` and `i18n.locales[].dir` on [i18n](/reference/i18n), `packages.mode` on [Third-party Package Integration](/guide/package-integration#package-modes), the font fields on [Font Configuration](/fonts/configuration), `halalAI.categories` actions on [Halal Core policy](/reference/halal), and `deploy.target` above. `projectType` is the exception: it is an open vocabulary and takes any string.
