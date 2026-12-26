@@ -37,4 +37,8 @@ npm run check:framework-parity
 
 ## Deployment
 
-The documentation site is built with VitePress and deployed to GitHub Pages under `/resux-docs/`.
+The [documentation site](https://resux-docs.vercel.app/) is built with VitePress. Vercel builds from `main` at the root URL. GitHub Pages still serves the `/resux-docs/` site so existing links work, with page canonicals pointing to Vercel.
+
+`npm run build` builds for GitHub Pages. `RESUX_DOCS_TARGET=vercel npm run build` builds for Vercel. No domain or DNS configuration is needed. Both sites read the stable package versions from npm during the build.
+
+The existing `Deploy docs to GitHub Pages` workflow is also the post-release rebuild entry point. On manual or scheduled runs it uses the repository Actions secret `DOCS_VERCEL_DEPLOY_HOOK` to rebuild the Vercel production branch, then checks the version served on Vercel. Pushes to `main` already deploy there through Vercel's Git integration.

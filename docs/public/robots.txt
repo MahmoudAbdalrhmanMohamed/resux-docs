@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://mahmoudabdalrhmanmohamed.github.io/resux-docs/sitemap.xml

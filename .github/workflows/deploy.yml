@@ -56,3 +56,39 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  rebuild-vercel:
+    # Vercel's Git integration already builds every push to main. Releases dispatch this workflow
+    # even if no docs commit changed, so scheduled and manual runs need to trigger a build there.
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Rebuild Vercel and check the served version
+        shell: bash
+        env:
+          DEPLOY_HOOK: ${{ secrets.DOCS_VERCEL_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo '::error::DOCS_VERCEL_DEPLOY_HOOK is required to refresh the production docs on Vercel.'
+            exit 1
+          fi
+          version="$(curl -fsS --max-time 15 https://registry.npmjs.org/resuxjs/latest | jq -er .version)"
+          test "$version" = "$(curl -fsS --max-time 15 https://registry.npmjs.org/create-resuxjs/latest | jq -er .version)"
+          if ! curl -fsS --max-time 15 -X POST "$DEPLOY_HOOK" | jq -e '.job.id | strings | length > 0' >"$RUNNER_TEMP/resux-vercel-hook-ok"; then
+            echo '::error::Vercel did not accept the docs rebuild request.'
+            exit 1
+          fi
+          # Prevent a stale CDN copy from passing the check when npm moved. The Git integration
+          # builds from main, and the post-release workflow already waits for both npm packages.
+          for attempt in $(seq 1 18); do
+            html="$(curl -fsS --max-time 5 "https://resux-docs.vercel.app/guide/getting-started?release=$version&run=${GITHUB_RUN_ID}&attempt=$attempt" || true)"
+            if grep -Fq "The current stable release is <strong>$version</strong>" <<<"$html"; then
+              echo "Vercel serves the expected documentation for $version."
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::Vercel accepted the rebuild but did not serve documentation for $version within the check window."
+          exit 1
