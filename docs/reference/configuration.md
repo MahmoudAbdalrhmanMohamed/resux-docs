@@ -71,9 +71,11 @@ islands: {
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `server` | `'required'` or `'client-only'` | `'required'` | What a production build does when an island cannot be compiled for the server. |
+| `server` | `'required'` or `'client-only'` | `'required'` | Whether this app's islands are rendered on the server. |
 
-A build whose islands compile renders them on the server whatever this setting says. The setting is not a choice between server rendering and browser-only islands: it decides what happens when the island server build fails. With `'required'` the build stops and names the islands, because a page that renders server-side with its island silently gone is a substitution nobody asked for. With `'client-only'` the build carries on, warns, and serves every island from the browser, which is what an app whose islands are meant to run only in the browser asks for. A deploy refuses an artifact that declares islands and carries no renderer unless the build recorded that choice, so an app that means it says so here ([Deployment](/guide/deployment#islands-must-be-renderable-at-deploy-time)).
+`'required'` builds an island renderer and stops the build when one cannot be produced, naming the islands: a page that renders server-side with its island silently gone is a substitution nobody asked for. `'client-only'` writes no island renderer at all, so every island is served as an empty container and mounted in the browser, and a build that would have failed the island server build has nothing to fail. The setting decides rendering, not a failure path: a build that says `'required'` and cannot compile an island stops rather than falling back to browser-only islands. Any other value stops the build and names the accepted ones, so a typo cannot quietly give you the default. A deploy refuses an artifact that declares islands and carries no renderer unless the build recorded this choice, so an app that means it says so here ([Deployment](/guide/deployment#islands-must-be-renderable-at-deploy-time)).
+
+There is no `build` key in this file: the compiler's `BuildOptions.server` (`'bundle'` or `'modules'`) chooses how a build is produced, and it is an argument to `buildProject`, not configuration. See [Compiler API](/reference/compiler#server-what-a-build-writes).
 
 ## `app.head`
 

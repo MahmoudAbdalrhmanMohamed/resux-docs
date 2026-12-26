@@ -196,6 +196,7 @@ interface BuildOptions {
   hooks?: ResuxHooks
   changedPath?: string
   traceBuild?: boolean
+  halalReportHandled?: boolean
 }
 ```
 
@@ -206,8 +207,19 @@ interface BuildOptions {
 | `hooks` | If omitted, a fresh core hook registry is created for the build. |
 | `changedPath` | Enables the compiler's incremental-development path only when `vite === 'dev'` and the string is non-empty. |
 | `traceBuild` | Detailed build tracing when true. |
+| `halalReportHandled` | Set by `resux build` and `resux compile`, which run the Halal report pass and write the report before they compile. Without it the artifact records that this build scanned nothing. |
 
 A normal non-incremental build cleans generated output before writing new artifacts.
+
+#### These are compiler options, not configuration
+
+`buildProject` is the build. `vite` and `server` are arguments to it, and there is no `build` key in `resux.config`: a config file cannot choose how a build is produced. `resux build` calls it with `vite: 'build'`, where `server` defaults to `'bundle'`; `resux dev` calls it with `vite: 'dev'`, where `server` defaults to `'modules'`. Neither command passes `server`, so that default is the only thing deciding it. To produce a different build, call the compiler API yourself.
+
+#### `server`: what a build writes
+
+`'bundle'` (the production default) compiles the server into one entry, `.resux/server-bundle/index.mjs`, which is what a deployed function runs, and it is the only mode that renders Vue islands on the server: the island server modules and their renderers are written only here. `'modules'` leaves the server as the separate modules the compiler wrote and writes no server bundle at all.
+
+The consequence is enforced at deploy time: an artifact with Vue islands and no island renderer is refused by the deploy step, because it answers 200 on every route with an empty container where the island should be. A build made with `server: 'modules'` has no renderer, so an app with islands cannot be deployed from one unless it has said in its config that its islands are browser-only ([the `islands` key](/reference/configuration#islands)).
 
 ### `BuildResult`
 
