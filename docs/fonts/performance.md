@@ -45,7 +45,7 @@ Because the fallback font occupies the exact same bounding box as the web font, 
 
 By default, `autoScan: true` is enabled via `fontless`. It automatically scans your components and CSS for `font-family` references, downloads web fonts into your build assets, and generates local `@font-face` definitions.
 
-The download goes through the framework's outbound guard ([Outbound fetches](/guide/security-caching#outbound-fetches)): HTTPS on every hop, a redirect out of HTTPS refused rather than followed, the address resolved and refused if it is private, the connection pinned to the address that was checked, and the body capped at 8 MiB. A family that cannot be fetched fails the build unless `scan.onError: 'warn'` is set.
+The download goes through the framework's outbound guard ([Outbound fetches](/guide/security-caching#outbound-fetches)): HTTPS on every hop, a redirect out of HTTPS refused rather than followed, the address resolved and refused if it is private, the connection pinned to the address that was checked, and the body capped at 8 MiB. A family that cannot be fetched does not stop the build: no files are self-hosted for it, the page keeps the provider link it had, and the build names the family. `scan.onError: 'error'` stops the build instead.
 
 Benefits of local self-hosting:
 - Eliminates third-party network connections and DNS lookups to external font providers.
