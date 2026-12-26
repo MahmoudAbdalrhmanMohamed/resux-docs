@@ -50,8 +50,8 @@ The replacement operates on path segments, not arbitrary substrings inside unrel
 
 ```ts
 interface ResuxResolvedConfig extends ResuxConfigInput {
-  builder: string
-  serverBuilder: string
+  builder: 'vite'
+  serverBuilder: 'nitro'
   buildDir: string
   compatibilityDate: string
 }
@@ -65,12 +65,14 @@ Current core defaults:
 
 | Field | Default |
 | --- | --- |
-| `builder` | `'vite'` |
-| `serverBuilder` | `'nitro'` |
+| `builder` | `'vite'`, the only accepted value |
+| `serverBuilder` | `'nitro'`, the only accepted value |
 | `buildDir` | `'.resux'` |
 | `compatibilityDate` | `'2026-05-20'` when the input is not `YYYY-MM-DD` |
 
 `buildDir` is passed through `normalizeResuxGeneratedPath()`.
+
+`builder` and `serverBuilder` have a fixed accepted set, and the resolver refuses a value it cannot act on instead of falling back to the default: `[resux] Unsupported builder "rollup". Resux supports "vite".` An absent field takes the default, and `null` counts as absent because a JS config writes it for "unset". An empty string or a number is a decision the build refuses rather than a value it ignores.
 
 This low-level resolver does not replace the full application configuration/build pipeline; use the normal `resux.config.ts` path for applications.
 

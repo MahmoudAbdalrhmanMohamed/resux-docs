@@ -41,8 +41,8 @@ The configuration object is intentionally extensible because modules can introdu
 
 | Field | Purpose |
 | --- | --- |
-| `builder` | Select or identify the client/build pipeline for advanced integrations |
-| `serverBuilder` | Select or identify the server build pipeline |
+| `builder` | The client/build pipeline. `'vite'` is the only value [`resolveResuxConfig()`](/reference/core#resolveresuxconfig) accepts |
+| `serverBuilder` | The server build pipeline. `'nitro'` is the only value it accepts |
 | `buildDir` | Change the default generated Resux build directory |
 | `compatibilityDate` | Pin provider/runtime compatibility behavior where supported |
 | `deploy` | Configure deployment target and Nitro preset |
