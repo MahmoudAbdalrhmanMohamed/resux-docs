@@ -131,6 +131,8 @@ If your production path uses Resux image transformation, install a Sharp build c
 
 Test the production target declared in your Resux deployment configuration.
 
+A deploy that recorded image use but carries none of the optimizer's packages warns and names them, and says to add them as direct dependencies of the app or to set `public-hoist-pattern[]` entries for them in `.npmrc`. Every request that asks for a transform - a width, a height, a quality or a format - then answers `501` (an image that names a `fallback` gets the fallback bytes instead), a request that asks for none is served unchanged with the source bytes, and an app whose image URLs are built for another provider never reaches the endpoint.
+
 ## Cache input
 
 The cache option accepts:
