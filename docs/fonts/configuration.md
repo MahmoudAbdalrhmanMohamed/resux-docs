@@ -13,7 +13,7 @@ export interface ResuxFontsModuleOptions {
   scan?: {
     ignore?: string[]
     onError?: 'error' | 'warn'
-    onLicenceMissing?: 'error' | 'warn'
+    onLicenceMissing?: 'error' | 'warn' | 'skip'
     cacheDir?: string
   }
 
@@ -30,10 +30,25 @@ export interface ResuxFontsModuleOptions {
   scan?: {
     /** Family names the scanner must leave alone. */
     ignore?: string[]
-    /** `"error"` (the default) fails the build; `"warn"` keeps building and leaves the family to a runtime stylesheet link. */
+    /**
+     * What happens when a family the scan discovered cannot be resolved or downloaded. `"warn"` (the default) keeps
+     * the build running: no files are self-hosted for that family, the page requests it from the provider at runtime
+     * as it did before the scan existed, or falls back to a system font when no provider serves the name. Either way
+     * the build names the family, the file and the line it is used at. `"error"` stops the build instead.
+     *
+     * A family declared in `families` is a demand, not a mode of this switch: a Google family Google does not serve,
+     * with no files self-hosted for it, stops the build whatever `onError` is set to, rather than rendering in a
+     * system font.
+     */
     onError?: 'error' | 'warn'
-    /** `"error"` (the default) fails the build when a provider that publishes licence text has none for a family; `"warn"` writes a licence file naming the family. */
-    onLicenceMissing?: 'error' | 'warn'
+    /**
+     * What happens when a provider that publishes licence text has none for a family. `"skip"` (the default) leaves
+     * the family out of the output - no font files are written - and keeps building, with a warning that names the
+     * family and says how to self-host it; the page requests that family from the provider at runtime instead.
+     * `"error"` stops the build. `"warn"` writes a licence file naming the family, the provider and its terms page,
+     * and ships the files. A provider that publishes no licence text at all always gets that naming file.
+     */
+    onLicenceMissing?: 'error' | 'warn' | 'skip'
     /** Where downloaded files are cached between builds. Defaults to `node_modules/.cache/resux-fonts`. */
     cacheDir?: string
   }
