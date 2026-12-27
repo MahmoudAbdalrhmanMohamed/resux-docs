@@ -9,23 +9,6 @@ export interface ResuxFontsModuleOptions {
   /** Scan the app's CSS and templates and self-host the families found; also maps configured families into fontless. Defaults to true. */
   autoScan?: boolean
 
-  /** Source scan controls: families to leave alone, what a failed fetch or a missing licence does, and where downloads are cached. */
-  scan?: {
-    ignore?: string[]
-    onError?: 'error' | 'warn'
-    onLicenceMissing?: 'error' | 'warn' | 'skip'
-    cacheDir?: string
-  }
-
-  /** Global font defaults across all resolved families */
-  defaults?: {
-    preload?: boolean
-    subsets?: string[]
-    weights?: ResuxFontWeight[]
-    styles?: Array<'normal' | 'italic' | 'oblique'>
-    fallbacks?: string[]
-  }
-
   /** How scanning treats a discovered family: which to leave alone, where to cache, and whether a failure stops the build. */
   scan?: {
     /** Family names the scanner must leave alone. */
@@ -51,6 +34,15 @@ export interface ResuxFontsModuleOptions {
     onLicenceMissing?: 'error' | 'warn' | 'skip'
     /** Where downloaded files are cached between builds. Defaults to `node_modules/.cache/resux-fonts`. */
     cacheDir?: string
+  }
+
+  /** Global font defaults across all resolved families */
+  defaults?: {
+    preload?: boolean
+    subsets?: string[]
+    weights?: ResuxFontWeight[]
+    styles?: Array<'normal' | 'italic' | 'oblique'>
+    fallbacks?: string[]
   }
 
   /** Provider configurations (google, bunny, fontshare, fontsource, local) */
