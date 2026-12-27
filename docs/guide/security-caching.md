@@ -153,6 +153,16 @@ Concretely, on a page whose policy is stale:
 
 The page does not throw, and before 1.11.0 the build did not fail either: the only sign was a Content-Security-Policy violation in the browser console, which nobody reads on a page that looks fine. That is why the hash has to be computed at build time from the installed version rather than copied, and why 1.11.0 fails the build when a pinned hash is not one it emits.
 
+### When the runtime module never loads
+
+A stale hash is one way to lose the runtime. The page comes out the same way from three other causes: a 404 on the hashed entry module - a deploy replaced `runtime-client.<hash>.mjs` and a cached copy of the HTML still names the old one - a policy that blocks the module rather than the inline bootstrap, or a CDN rule that drops or rewrites `/__resux/runtime/**`.
+
+In all four cases the page still arrives with its server-rendered HTML, nothing resumes, and nothing on the page says so. The page loads one module script, `<script type="module" src="/__resux/runtime/runtime-client.<hash>.mjs">`, with no `onerror` and no listener behind it, and every diagnostic Resux has lives inside that module: the enhancement warnings, the `data-rx-enhancement-error` marker, the managed-media error listener. None of them can report the module's own absence. The only sign is the browser's own failed request, in a console nobody reads on a page that looks fine, and what the visitor gets is the list above: no handler runs, links and forms do full document loads, and nothing the runtime mounts on resume appears.
+
+The framework does not create this window by itself. Pages are served `no-store`, and `/__resux/runtime/**` and `/__resux/chunks/**` are content-hashed and `immutable` (see [Route rules](#route-rules)), so a freshly served page never names an asset the current deploy no longer has. The old fixed URLs - `/__resux/handlers/**`, `/__resux/plugins/**`, `/__resux/middleware/**`, `/__resux/vue-islands/**` - are kept as `no-store` re-exports of the hashed files for exactly this reason. The entry module is the part those re-exports do not cover: the page names it by hash, so a page that is itself cached is the one case where a deploy can leave it asking for a file that is gone.
+
+That makes the window as wide as your HTML cache, which by default is zero. It becomes real when something in front of the app caches HTML: a static host serving pre-built pages with a `max-age`, or a CDN rule that overrides the origin. If you do cache HTML, keep the previous build's `/__resux/runtime/**` and `/__resux/chunks/**` reachable for at least as long as that cache can serve the page.
+
 ### Baseline policy
 
 This policy was measured in Chrome against a built Resux app with resume, a same-origin `fetch` and a form. It reported zero violations:
