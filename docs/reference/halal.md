@@ -32,10 +32,8 @@ interface HalalCheckResult {
   allowlistNotes?: Array<{ path: string; reason: string }>
   /** Every path the content scan left out, with its reason. */
   scanSkips?: Array<{ path: string; reason: string }>
-  /** How many packages the project declares across all four manifest fields, and how many of their manifests the scan could read. `dependencies`, `devDependencies`, `optionalDependencies` and `peerDependencies` all reach the dependency rules, so all four are counted. When the count read is short, the rest were judged by package name alone, so a description or a keyword the rules refuse was never seen. Part of the signed report, written only when the project declares one. */
+  /** How many dependencies and devDependencies the project declares, and how many of their manifests the scan could read. Those two fields are the whole of what the dependency rules judge; optionalDependencies and peerDependencies are in neither number. When the count read is short, the rest were judged by package name alone, so a description or a keyword the rules refuse was never seen. Part of the signed report, written only when the project declares one. */
   dependencyMetadata?: { declared: number; read: number }
-  /** Where each declared package came from - `dependencies`, `devDependencies`, `optionalDependencies` or `peerDependencies` - and whether this tree installs it. Part of the signed report: a package that matches a rule but never installs here, `fsevents` on Linux, is a finding a person can see and waive. Written only when the project declares one. */
-  declaredDependencies?: Array<{ name: string; field: string; installed: boolean }>
   /** The translation catalogs the scan read for the review sample, the ones it found and did not read with the reason, and whether the list came from the config or a fallback walk of i18n/ and locales/. Part of the signed report. */
   translationCatalogs?: { read: string[]; notRead: Array<{ path: string; reason: string }>; source: 'config' | 'fallback' }
   /** Format 2 always records requireAuthenticated, true or false. A format-2 file without the field was edited after the build. */
