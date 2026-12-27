@@ -57,7 +57,6 @@ dashboard
 ### Supported feature names
 
 ```txt
-seo
 i18n
 media
 pwa
@@ -68,6 +67,10 @@ tests
 ```
 
 Feature values supplied through `--features` are comma-separated, trimmed, lower-cased, validated, and de-duplicated.
+
+`seo` is accepted but not listed, because the templates most people start from ship the starter pages'
+`useSeoMeta` block already: `default`, `full` and `dashboard` keep it without being asked. Pass `--features seo` for
+`i18n`, `pwa`, `media` or `package-compatibility`, which strip that block unless the flag names it.
 
 ### Important arguments
 

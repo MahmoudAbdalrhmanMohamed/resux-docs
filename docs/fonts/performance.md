@@ -78,7 +78,7 @@ Preloading tells the browser to fetch the resource immediately, reducing the tim
 
 ### `lazy`
 
-Defers font stylesheet attachment until after the `window.load` event. Use this exclusively for secondary or below-the-fold typography.
+Defers font stylesheet attachment until after the `window.load` event. A page reached by a client navigation switches the deferred stylesheet on itself, since no second `window.load` fires. Use this exclusively for secondary or below-the-fold typography.
 
 ## Preconnect hints
 

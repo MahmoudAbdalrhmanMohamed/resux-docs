@@ -82,12 +82,11 @@ You can generate several optional features together:
 
 ```sh
 npx create-resuxjs@latest my-app \
-  --features seo,i18n,media,tailwind,server-api,tests
+  --features i18n,media,tailwind,server-api,tests
 ```
 
 Supported feature names include:
 
-- `seo`
 - `i18n`
 - `media`
 - `pwa`
@@ -95,6 +94,9 @@ Supported feature names include:
 - `package-compatibility`
 - `server-api`
 - `tests`
+
+`seo` is accepted too, but the `default`, `full` and `dashboard` templates already ship the starter pages' SEO
+markup; pass `--features seo` for `i18n`, `pwa`, `media` or `package-compatibility`, which strip it unless asked.
 
 For an i18n starter with hreflang output:
 
