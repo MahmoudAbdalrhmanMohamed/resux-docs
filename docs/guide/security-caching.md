@@ -129,16 +129,45 @@ Those options go in the module tuple, as the comment in that snippet shows. `sec
 
 Styles have a hash too, from 1.4.12 (see [Styles by hash](#styles-by-hash)).
 
-`getResumeBootstrapCspHashes()` returns four `'sha256-...'` sources, because the bootstrap text is not the same on every page:
+`getResumeBootstrapCspHashes()` returns five `'sha256-...'` sources, because the script text is not the same on every page:
 
 - one for a page with deferred targets and one for a page without, and
-- the same two again for a page that sets `resumeAtLoad`, whose bootstrap carries an extra block.
+- the same two again for a page that sets `resumeAtLoad`, whose bootstrap carries an extra block, and
+- one for the small classic script an eager page runs in front of its runtime module, which marks the page pending and catches that module failing to load. An eager page has no bootstrap, so that script is the only thing that can see the failure.
 
 An app with no page that sets `resumeAtLoad` only ever emits the first two, so joining the whole array into the policy is the safe choice: the extra sources are unused, and a policy that lists an unused hash is not a violation. This also works for static and prerendered output.
 
 From 1.11.0 the bootstrap carries a block that cancels a same-page link click before the browser starts a navigation, which changed the text and so every hash above. A policy pinned against 1.10.x therefore stops matching. Recompute the hashes at build time from the installed version, and do not copy the values out of this page or out of a blog post. [What a stale hash costs](#what-a-stale-hash-costs) is the next section, and it is the reason this matters.
 
 From 1.11.0 the build also refuses a policy whose pinned hash it does not emit for the bootstrap or for the built-in style block, and the error names the hashes that build does emit. That turns a silent break, where the browser blocks the inline script and the page never resumes while the build stays green, into a build failure you can act on.
+
+### The resume marker: `data-rx-resume`
+
+A page that never resumes looks exactly like a page that is still loading. The framework puts the difference on `<html>` as `data-rx-resume`, with three states:
+
+- `pending` - the page is running script and the client runtime has not registered yet.
+- `resumed` - the runtime registered, so the page is interactive.
+- `failed` - the runtime did not arrive: its script failed to load (a 404, a CSP block, a rule that rewrote the URL), or it loaded and never registered within ten seconds.
+
+The marker is a state, not a banner: nothing is painted on the page. It is there so a developer can style it, a log can carry it, or a monitoring probe can read it - a crawler or an uptime check can see the difference between slow and broken without running your app's code.
+
+If the runtime arrives after the ten-second watchdog has already marked the page, the marker moves to `resumed` rather than staying wrong. A slow connection or a throttled background tab is not a failure, and a signal that cries wolf is worse than none.
+
+The few lines that act on it:
+
+```html
+<style>
+  html[data-rx-resume='failed'] .app-shell { outline: 2px solid #b91c1c; }
+</style>
+<script>
+  addEventListener('load', () => {
+    const state = document.documentElement.dataset.rxResume
+    if (state === 'failed') navigator.sendBeacon?.('/__resume-failure', location.pathname)
+  })
+</script>
+```
+
+Read it after `load`, not before: `pending` is the honest answer while the page is still starting, and the marker is the only thing that changes when it stops being true. Nothing is logged on a page that resumes, so a healthy page stays quiet.
 
 ### What a stale hash costs
 
