@@ -235,6 +235,27 @@ Recommended runtime requirements:
 - keep writable cache directories available when runtime-generated media caching is enabled
 - terminate TLS at a trusted proxy or configure the server appropriately
 
+### A runtime image with no `npm install`
+
+A built app needs no install at run time: the build already wrote everything the server imports. Three things go into the image, beside each other as they sit in the app root.
+
+- `.output` - the public files, the server entry, and the packages the server imports, vendored into `.output/server/node_modules`.
+- the app's `.resux` directory - the compiled server modules the entry loads at request time, and the Halal report the server checks when it boots.
+- that vendored set at `node_modules`, copied out of `.output/server/node_modules`, because the app's compiled modules import `resuxjs` by name and resolve it from the app root.
+
+```sh
+mkdir image
+cp -r .output .resux image/
+cp -r .output/server/node_modules image/node_modules
+cd image
+RESUX_HALAL_REPORT_SIGNING_SECRET='a-long-private-random-secret' \
+  node .output/server/index.mjs
+```
+
+`.output` on its own is not enough. Without `.resux` the entry has no compiled server modules to load and every request answers `500`, and without the vendored `node_modules` those modules cannot resolve `resuxjs`, which is the same `500` with a module-not-found message in the log. `.resux` also carries build caches you can leave out; what the server needs from it is `server/` and the two `halal-report.*` files.
+
+The generated [Dockerfile](#docker-deployment) takes the other route: it copies the whole app and runs `npm prune --omit=dev`. That is the supported default, and this is a smaller recipe you own.
+
 The deployed function carries the packages its server bundle reaches at request time: the app's own `resuxjs/<subpath>` imports are resolved to real files, the framework's lazy relative imports are followed, and a package that is kept brings its own dependencies with it. A library the framework uses only while building stays out unless the request path reaches it, and a route that imports `resuxjs/halal` carries the compiler that route needs. If the app loads a build-time library at run time on a path the build cannot see, name it in the app's own `dependencies`. [Benchmarks](/guide/benchmarks) has the before-and-after sizes.
 
 ## Docker deployment
