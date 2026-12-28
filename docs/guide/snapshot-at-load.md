@@ -32,7 +32,7 @@ export default defineResuxConfig({
 })
 ```
 
-App entries and page entries are merged, and a page entry wins over an app entry with the same target. That is how a badge that lives in a layout gets declared once. Two entries that share a `path` but name different `key`s collide: both write the same path, and the last one seeded wins.
+App entries and page entries are merged, and a page entry wins over an app entry with the same target. That is how a badge that lives in a layout gets declared once. When a page entry replaces an app entry for the same target the build prints a warning naming the app key and path and the page file that won, so a badge that quietly stopped updating is a file to open rather than a hunt. Two entries that share a `path` but name different `key`s collide: both write the same path, and the last one seeded wins.
 
 ## What it will not do
 
