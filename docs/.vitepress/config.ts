@@ -109,6 +109,7 @@ const mediaPages = [
   { text: 'How Images Load', link: '/media/image-loading' },
   { text: 'Responsive Images', link: '/media/responsive-images' },
   { text: 'Image Optimization', link: '/media/optimization' },
+  { text: 'Protected Deployments', link: '/media/protected-deployments' },
   { text: 'Video', link: '/media/video' }
 ]
 
