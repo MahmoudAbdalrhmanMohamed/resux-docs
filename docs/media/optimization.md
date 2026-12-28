@@ -82,6 +82,7 @@ The resolved modifier order allows provider defaults and global quality/format t
 
 ## Provider URL behavior
 
+- A provider name is matched regardless of case, so `provider: 'CDN'` finds the `cdn` key in `providers` on the server as it already did in the browser.
 - Provider `resux` defaults to `/__resux/image`.
 - Provider `vercel` defaults to `/_vercel/image`.
 - A configured provider can supply `baseURL`.
