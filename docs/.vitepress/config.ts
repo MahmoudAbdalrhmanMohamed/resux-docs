@@ -244,7 +244,7 @@ export default defineConfig({
       name: 'Resux Documentation',
       url: canonicalSite,
       description: 'Documentation for Resux, the resumable web framework.',
-      publisher: { '@type': 'Person', name: 'Mahmoud Abdelrahman', url: 'https://mahmoudabdalrhmanmohamed.github.io/Portfolio/' },
+      publisher: { '@type': 'Person', name: 'Mahmoud Abdelrahman', url: 'https://mahmoud-abdelrahman.vercel.app/' },
       about: { '@type': 'SoftwareApplication', name: 'Resux', applicationCategory: 'DeveloperApplication', operatingSystem: 'Node.js', url: 'https://www.npmjs.com/package/resuxjs' }
     })]
   ],
@@ -304,7 +304,7 @@ export default defineConfig({
       { icon: 'github', link: 'https://github.com/MahmoudAbdalrhmanMohamed/resux' }
     ],
     footer: {
-      message: 'Source-aligned documentation for the Resux resumable web framework.<br>Built by Mahmoud Abdelrahman, full-stack developer (Vue, Nuxt, Node, Nest.js). Open to freelance and full-time roles: <a href="https://mahmoudabdalrhmanmohamed.github.io/Portfolio/" target="_blank" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/mahmoud-full-stack" target="_blank" rel="noopener">LinkedIn</a>',
+      message: 'Source-aligned documentation for the Resux resumable web framework.<br>Built by Mahmoud Abdelrahman, full-stack developer (Vue, Nuxt, Node, Nest.js). Open to freelance and full-time roles: <a href="https://mahmoud-abdelrahman.vercel.app/" target="_blank" rel="noopener">Portfolio</a> · <a href="https://www.linkedin.com/in/mahmoud-full-stack" target="_blank" rel="noopener">LinkedIn</a>',
       copyright: 'Copyright (c) 2026 Resux contributors'
     },
     editLink: {
