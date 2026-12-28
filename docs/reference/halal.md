@@ -32,7 +32,7 @@ interface HalalCheckResult {
   allowlistNotes?: Array<{ path: string; reason: string }>
   /** Every path the content scan left out, with its reason. */
   scanSkips?: Array<{ path: string; reason: string }>
-  /** How many dependencies and devDependencies the project declares, and how many of their manifests the scan could read. Those two fields are the whole of what the dependency rules judge; optionalDependencies and peerDependencies are in neither number. When the count read is short, the rest were judged by package name alone, so a description or a keyword the rules refuse was never seen. Part of the signed report, written only when the project declares one. */
+  /** How many dependencies the project declares across all four manifest fields - dependencies, devDependencies, optionalDependencies and peerDependencies - and how many of their manifests the scan could read. All four reach the dependency rules, so a package declared only as an optional or a peer dependency is judged like any other. When the count read is short, the rest were judged by package name alone, so a description or a keyword the rules refuse was never seen. Part of the signed report, written only when the project declares one. */
   dependencyMetadata?: { declared: number; read: number }
   /** The translation catalogs the scan read for the review sample, the ones it found and did not read with the reason, and whether the list came from the config or a fallback walk of i18n/ and locales/. Part of the signed report. */
   translationCatalogs?: { read: string[]; notRead: Array<{ path: string; reason: string }>; source: 'config' | 'fallback' }
