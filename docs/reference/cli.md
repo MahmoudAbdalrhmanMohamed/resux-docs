@@ -120,6 +120,8 @@ resux preview . --host 0.0.0.0 --port 4000
 
 Preview validates the on-disk Halal report integrity before serving. It serves the precompressed `.br` and `.gz` copies the build wrote beside each static file, choosing the encoding the request's `Accept-Encoding` gives the highest quality to (brotli when the two tie) and sending `vary: Accept-Encoding`; a request with a `Range` header gets the plain file, because a byte range is a range of the file on disk.
 
+Preview serves the files the build wrote into `.output/public` as well as the app's `public/` directory, so the `sitemap.xml`, `robots.txt` and `llms.txt` a build generated answer locally instead of 404. `public/` is searched first, so a project that writes its own copy keeps it. `llms-full.txt` answers wherever the build writes it, which is every target that prerenders pages; a server target produces it per request, so a preview of that target does not answer it yet.
+
 ## `start`
 
 Start the production Node server:
@@ -222,7 +224,7 @@ See [Halal Core](/guide/halal-core) for the status model, report signing, secret
 | `--https` | Enable HTTPS where supported by the command |
 | `--debug` | Enable additional diagnostic output |
 | `--trace-build` | Log the dev and preview asset path: a `[resux:trace-build]` line when a preview needs a rebuild for a missing asset, and one when an asset request resolves to another file. It does not trace compiler or build behaviour |
-| `--json` | Produce machine-readable output for supported commands |
+| `--json` | Print JSON output for `inspect` or `check`; `resux check --json` prints the check report too |
 | `--security-headers` | Serve the framework's default production security headers, including in dev |
 | `--no-security-headers` | Stop the framework's default security headers; headers an app module or the config sets are still sent (the default template's `resux:security` module sets the same five) |
 | `--force` | Overwrite supported generated files |
