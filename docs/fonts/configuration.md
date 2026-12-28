@@ -119,6 +119,10 @@ export interface ResuxFontFamilyInput {
 | `faces` | `ResuxFontFaceInput[]` | `undefined` | Specific `@font-face` definitions for multi-weight/style local fonts. |
 | `strategy` | `'eager' \| 'preload' \| 'lazy'` | inherits module | Loading strategy override for this family. |
 
+### Which key wins when both are set
+
+`deferUntilPageLoad` wins over `strategy`. A family with `strategy: 'preload'` and `deferUntilPageLoad` left at `true` loads lazy, and a family's own `strategy` wins over the module-level `fonts.deferUntilPageLoad`. Since 1.20.0 the build prints a warning that names the family, both keys with their values, and the key that won, so a change to the losing key is not silent. Set one of them rather than both.
+
 ### Leaving `weights` out
 
 A family requested without weights asks Google for its variable weight range, so every weight the page uses is the
