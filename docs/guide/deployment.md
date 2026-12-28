@@ -160,6 +160,8 @@ Do not run `vercel build` for a Resux app: it runs Vercel's own builder instead 
 
 What success looks like: the command prints the production URL, `curl -I https://<your-project>.vercel.app/` answers `200` with `content-type: text/html`, and `/about` renders. Open the page and use a client control: the island or handler still works, which is the part a static host cannot do for you.
 
+The deploy also hands a brotli-capable client the build's own `.br` copy of a static file instead of letting the edge compress the original again. The routes it writes match a request whose `Accept-Encoding` lists `br` and answer the `.br` file with `content-encoding: br`, the file's content type and `vary: accept-encoding`, for the css, html, js, mjs, json, map, svg, txt, wasm, webmanifest and xml files that have a `.br` written beside them. On a live deployment the client runtime chunk was 50,584 bytes from the build's copy against 60,619 bytes compressed at the edge, about 15% on script and stylesheet bytes. The routes count against Vercel's 1024-route limit: a deployment with more routes than that keeps the brotli ones that fit, and the rest fall back to the edge's own compression.
+
 ### A static host
 
 With `deploy.target: 'static'` the build is a folder of files and any static host serves it:
