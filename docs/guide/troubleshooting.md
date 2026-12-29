@@ -88,6 +88,16 @@ Set `RESUX_HALAL_REPORT_SIGNING_SECRET` before the production build and use the 
 
 This also covers `resux start` or `resux preview` printing `Preview rejected: Report integrity check is invalid or the report has been modified` after a local `resux build`, which has three causes: the report's contents no longer match its checksum, so something rewrote the report after the build; the build ran without `RESUX_HALAL_REPORT_SIGNING_SECRET` while this process has one or requires report authentication, so a plain checksum report cannot satisfy the HMAC this process wants; or the secret here differs from the build's, so this process cannot verify the signature. Export the same secret (at least 32 characters) for the build and for `start` or `preview` and rebuild, or run `node .output/server/index.mjs` for a local check.
 
+## Every request answers 500 FUNCTION_INVOCATION_FAILED on a serverless deploy
+
+The function starts and then refuses the Halal report, because the platform's runtime environment has no `RESUX_HALAL_REPORT_SIGNING_SECRET`. A build made with the secret writes an HMAC-signed report, only that secret can check it, and a process without it refuses the artifact rather than serve a report nothing there can verify. The refusal is printed to the function's log and names the variable and the remedy; the HTTP response says only `500 FUNCTION_INVOCATION_FAILED`.
+
+Setting the variable in the shell that ran the build does not reach the function. A prebuilt deploy such as `npx vercel deploy --prebuilt --prod` uploads the build output, and the function takes its environment from the project. The same build therefore serves normally under `node .output/server/index.mjs` in that shell and fails every request on the host.
+
+Set the variable in the platform's environment for the production environment, at least 32 characters, with the same value the build used, then deploy again. On Vercel that is Project → Settings → Environment Variables, and a variable added to a project reaches the running function on the next deploy. [Deployment](/guide/deployment#set-the-report-signing-secret-before-the-first-deploy) has the build and runtime settings side by side.
+
+The same rule holds on Netlify, where the site's environment variables reach the build and the deployed functions: set the value there rather than in the shell that runs the deploy, and deploy again after changing it. A function that never receives the secret fails every request on either host, and the response a visitor sees is the host's own wording, not this framework's.
+
 ## Review-required project cannot build
 
 Generate the request:
