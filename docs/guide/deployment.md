@@ -122,7 +122,7 @@ The commands up to here write files. This section is the part that puts the app 
 
 ### Vercel, end to end
 
-You need Node.js 22.19 or newer and a Vercel account (the free tier is enough). The build also needs the report signing secret from [the step above](#set-the-report-signing-secret-before-the-first-deploy): a prebuilt deploy signs the report on the machine that runs the build, so pass it there.
+You need Node.js 22.19 or newer and a Vercel account (the free tier is enough). The build needs the report signing secret from [the step above](#set-the-report-signing-secret-before-the-first-deploy), because a prebuilt deploy signs the report on the machine that runs the build. The deployed function needs the same value again, in the Vercel project's own environment. That is a second setting, and the shell you build in is not it.
 
 Point the app at the target in `resux.config.ts`:
 
@@ -149,6 +149,8 @@ Sign in once, then link this directory to a Vercel project (the first link creat
 npx vercel login
 npx vercel link
 ```
+
+Give the Vercel project the same secret before you deploy, in Project → Settings → Environment Variables, for the Production environment. `--prebuilt` uploads the build output and not the environment that produced it, so a project without the variable produces a function that starts, cannot check the signed Halal report, and answers every request with `500 FUNCTION_INVOCATION_FAILED`. The same build run in the shell that holds the variable, with `node .output/server/index.mjs`, serves normally, which is what makes a missing project variable look like a hosting fault. A variable added to the project later reaches the running function on the next deploy, not the current one.
 
 Deploy the build that `resux build` wrote:
 
