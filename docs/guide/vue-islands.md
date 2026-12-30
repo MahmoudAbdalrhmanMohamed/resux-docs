@@ -127,12 +127,10 @@ An island's server build resolves the same import aliases the browser build does
 
 One difference is deliberate. An alias whose target is a package stays a bare specifier in the island server build, where the browser build bundles that package into the page: the server resolves it from the app's own install when it runs, so the two sides can hold different builds of it. Point an alias at a project path when the island's server render has to share an instance with the page.
 
-An alias whose target the build cannot resolve stops the build before the island build runs, naming the import:
+An alias whose target the build cannot resolve stops the build, naming the import, and it stops in the client build: the island build is never reached, so the error a reader sees is the client build's rather than an island-build message.
 
 ```
-Vite client build failed. Ensure vite is installed. Build failed with 1 error:
-
-Error: [vite]: Rolldown failed to resolve import "#missing/label" from ".../islands/vue/Badge.vue"
+[UNLOADABLE_DEPENDENCY] Could not load nothing-here/label
 ```
 
 That is the same rule as the rest of the island build: a build fails when it cannot honour an import, instead of shipping an island whose markup is missing and saying so in one console line at request time.
