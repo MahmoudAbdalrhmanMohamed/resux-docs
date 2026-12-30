@@ -121,6 +121,20 @@ The practical consequence is that an island's content is in the HTML but its int
 
 A value Resux does not recognise falls back to `immediate`, the most expensive of the six. The build warns about an unrecognised trigger, and the browser warns once per page per value, so a typo shows up instead of quietly shipping the island on load.
 
+## Aliases in an island
+
+An island's server build resolves the same import aliases the browser build does, so an import that works in the browser works in the server render of the same component: `vue`, `@` and `~`, and any alias the app adds through a module's [`extendViteConfig()`](/reference/kit#extendviteconfig) or a [`vite:extendConfig`](/reference/hooks) hook. The framework's `vue`, `@` and `~` are matched first, so an alias that renames one of them cannot outrank the root the rest of the framework uses.
+
+One difference is deliberate. An alias whose target is a package stays a bare specifier in the island server build, where the browser build bundles that package into the page: the server resolves it from the app's own install when it runs, so the two sides can hold different builds of it. Point an alias at a project path when the island's server render has to share an instance with the page.
+
+An alias whose target the build cannot resolve stops the build, naming the import, and it stops in the client build: the island build is never reached, so the error a reader sees is the client build's rather than an island-build message.
+
+```
+[UNLOADABLE_DEPENDENCY] Could not load nothing-here/label
+```
+
+That is the same rule as the rest of the island build: a build fails when it cannot honour an import, instead of shipping an island whose markup is missing and saying so in one console line at request time.
+
 ## Island styles
 
 An island's `<style scoped>` compiles to a CSS file of its own. The build records that file, plus the stylesheets of every component the island renders whose CSS the bundler splits into a shared chunk, and the page that renders the island links them.
