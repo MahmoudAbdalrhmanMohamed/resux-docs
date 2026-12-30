@@ -115,6 +115,8 @@ When an event reaches a Resux-marked element:
 5. reactive dependencies trigger updates,
 6. marked DOM bindings are patched.
 
+A scope is reconstructed once per page, and once per parent for a server-rendered slot parent. A global-state write made during that reconstruction reaches every scope that reads the key at once, and the scope that wrote it finishes its own mount once instead of being reconstructed again; [Global state written during a mount](/guide/state#global-state-written-during-a-mount) has what that changes for a mount that loads data.
+
 ## 10. Client navigation
 
 Internal links are intercepted when eligible. The runtime asks `/__resux/route` for the destination, handles redirect/abort results, updates the page content and head, applies the new payload, and runs page loading/finish hooks.

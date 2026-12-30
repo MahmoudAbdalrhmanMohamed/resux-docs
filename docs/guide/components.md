@@ -134,6 +134,8 @@ Prefer named handlers for complex logic and clearer compile errors.
 
 `onMounted()` runs on the first browser resume of that scope, and a scope resumes when a delegated event reaches the page, a click most often, or, on a page that opted into `resumeAtLoad`, once the document has been parsed (`DOMContentLoaded`). A navigation is not one of those triggers: it replaces the page's scopes, and the first interaction with the new page resumes them. A page whose only browser work sits in `onMounted()` never runs it on its own, so a widget that must appear at load does not appear until the user interacts with something.
 
+A mount that writes a global-state value is set up once from 1.20.2, where it used to be set up again by its own write. [Global state written during a mount](/guide/state#global-state-written-during-a-mount) covers what that changes and what to avoid.
+
 A page can opt into resuming at load instead. Set `resumeAtLoad` in its page meta:
 
 ```vue

@@ -129,6 +129,16 @@ Suitable uses include authenticated-user summaries, application preferences, car
 
 Do not use global state for unrelated local controls or as a replacement for server APIs. Private credentials, database clients, and request-only server objects must never be placed in it.
 
+### Global state written during a mount
+
+A component can write a global-state value from its own setup or `onMounted()`, and that is the shape most data-loading pages take: a mount fetches, then writes the answer to a global key. Before 1.20.2 that write re-created the component. The scope was set up a second time, its `onMounted()` ran again, the second mount wrote the same key, and the cycle repeated: a page that loaded data on mount sent one request per mount, and a control whose handler was replaced by the new instance stopped responding to the one the reader was using.
+
+From 1.20.2 the scope is set up once, and nothing on the page waits for it to finish. The ref carries the new value as soon as the write runs, and every other component reading that key picks it up through the ref it holds, or when it resumes, before the browser paints. The component that wrote the value is set up once instead of twice, and nothing in it has to change.
+
+This covers a page's own scope and a server-rendered slot parent whose setup writes a key it declares, which is the case where the parent has not resumed yet and the content it wraps mounts first.
+
+One case worth knowing, and it is old rather than new: a component that has not appeared yet and whose setup never settles can hold up the other components that were about to appear in the same update, and they appear on the next global-state change. Before 1.20.2 they did not appear at all, so this is better than it was, not perfect. Do not leave a mount waiting on something that may never answer.
+
 ## Computed values
 
 ```ts
