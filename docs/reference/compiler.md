@@ -221,6 +221,8 @@ A normal non-incremental build cleans generated output before writing new artifa
 
 The consequence is enforced at deploy time: an artifact with Vue islands and no island renderer is refused by the deploy step, because it answers 200 on every route with an empty container where the island should be. A build made with `server: 'modules'` has no renderer, so an app with islands cannot be deployed from one unless it has said in its config that its islands are browser-only ([the `islands` key](/reference/configuration#islands)).
 
+A `file:` specifier naming a project file is never external to the server bundle. The bundle resolves it to the file it names: one inside the app root is inlined, so the artifact carries the content rather than a path that exists only on the machine that built it, and one outside the root, or one the build cannot read, stops the build naming the file and the module that imported it. A file URL that resolves inside `node_modules` stays external exactly as it did before, and nothing here changes it: the URL is an absolute path, so Node opens that path rather than a package name, and a deployment that does not have the path fails when the bundle imports. Externalising a project file URL used to ship it, and a deployed function that imported it failed with `ERR_MODULE_NOT_FOUND` on every route that reached it.
+
 ### `BuildResult`
 
 ```ts
