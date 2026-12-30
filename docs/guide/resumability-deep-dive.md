@@ -406,6 +406,16 @@ The product name, price, image, and current cart count are already visible. The 
 6. Reactive dependencies update the cart-count binding.
 7. Other unrelated product-page components do not need to become live merely because this handler executed.
 
+### A click before the runtime is ready
+
+The runtime arrives after the document does, so on a slow connection a page can look ready while nothing is listening yet. A same-origin link clicked in that window is held, so the click becomes a client-side navigation instead of a full document load - the outcome a resumable page exists to avoid, and the case that matters most, because the visitor on a slow connection is the one who clicks early.
+
+The hold is taken only where it can pay off. On an `eager` page, one that loads the full runtime with the document, the runtime is already downloading, so any same-origin link is held, a link to a PDF or a zip included: nothing in the click says whether the router owns the path, and the hold ends when the runtime registers or the bound runs out. On an `interaction` page the runtime download starts with the click, so only a click that carries a handler is held, because that handler has to run before the navigation; every other link is the browser's own navigation. A click is never held when the link names a `target`, when it carries a `download`, when it carries a modifier (a new tab, a new window, a save), or when another listener has already cancelled it.
+
+A held click is never swallowed. It goes to the router when the runtime registers, and back to the browser at the link's `href` when the router declines it, such as a hash-only link or a path the router does not own. It is released to the browser at once when the page is marked failed, and at the latest 3 s after the click on an `eager` page or 5 s on an `interaction` page. A click another listener cancels after the hold, and one whose page has navigated on under it, are dropped rather than replayed.
+
+The cost is the wait: a held click waits for the runtime before anything changes, which is why the rule stays this narrow. A link that would have navigated at once on an `interaction` page still navigates at once, and the hold exists only where the runtime is already on its way or a handler has to run first. On an `eager` page a download waits too: a same-origin file the router does not own is assigned to its href once the runtime registers or the hold runs out, so the visitor waits before the download starts.
+
 ### If the handler calls the server
 
 Keep authority on the server. The client may request “add product X,” but the server should still validate the session, product, quantity, permissions, and resulting cart state.
