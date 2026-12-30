@@ -236,6 +236,8 @@ type ViteConfigExtender = (
 function extendViteConfig(extender: ViteConfigExtender): void
 ```
 
+An alias added to `config.resolve.alias` here reaches the browser build, the app's own server build and the [island server build](/guide/vue-islands#aliases-in-an-island). The framework's `vue`, `@` and `~` are matched first, and an alias whose target the build cannot read fails the island build naming the import rather than shipping an island with no server markup.
+
 ### `extendNitroConfig()`
 
 ```ts
