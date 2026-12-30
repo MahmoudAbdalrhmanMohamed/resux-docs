@@ -34,3 +34,9 @@ Without the variable the header is simply absent, so an app that never sets it b
 ## What is never forwarded
 
 The rule is per hop, not per request. A source on the app's own origin may redirect anywhere, and a redirect to another origin takes neither the visitor's cookies nor the deployment's secret with it. An image sourced from another origin is fetched with no credentials of either kind, whatever the deployment's protection is set to.
+
+## What a credentialed answer is not allowed to do
+
+A fetch that carried the visitor's cookie, or the bypass secret, produced that visitor's bytes. The transform URL is the same for everyone (`/__resux/image?src=...&w=...&cache=1d`, or the generated path it is rewritten to), so whoever can read the page can ask for the same URL. An answer produced that way is therefore neither written to the generated-media cache nor marked publicly cacheable: it answers `cache-control: no-store` with `x-resux-cache: bypass`, nothing is written under `public/_resux/generated/`, and on a stateless deployment the CDN directive is not added either. A request that carried no credential caches exactly as before, and `cache=7d` still answers a seven-day public lifetime for it.
+
+The cost, stated rather than hidden: an app that sets any cookie on its image requests keeps no shared cache entry for its own images, because the endpoint cannot tell a protected source from a public one without asking the app. A source on another origin is not affected, since the cookie is never sent there, so an image provider keeps its own caching, and a public source on a deployment whose images are requested without a cookie is cached as before.
