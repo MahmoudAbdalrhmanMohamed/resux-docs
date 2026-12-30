@@ -110,6 +110,8 @@ The `cache` value sets the lifetime of the media response itself, on the transfo
 - `true` uses the framework's one-day default.
 - Absent, the endpoint keeps its default: a year-long `immutable` for a transformed response, one day otherwise.
 
+One case overrides whatever `cache` asks for: a fetch that carried a credential, meaning the visitor's own cookie or the deployment's automation bypass secret, is answered `cache-control: no-store` with `x-resux-cache: bypass`, and nothing is written to the generated-media cache. The bytes such a fetch produced belong to one visitor, while the transform URL is the same for everyone. [Images on a deployment that requires a login](./protected-deployments.md#what-a-credentialed-answer-is-not-allowed-to-do) has the reason and what it costs.
+
 A response served from the generated-media cache answers the value the request asks for, not the lifetime left on the stored entry: a URL stored with a one-hour lifetime answers `cache=7d` on the hit with `public, max-age=604800` and `x-resux-cache: hit`. The stored entry keeps its own expiry, so the file can be regenerated before that max-age is up; the URL is keyed by the transform, so a regenerated file is the same transform.
 
 A fallback served instead of a failed transform keeps its own short lifetime, described under [Images](./images.md).
@@ -186,7 +188,7 @@ Vercel-CDN-Cache-Control: public, max-age=<seconds>
 | --- | --- |
 | `hit` | Served from the generated-media cache on disk; `max-age` is the time left on the stored entry. |
 | `miss` | A cache lifetime was requested and nothing was stored yet, so the response was generated now and stored. |
-| `bypass` | No cache lifetime was requested, so nothing is stored and the response is `no-store`. |
+| `bypass` | No cache lifetime was requested, or the fetch carried a credential, so nothing is stored and the response is `no-store`. |
 | `stateless` | Generated on a stateless serverless runtime with no writable media cache; the requested lifetime is expressed in the cache headers instead. |
 
 `Cache-Control` and `X-Resux-Cache` describe the general Resux response behavior. `CDN-Cache-Control` and `Vercel-CDN-Cache-Control` are provider-specific cache hints and only affect deployments that recognize them; `Vercel-CDN-Cache-Control` is intended for Vercel. Other providers may ignore unsupported CDN-specific headers.
