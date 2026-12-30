@@ -125,13 +125,17 @@ A value Resux does not recognise falls back to `immediate`, the most expensive o
 
 An island's server build resolves the same import aliases the browser build does, so an import that works in the browser works in the server render of the same component: `vue`, `@` and `~`, and any alias the app adds through a module's [`extendViteConfig()`](/reference/kit#extendviteconfig) or a [`vite:extendConfig`](/reference/hooks) hook. The framework's `vue`, `@` and `~` are matched first, so an alias that renames one of them cannot outrank the root the rest of the framework uses.
 
-An alias whose target the build cannot read stops the build and names the import, rather than shipping an island whose markup is missing:
+One difference is deliberate. An alias whose target is a package stays a bare specifier in the island server build, where the browser build bundles that package into the page: the server resolves it from the app's own install when it runs, so the two sides can hold different builds of it. Point an alias at a project path when the island's server render has to share an instance with the page.
+
+An alias whose target the build cannot resolve stops the build before the island build runs, naming the import:
 
 ```
-[resux] The Vue islands could not be compiled for the server: Could not resolve "#missing/label" from ...
+Vite client build failed. Ensure vite is installed. Build failed with 1 error:
+
+Error: [vite]: Rolldown failed to resolve import "#missing/label" from ".../islands/vue/Badge.vue"
 ```
 
-That is the same rule as the rest of the island build: a build that asked for server-rendered islands fails when it cannot produce them instead of degrading after the fact.
+That is the same rule as the rest of the island build: a build fails when it cannot honour an import, instead of shipping an island whose markup is missing and saying so in one console line at request time.
 
 ## Island styles
 
