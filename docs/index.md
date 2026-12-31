@@ -113,7 +113,7 @@ Stable channel:
 npx create-resuxjs@latest my-app
 ```
 
-Prereleases, when one is published. `next` does not follow `latest`: a stable release leaves it where it was, so it can point at an older stable version; check `npm view create-resuxjs dist-tags` first.
+Prereleases, when one is published. `next` moves to every published release, stable or prerelease, so it is never behind `latest` and points at a prerelease while one is out; `npm view create-resuxjs dist-tags` shows where it points today.
 
 ```sh
 npx create-resuxjs@next my-app
@@ -145,6 +145,45 @@ npx create-resuxjs@%%CREATE_RESUX_VERSION%% my-app
       <span class="resux-card-kicker">Vue</span>
       <strong>Vue islands</strong>
       <span>Use Vue deliberately when a feature needs a Vue-owned client runtime boundary.</span>
+    </a>
+  </div>
+</div>
+
+<div class="resux-home-section">
+  <p class="resux-home-eyebrow">Live proof &amp; showcase</p>
+  <h2 class="resux-home-title">See it running, not just described.</h2>
+  <p class="resux-home-lead">The measurement page reports what your own browser downloaded and ran, and the sites below are built with Resux in production. NŪN is a demonstration, not client work.</p>
+
+  <div class="resux-home-grid">
+    <a class="resux-home-card" href="https://resux-js-proof.vercel.app/measure">
+      <span class="resux-card-kicker">Proof</span>
+      <strong>Measure this in your browser</strong>
+      <span>Every number comes from your browser's own performance entries: the JavaScript each page transferred, the runtime cost at page load, and whether the resume marker was set.</span>
+    </a>
+    <a class="resux-home-card" href="https://nun-studio.vercel.app">
+      <span class="resux-card-kicker">Showcase</span>
+      <strong>NŪN storefront</strong>
+      <span>A demo store with filters, sorts, dynamic product pages, a server-priced cart, promotions and checkout.</span>
+    </a>
+    <a class="resux-home-card" href="https://miqyas-vitals.vercel.app">
+      <span class="resux-card-kicker">Showcase</span>
+      <strong>Miqyas Web Vitals</strong>
+      <span>A live SEO auditor and speed budget calculator.</span>
+    </a>
+    <a class="resux-home-card" href="https://khatwa-lms.vercel.app">
+      <span class="resux-card-kicker">Showcase</span>
+      <strong>Khatwa Academy</strong>
+      <span>An interactive learning platform, built with Resux.</span>
+    </a>
+    <a class="resux-home-card" href="https://qalam-press.vercel.app">
+      <span class="resux-card-kicker">Showcase</span>
+      <strong>Qalam Press</strong>
+      <span>A journal site, built with Resux.</span>
+    </a>
+    <a class="resux-home-card" href="https://resux-lab.vercel.app/">
+      <span class="resux-card-kicker">Showcase</span>
+      <strong>Resux Lab</strong>
+      <span>The framework's own test bench, with a live page behind each documented example.</span>
     </a>
   </div>
 </div>
