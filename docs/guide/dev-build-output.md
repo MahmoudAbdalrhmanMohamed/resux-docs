@@ -48,7 +48,7 @@ resux preview
 resux start --host 0.0.0.0 --port 3000
 ```
 
-Preview rebuilds when required assets are missing or stale. `start` is the production-oriented alias in the current CLI.
+Preview checks the build when it starts: with no manifest, an unreadable one, or a client asset the manifest names missing from the output, it rebuilds before serving. Otherwise it serves the build it started with, so a rebuild made while it runs is not picked up and restarting the server is how you serve the new one. `start` is the production-oriented alias in the current CLI.
 
 ## Inspect targets
 
