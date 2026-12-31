@@ -219,7 +219,7 @@ Use the static target only for routes proven to be build-stable.
 ## Media limitations
 
 - Image transformation requires a working `sharp` installation.
-- A node artifact carries the optimizer only when the app's own source uses the pipeline: a file under `pages`, `components`, `layouts`, `islands`, `app.vue` or `error.vue` that calls `useResuxImage` or renders `<ResuxImg>`. A call wrapped in `composables/`, `utils/`, `plugins/` or `server/` is not seen, so an app that only does that carries no optimizer. A transform URL written as a literal is seen wherever it sits; one assembled at run time from pieces is not.
+- A node artifact carries the optimizer only when the app's own source uses the pipeline: a source file anywhere in the project - any `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs`, `.cjs` or `.vue` file, with `node_modules`, `.git`, `.output`, `.resux`, `.nitro`, `dist`, `build`, `coverage`, `.vercel` and `.netlify` left out - that calls `useResuxImage` or renders an image component such as `<ResuxImg>`. A transform URL written as a literal is seen wherever it sits; one assembled at run time from pieces is not.
 - A request to `/__resux/image` on an artifact without the optimizer answers `501`, with a JSON `error` that says the deployment does not carry the optimizer and names the two ways out: render images through `<ResuxImg>` or `useResuxImage()`, or declare `sharp` in the app's `package.json`.
 - The conditional carry is the node target's. Vercel and Netlify keep `sharp` unconditionally, and the optimizer's size ceiling is a linux-x64 figure.
 - Video transformation requires `ffmpeg` on `PATH` or through `RESUX_FFMPEG_PATH`.
