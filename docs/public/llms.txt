@@ -4,13 +4,21 @@ Resux is an HTML-first web framework with a custom Vue-like SFC compiler, SSR re
 
 Framework source: https://github.com/MahmoudAbdalrhmanMohamed/resux
 Documentation source: https://github.com/MahmoudAbdalrhmanMohamed/resux-docs
+Documentation (canonical): https://resux-docs.vercel.app/
 Package: resuxjs
 Node requirement in current source: >=22.19.0
-Release channels: stable 1.0 via npm latest; prereleases via npm next
-First 1.0 release candidate: 1.0.0-rc.1
-Current stable release: 1.0.0
+Release channels: stable releases on npm `latest`, prereleases on npm `next`. Every published release moves `next`, so it is never behind `latest` and points at a prerelease while one is out
+Current stable release: this file is served as written and is not rebuilt on release, so it names no version; `npm view resuxjs dist-tags.latest` prints the one `latest` resolves to today
 
 Source code and tests are the documentation source of truth. Do not assume npm latest permanently matches source documentation.
+
+Live proof and showcase (running Resux sites):
+- https://resux-js-proof.vercel.app/measure - live measurement page: reads this browser's own performance entries and reports the JavaScript each page transferred, the runtime cost at page load, and whether the resume marker was set
+- https://nun-studio.vercel.app - NŪN, a demo storefront: filters and sorts, dynamic product pages, a server-priced cart and checkout
+- https://miqyas-vitals.vercel.app - Miqyas, a live SEO auditor and speed budget calculator
+- https://khatwa-lms.vercel.app - Khatwa Academy, an interactive learning platform
+- https://qalam-press.vercel.app - Qalam Press, a journal site
+- https://resux-lab.vercel.app/ - Resux Lab, the framework's test bench, with a live page behind each example
 
 Start:
 - /guide/framework-tour
@@ -18,6 +26,7 @@ Start:
 - /guide/getting-started
 - /guide/project-structure
 - /guide/mental-model
+- /guide/core-concepts
 
 Core:
 - /guide/rendering-lifecycle
@@ -32,8 +41,22 @@ Core:
 - /guide/head-seo
 - /guide/runtime-config
 
+Runtime and architecture:
+- /guide/architecture-deep-dive
+- /guide/code-to-browser
+- /guide/request-lifecycle
+- /guide/execution-contexts
+- /guide/debugging-mental-model
+- /guide/resumability-deep-dive
+- /guide/snapshot-at-load
+- /guide/how-resux-uses-vue
+- /guide/loading-indicator
+- /guide/app-shell-errors
+- /guide/theme
+
 UI components (`resuxjs/ui`, Vue runtime boundary):
 - /components/
+- /components/component-anatomy
 - /components/teleport
 - /components/transition
 - /components/button
@@ -68,17 +91,22 @@ First-party media (Resux renderer primitives):
 - /media/responsive-images
 - /media/optimization
 - /media/video
+- /media/image-loading
+- /media/protected-deployments
+- /guide/media
 
 Fonts:
 - /fonts/
 - /fonts/configuration
 - /fonts/performance
+- /guide/fonts
 
 Icons (`resuxjs/icons`, Vue runtime boundary):
 - /icons/
 - /icons/usage
 - /icons/configuration
 - /icons/runtime
+- /guide/icons
 
 Platform:
 - /guide/plugins
@@ -90,6 +118,9 @@ Platform:
 - /guide/css-tailwind
 - /guide/typescript-generated-types
 - /guide/testing-quality
+
+Performance:
+- /guide/benchmarks
 
 Optional/advanced:
 - /guide/i18n
@@ -103,6 +134,24 @@ Operations and safety:
 - /guide/deployment
 - /guide/troubleshooting
 
+Examples (each one links the live Resux Lab page it comes from):
+- /examples/
+- /examples/counter
+- /examples/forms
+- /examples/blog
+- /examples/state-resumability
+- /examples/api-and-fetch
+- /examples/auth-middleware
+- /examples/errors
+- /examples/device-detection
+- /examples/docker
+- /examples/media-optimization
+- /examples/media-placeholders
+- /examples/package-integrations
+- /examples/performance
+- /examples/progressive-package
+- /examples/vue-island
+
 Reference:
 - /reference/packages
 - /reference/api-index
@@ -115,13 +164,31 @@ Reference:
 - /reference/hooks
 - /reference/runtime
 - /reference/compiler
+- /reference/compiler-warnings
+- /reference/core
+- /reference/create
+- /reference/halal
+- /reference/i18n
+- /reference/kit
+- /reference/node
+- /reference/reactivity
+- /reference/seo
+- /reference/geo
+- /reference/aeo
+- /reference/source-map
 - /reference/status
 - /reference/release
 - /reference/limits
 
+Project and contributing:
+- /
+- /all-pages
+- /brand
+- /community/contributing
+
 Important facts:
-- Resux 1.0 is the stable line and follows Semantic Versioning; changes are documented in the changelog.
-- Use npm `latest` for the stable 1.0 line and `next` for prereleases of upcoming versions.
+- Resux 1.x is the stable line and follows Semantic Versioning; changes are documented in the changelog.
+- Use npm `latest` for the stable line. `next` carries the newest published release: a prerelease while one is out, the current stable otherwise.
 - Normal Resux components do not hydrate through Vue.
 - `resuxjs/ui` components and `resuxjs/icons` Icon/ResuxIcon are Vue runtime components; use explicit Vue/client contexts.
 - `ResuxImg`, `ResuxPicture`, and `ResuxVideo` are handled by the Resux renderer and are not `resuxjs/ui` Vue components.
