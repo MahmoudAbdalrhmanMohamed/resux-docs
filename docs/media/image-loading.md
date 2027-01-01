@@ -60,7 +60,7 @@ Setting `root-margin` or `threshold` (with `loading="lazy"`) moves that image on
 - `root-margin` defaults to `0px 0px` on the runtime path; a positive bottom value starts loading earlier.
 - `threshold` is clamped to `0..1` and defaults to `0`.
 
-Only the images you configure this way pay for the observer. The rest stay native.
+Only the images you configure this way pay for the observer. The rest stay native. A managed lazy image also no longer brings the runtime with the page: the inline bootstrap watches it and loads the runtime when the image approaches the viewport, so a page whose only client work is one of these requests no JavaScript until then. Where `IntersectionObserver` is missing or refuses the options the element carries, the runtime loads at once instead, so the image is never left unloaded.
 
 ## What each choice costs
 
@@ -72,7 +72,7 @@ The numbers below come from two builds of this repository: Resux main at `3916f1
 | `/portfolio` before #330 (`1f9e5f9`) | 20,388 B | 3,758 B | 0 B | 1 |
 | `/docs`, images that still need the runtime (`3916f19`) | 16,907 B | 4,865 B | 4,317 B | 0 |
 
-So a page whose images are all native lazy ships no image runtime and no script tag: 6,536 B less HTML than the same page before #330. A page that keeps the runtime path pays the inline bootstrap (4,317 B here) and fetches the client chunks below.
+So a page whose images are all native lazy ships no image runtime and no script tag: 6,536 B less HTML than the same page before #330. A page that keeps the runtime path pays the inline bootstrap (4,317 B here), and fetches the client chunks below when the runtime loads.
 
 The emitted client chunks for the runtime path, from a production build (`resux build`) of `3916f19`:
 
