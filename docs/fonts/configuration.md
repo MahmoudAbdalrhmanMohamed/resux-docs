@@ -66,7 +66,7 @@ export interface ResuxFontsModuleOptions {
   /** Add preconnect hints when Google families exist. Defaults to true. */
   preconnect?: boolean
 
-  /** Default loading strategy across families ('eager' | 'preload' | 'lazy') */
+  /** Default loading strategy across families ('eager' | 'preload' | 'lazy'). Defaults to 'preload'. */
   strategy?: 'eager' | 'preload' | 'lazy'
 
   /** Default deferral until window.load */

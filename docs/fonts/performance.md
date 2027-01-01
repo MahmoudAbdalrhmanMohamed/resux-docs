@@ -55,7 +55,7 @@ Benefits of local self-hosting:
 
 ## Loading strategies
 
-### `eager` (default)
+### `eager`
 
 Adds a standard stylesheet link or `@font-face` declaration:
 
@@ -65,9 +65,9 @@ Adds a standard stylesheet link or `@font-face` declaration:
 
 Use eager for families needed by the initial viewport when early availability matters.
 
-### `preload`
+### `preload` (default)
 
-Preloads the font file or stylesheet with high priority:
+Preloads the font file or stylesheet with high priority. This is the default: a family with no `strategy` of its own loads preloaded, and the module default is `preload`.
 
 ```html
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?...">
