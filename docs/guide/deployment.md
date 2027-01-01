@@ -191,7 +191,7 @@ npx netlify-cli deploy --prod --dir=.output/public
 
 The first deploy asks which site to use; `npx netlify-cli sites:create` creates one first if you have none. With no account at all, https://app.netlify.com/drop takes the folder in the browser: drag `.output/public` onto the page, it prints a URL immediately, and claiming the site keeps it.
 
-What success looks like: the host prints a URL, `curl -I https://<your-site>/` answers `200`, and `/about` answers `200` rather than `404`.
+What success looks like: the host prints a URL, `curl -I https://<your-site>/` answers `200`, and `curl -I https://<your-site>/about` answers `301` to `/about/` - the prerendered page is `about/index.html` in a directory, so a plain file server adds the trailing slash - which then answers `200`. Follow the redirect (`curl -IL`) and the request ends at `200`; a `404` on either request means the folder you published is not the one with the pages in it.
 
 ## Generate deployment files
 
