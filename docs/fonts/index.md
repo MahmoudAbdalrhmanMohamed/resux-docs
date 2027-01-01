@@ -101,8 +101,8 @@ For remote and Google fonts, the module supports:
 
 | Strategy | Result |
 | --- | --- |
-| `eager` | Adds stylesheet/font links immediately into server head output. Default. |
-| `preload` | Emits `rel="preload" as="style"` alongside normal links for high-priority delivery. |
+| `eager` | Adds stylesheet/font links immediately into server head output. |
+| `preload` | Emits `rel="preload" as="style"` alongside normal links for high-priority delivery. Default. |
 | `lazy` | Defers font stylesheet attachment until after `window.load` (or immediately if already loaded). A page reached by a client navigation switches the deferred stylesheet on itself, since no second `window.load` fires. |
 
 ## Type-safe family helpers
