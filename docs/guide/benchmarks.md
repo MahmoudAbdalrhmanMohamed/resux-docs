@@ -120,7 +120,7 @@ The per-package split comes from the same `find` output with each path under `no
 
 There is no shipped script that reproduces every table on this page, and the steps above are the record of how these figures were taken. One of them does have a script: the click path on the minimal template - a counter button and a 200-item `v-for` list, which is the shape in "A resumable page with no island" - is what the framework's own `npm run bench` measures. In a checkout of the framework, `npm run build && npm run bench` builds that app from the packed framework, serves it with the production server and measures it in headless Chromium; `BENCH_RUNS` sets the number of runs (default 9) and `--json` prints the raw result. It covers that page and the timings, not the default template's island page or the files on disk.
 
-The byte figures have their own check, not a benchmark: `npm run test:perf` builds the same packed framework and asserts size budgets - the inline bootstrap at 14,900 B raw / 5,280 B gzip, the payload and chunk ceilings - so a run that grows past a budget fails. It measures bytes, not timings, and it reproduces none of the tables here.
+The byte figures have their own check, not a benchmark: `npm run test:perf` builds the same packed framework and asserts size caps - the inline bootstrap at 16,700 B raw and 5,280 B gzip, beside the payload and chunk ceilings - so a run that grows past one fails. Those are caps, not measurements: the default template's served inline script is 16,603 B raw and 4,522 B gzip on 1.20.3. `perf-budgets.json` in the framework repository owns the numbers, and it is the file to read rather than any page. This check measures bytes, not timings, and it reproduces none of the tables here.
 
 ## The deployed node server
 
