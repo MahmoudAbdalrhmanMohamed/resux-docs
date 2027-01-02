@@ -79,7 +79,7 @@ What the server writes depends on the target.
 
 This content is in the server HTML, so it is visible without JavaScript and to crawlers.
 
-A teleport to `#teleports` is written to the server HTML twice: once as elements inside the container, and once percent-encoded inside a comment at its original position, which the runtime uses to resume placement and to restore the content when `disabled` turns on. The comment is larger than the markup it carries, so a page with a large teleported panel pays roughly double for it.
+A teleport to `#teleports` is written to the server HTML twice: once as elements inside the container, and once percent-encoded inside a comment at its original position, which the runtime uses to resume placement and to restore the content when `disabled` turns on. The comment carries the panel's content again in encoded form, so a page with a large teleported panel pays for it twice in the HTML.
 
 **`to="body"` or any other target.** The target is left as it is in the server HTML. In place of the teleport, the server writes a `<!--resux-teleport-source:...-->` comment. The content is inside the comment as percent-encoded text, not as elements:
 
