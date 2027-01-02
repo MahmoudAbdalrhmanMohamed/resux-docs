@@ -141,6 +141,8 @@ Supported triggers are:
 'visible' | 'interaction' | 'idle' | 'immediate' | 'manual' | 'page-load'
 ```
 
+A trigger Resux does not recognise warns once per value per page and falls back: to `visible` for an enhancement, and to `immediate` for an island.
+
 Enhancement setup can return a cleanup function. Resux uses cleanup to prevent stale observers, duplicate listeners, and abandoned package instances across navigation or disposal.
 
 ## Package adapters
