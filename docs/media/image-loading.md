@@ -60,6 +60,8 @@ Setting `root-margin` or `threshold` (with `loading="lazy"`) moves that image on
 - `root-margin` defaults to `0px 0px` on the runtime path; a positive bottom value starts loading earlier.
 - `threshold` is clamped to `0..1` and defaults to `0`.
 
+On this path the runtime marks the image `data-resux-img="idle"` until the source is taken, then moves it to `loading` and finally `loaded`. Observers are shared: images whose `root-margin` and `threshold` resolve to the same pair use one `IntersectionObserver`, so changing either value on one image creates a separate observer rather than changing the existing one.
+
 Only the images you configure this way pay for the observer. The rest stay native. A managed lazy image also no longer brings the runtime with the page: the inline bootstrap watches it and loads the runtime when the image approaches the viewport, so a page whose only client work is one of these requests no JavaScript until then. Where `IntersectionObserver` is missing or refuses the options the element carries, the runtime loads at once instead, so the image is never left unloaded.
 
 ## What each choice costs
