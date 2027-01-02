@@ -73,6 +73,10 @@ Supported modifier groups include:
 - mouse: `left`, `middle`, `right`
 - key filters: `enter`, `tab`, `delete`, `esc`, `escape`, `space`, `up`, `down`, `left`, `right`
 
+A modifier Resux does not recognise is rejected at build time with the file and position.
+
+`left`, `middle` and `right` combine with or, so an element carrying two of them responds to either button; `ctrl`, `shift`, `alt` and `meta` combine with and.
+
 The browser runtime remains delegated even when capture/passive syntax is accepted.
 
 ### Development-only delegation diagnostics
