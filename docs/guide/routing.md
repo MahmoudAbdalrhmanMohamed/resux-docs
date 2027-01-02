@@ -76,6 +76,10 @@ Eligible same-origin page links may prefetch their route payload on useful point
 
 Managed image/video asset links keep their media-specific browser/runtime behavior and are not mistaken for page routes.
 
+A link pointing at the route already on screen is not prefetched. Clicking it is prevented and does nothing: no reload and no scroll to top. A link to the same route with a different fragment is left to the browser.
+
+Add `data-view-transition` to a link to force a view transition for that navigation, or `data-view-transition="false"` to suppress one; without the attribute the router decides. `<ResuxLink view-transition>` and `:view-transition="false"` set it for you.
+
 ### Active links
 
 A `<ResuxLink>` whose route is the route the page is on carries the `resux-link-active` class, and the link that matches exactly also carries `aria-current="page"`. A link to a parent route stays active on the routes nested under it, so `/blog` is active on `/blog/post-1`; a link that only shares the prefix (`/blogging`) is not, and the root link is active only on `/`. Query strings and hashes take no part in the match.
@@ -193,6 +197,8 @@ reuse prefetched payload
 
 A real reload creates a new browser document and therefore a fresh route cache. Resux does not persist this prefetch cache to `localStorage` or IndexedDB.
 
+The cache holds at most 64 route payloads and 64 failure records, dropping the least recently used entry when it is full.
+
 ## Concurrent request deduplication
 
 Concurrent loads for one canonical key share the same in-flight Promise:
@@ -204,6 +210,8 @@ navigate('/media') ─┘
 ```
 
 The request entry is removed when it settles. Successful payloads move into the memory cache.
+
+At most eight route loads are in flight at once. A pointer or focus prefetch beyond that is skipped rather than queued, and the next interaction retries it.
 
 ## Cache keys
 
@@ -242,9 +250,9 @@ so a payload rendered for one locale is never reused as the other locale.
 
 ## Failed speculative prefetch
 
-A failed hover/focus prefetch enters a short failure cooldown. Repeated pointer events during that period do not create a 500 request storm.
+A failed hover/focus prefetch enters a failure cooldown of five seconds. Repeated pointer events during that period do not create a 500 request storm.
 
-An intentional navigation is authoritative: it can retry after a speculative failure rather than permanently inheriting the prefetch error. Shared route fetches also have a bounded timeout so an unresolved speculative request cannot remain pending forever.
+An intentional navigation is authoritative: it can retry after a speculative failure rather than permanently inheriting the prefetch error. Shared route fetches also have a bounded timeout so an unresolved speculative request cannot remain pending forever; a route payload request is aborted after 30 seconds.
 
 ## Invalidation and development
 
