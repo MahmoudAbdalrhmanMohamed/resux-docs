@@ -123,6 +123,6 @@ Internal links are intercepted when eligible. The runtime asks `/__resux/route` 
 
 ## 11. Cleanup
 
-When enhancements or page content are replaced, Resux disconnects shared observers, removes pending registrations, and calls cleanup functions returned by enhancements or mounted work.
+When enhancements or page content are replaced, Resux disconnects shared observers, removes pending registrations, and calls cleanup functions returned by enhancements. A cleanup function returned from an `onMounted()` callback is not registered for disposal; put that work in a client enhancement, as Components describes.
 
 This lifecycle is why cleanup-returning setup functions are important for global listeners, observers, timers, and library instances.
