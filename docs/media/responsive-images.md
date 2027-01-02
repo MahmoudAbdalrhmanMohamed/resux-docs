@@ -119,6 +119,8 @@ The current renderer also preserves manually authored child `<source>` markup in
 
 When deferred lazy behavior is active, generated `<source>` entries store eventual values in `data-rx-lazy-srcset` / `data-srcset` (and lazy sizes metadata) instead of immediately attaching `srcset`. The fallback `<img>` follows the same deferred activation model.
 
+Deferred lazy output needs both the lazy prop and one runtime-lazy input: `loading="lazy"` or `lazy` on its own gives native lazy loading with a real `srcset`, while adding `root-margin` or `threshold` switches the generated `<source>` entries to `data-rx-lazy-srcset` and `data-srcset` with `data-rx-lazy-sizes`.
+
 ## Preload and responsive metadata
 
 For an image preload, Resux can include:
