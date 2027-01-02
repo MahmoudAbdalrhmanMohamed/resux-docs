@@ -79,6 +79,8 @@ What the server writes depends on the target.
 
 This content is in the server HTML, so it is visible without JavaScript and to crawlers.
 
+A teleport to `#teleports` is written to the server HTML twice: once as elements inside the container, and once percent-encoded inside a comment at its original position, which the runtime uses to resume placement and to restore the content when `disabled` turns on. The comment is larger than the markup it carries, so a page with a large teleported panel pays roughly double for it.
+
 **`to="body"` or any other target.** The target is left as it is in the server HTML. In place of the teleport, the server writes a `<!--resux-teleport-source:...-->` comment. The content is inside the comment as percent-encoded text, not as elements:
 
 ```html
@@ -90,7 +92,7 @@ This content is in the server HTML, so it is visible without JavaScript and to c
 
 The browser runtime reads the comment and moves the content into the target before `DOMContentLoaded`. With JavaScript, the visitor sees the content once, in the target. Without JavaScript, or for a crawler that does not run it, the content is not in the document. If a modal, menu or other teleported content must be visible without JavaScript or crawlable, teleport to `#teleports`.
 
-The compiler warns once per file and target when a `<Teleport>` has a literal `to` other than `#teleports` and no `disabled` (unreleased, after 1.4.4). A bound `:to` is not checked.
+The compiler warns once per file and target when a `<Teleport>` has a literal `to` other than `#teleports` and no `disabled` . A bound `:to` is not checked.
 
 On the client:
 1. If the target element exists in the initial DOM, Resux's resume runtime immediately moves the nodes into the target element.
