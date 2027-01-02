@@ -55,6 +55,8 @@ Media rendering is designed to start from server HTML:
 - Priority image preloads are registered into head output instead of waiting for a Vue mount hook.
 - Lazy images are native by default: `<img loading="lazy">` with no runtime script. Images that need a placeholder, a fallback source, or a custom `root-margin`/`threshold` keep the eventual URL/srcset in data attributes and begin with a small placeholder source until the client media enhancement activates them. See [How ResuxImg loads images](./image-loading.md).
 
+The media runtime is a separate chunk. Until it loads, image and video error events are swallowed so a broken source does not surface as an uncaught error, unless the element has a delegated `@error` handler; the events that matter are queued, up to 200 of them, and replayed when the chunk arrives. If the chunk fails to load the runtime warns once and leaves images and videos as rendered, and the next media event retries the import.
+
 This is different from putting media inside a Vue-only component just to gain basic loading behavior.
 
 ## Configuration
