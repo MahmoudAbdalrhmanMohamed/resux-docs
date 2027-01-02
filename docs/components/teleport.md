@@ -92,7 +92,7 @@ A teleport to `#teleports` is written to the server HTML twice: once as elements
 
 The browser runtime reads the comment and moves the content into the target before `DOMContentLoaded`. With JavaScript, the visitor sees the content once, in the target. Without JavaScript, or for a crawler that does not run it, the content is not in the document. If a modal, menu or other teleported content must be visible without JavaScript or crawlable, teleport to `#teleports`.
 
-The compiler warns once per file and target when a `<Teleport>` has a literal `to` other than `#teleports` and no `disabled` . A bound `:to` is not checked.
+The compiler warns once per file and target when a `<Teleport>` has a literal `to` other than `#teleports` and no `disabled`. A bound `:to` is not checked.
 
 On the client:
 1. If the target element exists in the initial DOM, Resux's resume runtime immediately moves the nodes into the target element.
